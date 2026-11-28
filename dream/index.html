@@ -751,7 +751,7 @@ function crewHTML(wkMode){cgMig();D.todo=D.todo||TODO();const T=D.todo,W=D.week,
       ${c.plain?"":(()=>{const as=autosFix().filter(a=>a.crew===c.k).sort(aSort);return `<div class="crl">⏰ 鬧鐘提醒</div><div class="alist2">${as.map(aChip).join("")}<button class="aadd" data-addauto="${c.k}">＋ 鬧鐘提醒</button></div>`;})()}
       ${c.dq.length?`<div class="crl">📣 宣言</div><div class="crs">${c.dq.map(([ic,t,m,k])=>`<a class="dqb" href="../bedside/?open=${k}#${m}">${ic} ${esc(t)}</a>`).join("")}</div>`:""}
       <div class="crl">📁 專案</div>${[...ps.filter(p=>!p.folded),...ps.filter(p=>p.folded)].map(proj).join("")||'<span class="muted" style="font-size:12.5px">還沒有</span>'}`}</div>`;};
-  const HALLS=[[["媽祖殿・Shakira",["teresa","director"]],["財神殿・女財神・Chiara",["sales","trader","vault"]],["月老殿・桃媚狐仙・Sánchez",["venus","fox"]]],[["跟在你身邊",["healer","leader","butler"]]]];
+  const HALLS=[[["媽祖殿・青丘之狐・Shakira",["teresa","director"]],["財神殿・武則天・Chiara",["sales","trader","vault"]],["月老殿・桃媚狐仙・Sánchez",["venus","fox"]]],[["跟在你身邊",["healer","leader","butler"]]]];
   const cards=HALLS.map(row=>`<div class="crow board">${row.map(([t,ks])=>`<div class="chall"><h4>${t}</h4><div>${ks.map(k=>card(CREWK[k])).join("")}</div></div>`).join("")}</div>`).join("");
   const VW=[["main","平常"],["goal","🎯 目標"],["film","🎬 導演"]];
   return `<section><div class="cvh"><h2>工具人</h2><div class="seg cvs">${VW.map(([k,t])=>`<button data-cview="${k}" aria-pressed="${crewView===k}">${t}</button>`).join("")}</div></div>
@@ -1019,5 +1019,5 @@ new ResizeObserver(()=>{const f=$("#flip");if(!f)return;const bk=f.querySelector
 render();
 </script>
 <script>/* 10/31：主畫面 App 會暫存舊版，打開時檢查有沒有新版，有就重新整理 */
-const PAGE_V="202611281900";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+const PAGE_V="202611281910";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

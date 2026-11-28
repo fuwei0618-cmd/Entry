@@ -699,7 +699,7 @@ let vaultF;
   [-2.4,0,2.4].forEach(dx=>F.col.push({x:hx+6.6+.5+dx,z:hz+.6,r:1.0,roof:1}));
   F.col.push({x:VX,z:VZ,r:2.0});[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>F.col.push({x:VX+a*3.9,z:VZ+b*3.9,r:.3}));
   F.homeLabel=label(out,'家',hx,y0+7.8,hz+7,'點門進去');
-  label(out,'金庫',VX,heightAt(VX,VZ)+5.2,VZ,'源源不絕');
+  label(out,'Venus',VX,heightAt(VX,VZ)+5.2,VZ,'從水裡誕生的美');
 }
 { // 蘑菇攝影棚
   const G=new R.Group(),y0=heightAt(mx,mz);G.position.set(mx,y0,mz);G.rotation.y=Math.PI/4;out.add(G);
@@ -927,7 +927,7 @@ const pollen=(()=>{const n=260,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*
   const o=new R.Points(g,new R.PointsMaterial({color:0xFFF4C8,size:.11,transparent:true,opacity:.8,depthWrite:false}));out.add(o);return o;})();
 F.hots=[
   {id:'house',name:'家',verb:'進門',x:hx,z:hz+7.8,r:2.4,go:()=>goto('f1','front')},
-  {id:'vault',name:'金庫 · 噴水池',verb:'看看',x:VX,z:VZ+2.6,r:1.6},
+  {id:'vault',name:'Venus · 噴水池',verb:'看看',x:VX,z:VZ+2.6,r:1.6},
   {id:'river',name:'記錄之河',verb:'查看',x:riverX(EC.cz)+5,z:EC.cz,r:3.2},
   {id:'studio',name:'蘑菇攝影棚',verb:'進入',x:mx+2.2,z:mz+2.2,r:2.8},
   {id:'center',name:'光孔日晷・使命板',verb:'打開',x:0,z:EC.cz+2.2,r:2.4,go:()=>openApp('使命板','https://fuwei0618-cmd.github.io/Entry/mission/')},
@@ -1133,7 +1133,7 @@ F.hots=[
   F.pavUpdate2=(dt,t)=>{fl.forEach((f,i)=>{const k=1+Math.sin(t*(9+i*3))*.15+Math.sin(t*(21+i))*.07,h=f.userData.h;f.scale.set(h*(.75-(k-1)*.4),h*1.2*k,1);f.position.y=f.userData.base+(k-1)*.3;});
     fireL.intensity=.72+Math.sin(t*11)*.1+Math.sin(t*27)*.05;};
   F.hots.push({id:'pavilion',name:'會客亭',verb:'坐一下',x:0,z:GZ-1.8,r:3.2});
-  label(out,'會客亭',0,Y+HP+1.6,GZ,'朋友來了，在火邊坐一下');
+  label(out,'會客亭・金庫',0,Y+HP+1.6,GZ,'朋友和客戶都在這裡，錢從這裡進來');
 }
 { /* 屋後的溪：水面、三段小瀑布、三塊踏石 */
   const P=STREAM.P,pos=[],uv=[],idx=[];
@@ -1720,7 +1720,7 @@ const INFO={
   guardTiger:{tag:'森林 · 鍛鐵門內',title:'虎・守護者',body:'從家裡往外看，右邊這一尊是虎，跟你右腰的刺青同一邊：有錢就是力量，女人有錢就是女性力量，是守住豐盛的 Chiara。像守著金字塔的獅身人面像，她守著你的金庫和這個家。'},
   river:{tag:'森林 · 記錄之河',title:'記錄之河',body:'WonderMedia 的源頭和河流：每天的日記、照片、影音、想法都流進這條河，是所有作品的原料。',list:['源頭：隨手記文字、語音、照片；想拍好看時用拍照教練','河流：所有素材依時間流下來，加標籤、挑選'],links:[['打開 WonderMedia','https://fuwei0618-cmd.github.io/WonderMedia/'],['拍照教練','https://fuwei0618-cmd.github.io/Entry/coach/']]},
   studio:{tag:'森林 · 蘑菇攝影棚',title:'工作台',body:'WonderMedia 的工作台和出海口：從記錄之河撈起素材，用你的萬用公式（積木）組成作品，再發到各個平台。',links:[['打開 WonderMedia','https://fuwei0618-cmd.github.io/WonderMedia/']],list:['工作台：企劃、腳本、剪映草稿','出海口：發布排程與成效']},
-  pavilion:{tag:'森林 · 鐵門外',title:'會客亭',body:'朋友來了，不用進門，在火邊坐一下就好。圍欄在這裡彎成半圓，像一隻手臂從家這邊輕輕抱著它：你走出來接待他們，聊完再走回自己的空間。',list:['火｜往前、往上燒的力量','吊床鞦韆｜被一條線吊起來，軟 Q 地晃','半弧圍欄｜愛身邊的人，也保留自己的空間'],note:'輕量社交在這裡；想好好相處的人，再請上屋頂花園。'},
+  pavilion:{tag:'森林 · 鐵門外 · 金庫',title:'會客亭・金庫',links:[['富偉金庫配置表','https://claude.ai/artifact/NGdhdiLxVad3QuibdfhRXA'],['富偉・金庫願景','https://fuwei0618-cmd.github.io/Entry/vault/'],['保險手冊','https://fuwei0618-cmd.github.io/Insurance/'],['財富管理','https://fuwei0618-cmd.github.io/Wealth-mgm/'],['投資','https://investment-beige-iota.vercel.app/']],body:'朋友和客戶來了，不用進門，在火邊坐一下就好。金庫也搬到這裡：錢是從人來的，見客戶、談生意、收進來的錢，都在這個亭子裡。圍欄在這裡彎成半圓，像一隻手臂從家這邊輕輕抱著它：你走出來接待他們，聊完再走回自己的空間。',list:['火｜往前、往上燒的力量','吊床鞦韆｜被一條線吊起來，軟 Q 地晃','半弧圍欄｜愛身邊的人，也保留自己的空間'],note:'輕量社交在這裡；想好好相處的人，再請上屋頂花園。'},
   morning:{tag:'後花園 · 只屬於自己',title:'晨光石台',body:'早上在這裡伸展、做皮拉提斯。腳往下踩穩，頭往上提，一天從這裡開始。'},
   stream:{tag:'森林 · 家的後面',title:'屋後的溪',body:'水從家的後面湧出來，一階一階往後落，在家的後方匯進記錄之河，再一起流進霧裡，看不到盡頭。',list:['三段小瀑布｜一階一階往下','三塊踏石｜足底三腳架，往下扎根','匯流｜每天在家的生活，自然流進記錄裡'],note:'門外的火往前燒，屋後的水往後流。水火既濟，互相拉住。'},
   campfire:{tag:'森林 · 營火',title:'鐵粉朋友',body:'火是你的熱情。很多人是先看到你的表演、影片或 Podcast 才找過來的，你不一定認識他們，但他們會被火吸引，慢慢圍到火邊，聽懂你在唱什麼、做什麼。',list:['他們從哪裡認識你','回訪與互動','你可以為他們做的事'],soon:true},
@@ -1734,7 +1734,7 @@ const INFO={
   butler:{tag:'家門口',title:'機長・執行長',body:'他話不多，掌著整個家的航線，帶著整個團隊替你把人和事都打理好。看到他站在門口，就知道所有的事都會被打理乾淨、好好收尾。你只要安心出門，安心回家。他就是「無痛原則」的樣子：做什麼事都先把流程順到無痛。卡住的時候不是你不夠努力，是流程還不夠順；先改流程，不先怪自己。'},
   garden:{tag:'家 · 屋頂',title:'屋頂花園',body:'停機坪的另一邊。坐在長沙發上，整個園區都在眼前：森林入口的狼與虎、光孔日晷、金庫的噴泉、營火。累了就上來坐一下。'},
   helipad:{tag:'家 · 屋頂',title:'私人飛機',body:'家可以只有一個，但我隨時可以起飛。時間和地點綁不住我：想去哪裡，走上屋頂就出發。'},
-  vault:{tag:'家門口 · 金庫',title:'源源不絕',body:'噴水池的水不停往上噴，金幣被你吸引過來、砸在你身上，閃都閃不掉。理財、保險健檢、投資都在這裡。',links:[['富偉・金庫願景','https://fuwei0618-cmd.github.io/Entry/vault/'],['保險手冊','https://fuwei0618-cmd.github.io/Insurance/'],['財富管理','https://fuwei0618-cmd.github.io/Wealth-mgm/'],['投資','https://investment-beige-iota.vercel.app/']]},
+  vault:{tag:'家門口 · Venus',title:'從水裡誕生的美',body:'維納斯是從海水的泡沫裡誕生的。噴水池的水不停湧出來，像美一直從身體裡長出來：穿搭、妝髮、保養、醫美，還有正顎，都從這裡進去。',links:[['Venus 大廳','https://fuwei0618-cmd.github.io/Entry/venus/'],['梳化間・衣櫥','https://fuwei0618-cmd.github.io/Entry/wardrobe/'],['妝台','https://fuwei0618-cmd.github.io/Entry/vanity/'],['保養廠','https://fuwei0618-cmd.github.io/Entry/body/'],['正顎手冊','https://fuwei0618-cmd.github.io/OGS/']]},
   fountain:{tag:'B2 · 前殿',title:'轉運流水盆',body:'粗石盆裡的水一直流，白色花崗岩球在水上慢慢轉。禱告的時候，耳邊一直有流水聲。'},
   plant:{tag:'B1 · 下沉庭院',title:'白水木',body:'種在臥室外的下沉庭院，躺在床上就看得到。銀綠色、毛茸茸的葉子一叢一叢長在枝頭。這盆植物代表什麼，可以由你來定義。'},
   worlddoor:{tag:'家 · 世界之門',title:'旅遊手冊 World',body:'行程、旅行日誌、足跡地圖、人文史地。',links:[['打開旅遊手冊 World','https://fuwei0618-cmd.github.io/World/']]},
@@ -1919,8 +1919,8 @@ addEventListener('message',e=>{if(e.origin!=='https://fuwei0618-cmd.github.io'||
 function closeApp(){appV.hidden=true;appV.innerHTML='';try{history.replaceState(null,'',location.pathname)}catch(e){}canvas.focus({preventScroll:true});}
 const W1F=(ix,iz)=>[hx+ix,hz+iz];
 const MAP_MAIN=[
-  ['森林入口',['forest','start'],[0,GZ+RW+6]],['會客亭',['forest','pavilion'],[0,GZ]],['狼',['forest','guardW'],[10,GZI]],['虎',['forest','guardT'],[-10,GZI]],['光孔日晷',['forest','center'],[0,EC.cz],['使命板'],[0,VZ+12.6]],['記錄之河',['forest','river'],[riverX(EC.cz)+2.5,EC.cz-5],['WonderMedia'],[riverX(EC.cz)+6.5,EC.cz-9.5]],['蘑菇攝影棚',['forest','studio'],[mx,mz],['WonderMedia']],
-  ['營火',['forest','campfire'],[FX,FZ]],['Lucky',['forest','lucky'],[hx+11.2,hz-15.2],['Lucky']],['屋後的溪',['forest','stream'],[5.5,-27]],['螢火蟲',['forest','fireflies'],[16,GZ+8]],['金庫',['forest','vault'],[VX,VZ],['保險手冊','財富管理','投資'],[VX,VZ+12.6]],
+  ['森林入口',['forest','start'],[0,GZ+RW+6]],['會客亭・金庫',['forest','pavilion'],[0,GZ],['保險手冊','財富管理','投資'],[8,GZ]],['狼',['forest','guardW'],[10,GZI]],['虎',['forest','guardT'],[-10,GZI]],['光孔日晷',['forest','center'],[0,EC.cz],['使命板'],[0,VZ+12.6]],['記錄之河',['forest','river'],[riverX(EC.cz)+2.5,EC.cz-5],['WonderMedia'],[riverX(EC.cz)+6.5,EC.cz-9.5]],['蘑菇攝影棚',['forest','studio'],[mx,mz],['WonderMedia']],
+  ['營火',['forest','campfire'],[FX,FZ]],['Lucky',['forest','lucky'],[hx+11.2,hz-15.2],['Lucky']],['屋後的溪',['forest','stream'],[5.5,-27]],['螢火蟲',['forest','fireflies'],[16,GZ+8]],['Venus・噴水池',['forest','vault'],[VX,VZ],['Venus'],[VX,VZ+12.6]],
   ['玄關',['f1','front'],W1F(0,4.3)],['日曆牆',['f1','cal'],W1F(-12,-1.5),['夢想版'],W1F(-16.3,-1.5)],['廚房',['f1','kitchen'],W1F(9,-4.4)],['Venus',['f1','closet'],W1F(12,3),['Venus','正顎手冊'],W1F(16.3,3)],
   ['健身房',['f1','gym'],W1F(5.4,4.3),['健身房']],['樓梯',['f1','stairs'],W1F(-11.4,4.3)],
   ['舞台門',['f1','stage'],W1F(-2.6,-4.4)],['世界之門',['f1','stage'],W1F(2.4,-4.4),['旅遊手冊']]];
@@ -1938,7 +1938,7 @@ function spotHTML(n,g,lp,apps,ap){const [l,t]=lp;
   if((n==='日曆牆'||n==='Venus')&&ap)return `<div class="mspot" style="left:${l}%;top:${t}%"><i class="dot"></i></div><div class="mapps colL" style="left:${ap[0]}%;top:${ap[1]}%">${btns}<button class="mlab" data-g="${g.join(',')}">${esc(n)}</button></div>`;
   if(['樓梯','Lucky','玄關','健身房'].includes(n))return `<div class="mspot below" style="left:${l}%;top:${t}%"><i class="dot"></i><button class="mlab" data-g="${g.join(',')}">${esc(n)}</button>${btns?`<div class="mdown">${btns}</div>`:''}</div>`;
   if(['廚房','舞台門','世界之門'].includes(n))return `<div class="mspot col" style="left:${l}%;top:${t}%">${btns?`<div class="mup">${btns}</div>`:''}<i class="dot"></i><button class="mlab" data-g="${g.join(',')}">${esc(n)}</button></div>`;
-  return `<div class="mspot${(l>68&&n!=='蘑菇攝影棚')||n==='金庫'||n==='書桌・交屋手冊'?' flip':''}" style="left:${l}%;top:${t}%"><i class="dot"></i><button class="mlab" data-g="${g.join(',')}">${esc(n)}</button>${ap?'':btns}</div>${ap&&btns?`<div class="mapps" style="left:${ap[0]}%;top:${ap[1]}%">${btns}</div>`:''}`;}
+  return `<div class="mspot${(l>68&&n!=='蘑菇攝影棚')||n==='Venus・噴水池'||n==='書桌・交屋手冊'?' flip':''}" style="left:${l}%;top:${t}%"><i class="dot"></i><button class="mlab" data-g="${g.join(',')}">${esc(n)}</button>${ap?'':btns}</div>${ap&&btns?`<div class="mapps" style="left:${ap[0]}%;top:${ap[1]}%">${btns}</div>`:''}`;}
 let mapBG=null;
 function buildMapBG(){
   let r=1;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647;};

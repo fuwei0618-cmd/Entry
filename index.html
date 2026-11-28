@@ -1633,16 +1633,16 @@ let flame,stoneBall,waterDisc;
 AT.kneel={x:0,y:.2,z:1.2};
 label(atr.scene,'轉運流水盆',-4.6,1.3,1.6,null,.6);
 label(atr.scene,'跪墊',0,1.1,1.2,'點一下進前殿',.42);label(atr.scene,'樓梯 · 上樓',WA/2-1.0,3.2,DA/2-2,null,.6);
-label(atr.scene,'月老殿',0,4.3,-DA/2+.4,'中殿 · 愛',.75);
-label(atr.scene,'媽祖殿',-WA/2+.6,5.2,-5.0,'龍邊 · 出發平安',.7);label(atr.scene,'財神殿',WA/2-.6,5.2,-5.0,'虎邊 · 豐盛',.7);
+label(atr.scene,'財神殿',0,4.3,-DA/2+.4,'中殿 · 底氣 · 女財神',.75);
+label(atr.scene,'媽祖殿',-WA/2+.6,5.2,-5.0,'龍邊 · 出發平安',.7);label(atr.scene,'月老殿',WA/2-.6,5.2,-5.0,'虎邊 · 愛 · 桃媚狐仙',.7);
 const TEMPLE='https://fuwei0618-cmd.github.io/Entry/temple/?d=';
 AT.hots=[
   {id:'pray',name:'前殿',verb:'跪下禱告',x:0,z:1.2,r:1.3,go:()=>openApp('前殿',TEMPLE+'front')},
   {id:'fountain',name:'轉運流水盆',verb:'看流水',x:-4.6,z:2.8,r:1.0},
-  {id:'yuelao',name:'月老殿',verb:'走進',x:-4.3,z:-DA/2+1.2,r:1.3,go:()=>openApp('月老殿',TEMPLE+'yuelao')},
-  {id:'yuelao2',name:'月老殿',verb:'走進',x:4.3,z:-DA/2+1.2,r:1.3,go:()=>openApp('月老殿',TEMPLE+'yuelao')},
+  {id:'yuelao',name:'財神殿',verb:'走進',x:-4.3,z:-DA/2+1.2,r:1.3,go:()=>openApp('財神殿',TEMPLE+'caishen')},
+  {id:'yuelao2',name:'財神殿',verb:'走進',x:4.3,z:-DA/2+1.2,r:1.3,go:()=>openApp('財神殿',TEMPLE+'caishen')},
   {id:'mazu',name:'媽祖殿',verb:'走進',x:-WA/2+1.2,z:-5.0,r:1.4,go:()=>openApp('媽祖殿',TEMPLE+'mazu')},
-  {id:'caishen',name:'財神殿',verb:'走進',x:WA/2-1.2,z:-5.0,r:1.4,go:()=>openApp('財神殿',TEMPLE+'caishen')},
+  {id:'caishen',name:'月老殿',verb:'走進',x:WA/2-1.2,z:-5.0,r:1.4,go:()=>openApp('月老殿',TEMPLE+'yuelao')},
   {id:'downA',name:'樓梯',verb:'上樓',x:WA/2-2.2,z:DA/2-2.6,r:1.3,go:()=>goto('f2','ladder')}
 ];
 // 一進來：第一人稱、站在跪墊正後方，看得到三殿的門和轉運流水盆
@@ -1877,7 +1877,7 @@ function act(h){if(h.go){h.go();return;}const L=appLinks(h.id);if(L.length===1){
 const fade=$('#fade');
 // 地下（B1 臥室、B2 禱告房）改成擬真照片頁：地面以上是可以走的 3D 世界，地下是靜下來的內在空間
 const BEDROOM='https://fuwei0618-cmd.github.io/Entry/bedroom/';
-function goto(id,spawn){if(id==='f2'){openApp('B1 臥室',BEDROOM);return;}if(id==='attic'){const d={mazu:'mazu',caishen:'caishen',halls:'yuelao'}[spawn]||'front';openApp('禱告房',TEMPLE+d);return;}closeSheet();fade.classList.add('on');setTimeout(()=>{
+function goto(id,spawn){if(id==='f2'){openApp('B1 臥室',BEDROOM);return;}if(id==='attic'){const d={mazu:'mazu',caishen:'yuelao',halls:'caishen'}[spawn]||'front';openApp('禱告房',TEMPLE+d);return;}closeSheet();fade.classList.add('on');setTimeout(()=>{
   cur.scene.remove(player);if(marker.parent)marker.parent.remove(marker);
   cur=SC[id];cur.scene.add(player);curHot=null;prompt.hidden=true;target=null;
   const sp=cur.spawns[spawn]||Object.values(cur.spawns)[0];roofOn=(id==='forest'&&(spawn==='roof'||spawn==='garden'));if(dogMode==='walk'&&id!=='forest'&&id!=='f1')dogMode='home';if(dogMode==='walk'){dogTo(cur.scene);}else{dogTo(out);if(id==='forest'&&(spawn==='deck'||spawn==='lucky')){dog.position.set(DOGBED.x-1,heightAt(DOGBED.x,DOGBED.z),DOGBED.z+1);dogAI.greet=8;}}P.x=sp[0];P.z=sp[1];P.face=sp[2];P.yaw=sp[3];P.y=cur.floor(P.x,P.z);P.pitch=sp[4]!==undefined?sp[4]:-.05;P.orbit=cur.orbit0;if(sp[5]==='first'&&view!=='first'){toggleView();P.pitch=sp[4];}
@@ -1928,7 +1928,7 @@ const MAP_MAIN=[
 const PLAN_B1={x0:-11,z0:-13.2,w:22,h:21},PLAN_B2={x0:-12.4,z0:-12.4,w:24.8,h:21.6,upright:1};   // 10/25：B2 轉 180 度，從樓梯（下方）走進去，月老殿在正前方、媽祖左、財神右，跟我是誰同方向
 const ppct=(P,x,z)=>P.upright?[(x-P.x0)/P.w*100,(z-P.z0)/P.h*100]:[100-(x-P.x0)/P.w*100,100-(z-P.z0)/P.h*100];
 const MAP_B1=[['床邊',['f2','bed'],ppct(PLAN_B1,0,2.4),['床邊']],['書桌・交屋手冊',['f2','desk'],ppct(PLAN_B1,-3.6,-6.4)],['白水木・下沉庭院',['f2','plant'],ppct(PLAN_B1,-1.4,-9.6)],['往下・禱告房',['f2','ladder'],ppct(PLAN_B1,-9,-2.6)],['上樓・1F',['f2','up'],ppct(PLAN_B1,-8.8,5.4)]];
-const MAP_B2=[['前殿・跪下禱告',['attic','ladder'],ppct(PLAN_B2,0,-1.6)],['轉運流水盆',['attic','fountain'],ppct(PLAN_B2,-4.6,1.6)],['月老殿',['attic','halls'],ppct(PLAN_B2,0,-10.6)],['媽祖殿',['attic','mazu'],ppct(PLAN_B2,-10.2,-5)],['財神殿',['attic','caishen'],ppct(PLAN_B2,10.2,-5)],['上樓・B1',['attic','stairs'],ppct(PLAN_B2,6.6,6.6)]];
+const MAP_B2=[['前殿・跪下禱告',['attic','ladder'],ppct(PLAN_B2,0,-1.6)],['轉運流水盆',['attic','fountain'],ppct(PLAN_B2,-4.6,1.6)],['財神殿',['attic','halls'],ppct(PLAN_B2,0,-10.6)],['媽祖殿',['attic','mazu'],ppct(PLAN_B2,-10.2,-5)],['月老殿',['attic','caishen'],ppct(PLAN_B2,10.2,-5)],['上樓・B1',['attic','stairs'],ppct(PLAN_B2,6.6,6.6)]];
 const MAP_S=[['後台',['stage','back'],[10,60]],['Vocal',['stage','mic'],[36,82],['Vocal']],['合唱台',['stage','choir'],[50,22],['合唱團']],['Podcast',['stage','podcast'],[90,48],['Podcast']]];
 const X0=-42,Z0=-48,MW=78,MH=122,pct=(x,z)=>[100-(x-X0)/MW*100,100-(z-Z0)/MH*100];   // 地圖倒過來：家在下、森林入口在上，像站在家裡往外看
 function spotHTML(n,g,lp,apps,ap){const [l,t]=lp;

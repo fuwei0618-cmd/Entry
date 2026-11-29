@@ -183,6 +183,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .wk table{border-collapse:separate;border-spacing:5px;width:100%;min-width:560px;table-layout:fixed}
 .wk th{font-size:12.5px;font-weight:600;color:var(--muted);text-align:center}
 .wk tbody th{width:36px}
+.ordi{display:flex;align-items:center;gap:6px;margin-top:4px}.ordi span{flex:1;font-size:13.5px}.ordi .btn{padding:2px 10px}
 .slot{position:relative;height:56px;border-radius:10px;border:1px dashed var(--line);background:#FBF8F2;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;font-size:13px}
 .slot i{font-style:normal;color:#CDBFA9;font-size:18px}
 .slot.full{border:0;background:var(--c);color:#fff}
@@ -204,7 +205,8 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .fslot.drag{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.fslot.lift{opacity:.35}.tghost{position:fixed;z-index:30;padding:8px 12px;border-radius:10px;background:#3A2F27;color:#fff;font-size:13px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:translate(-50%,-70%) rotate(-3deg);box-shadow:0 10px 24px rgba(40,32,26,.3);pointer-events:none}
 .slot.once{outline:1.5px dashed rgba(255,255,255,.7);outline-offset:-4px}
 .wkd{display:block;font-size:11px;font-weight:400;color:var(--muted,#8A8178);margin-top:1px;letter-spacing:0}th.today{color:var(--gold,#B8913E)}.wkscroll{position:relative}.wk table{position:relative;z-index:1}.tframe{position:absolute;z-index:0;border:1.5px solid var(--gold);background:rgba(217,162,58,.10);border-radius:12px;pointer-events:none}th.today .wkd{color:var(--gold,#B8913E);font-weight:700}
-.slot.multi{background:none;gap:2px;padding:0;justify-content:stretch}
+.slot.multi{background:none;gap:2px;padding:0;justify-content:stretch;height:auto;min-height:56px}.slot.multi .band{min-height:24px}
+.slot.fixy{height:34px}.slot.fixy.off{width:100%;font:inherit;font-size:12px;color:#B5A88F;background:#FBF8F2}tr.fixr th{font-size:12px;color:var(--muted)}
 .slot.multi .band{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center;background:var(--c);border-radius:6px;overflow:hidden;min-height:0}
 .slot.multi .band b{font-size:11px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:94%;padding:0 2px}
 .slot.multi .band.once{outline:1px dashed rgba(255,255,255,.75);outline-offset:-3px}
@@ -501,8 +503,8 @@ const DAYS=["一","二","三","四","五","六","日"],PARTS=["早","中","晚"]
 const itemById=id=>D.week.items.find(i=>i.id===id);
 let wkView=0; // "tpl"＝範本；0＝本週；1＝下週…
 const wkKeyOff=n=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+7*n);return ymd(d);};
-function wkS(){const W=D.week;W.weeks=W.weeks||{};if(wkView==="tpl")return{slots:W.slots,outfit:W.outfit,own:true,tpl:true};const k=wkKeyOff(wkView),o=W.weeks[k];return o?{slots:o.slots,outfit:o.outfit,own:true,key:k}:{slots:W.slots,outfit:W.outfit,own:false,key:k};}
-function wkOwn(){const W=D.week,S=wkS();if(S.own)return S;W.weeks[S.key]={slots:JSON.parse(JSON.stringify(W.slots)),outfit:W.outfit.slice()};return wkS();}
+function wkS(){const W=D.week;W.weeks=W.weeks||{};if(wkView==="tpl")return{slots:W.slots,outfit:W.outfit,fix:W.fix,own:true,tpl:true};const k=wkKeyOff(wkView),o=W.weeks[k];return o?{slots:o.slots,outfit:o.outfit,fix:o.fix||W.fix,own:true,key:k}:{slots:W.slots,outfit:W.outfit,fix:W.fix,own:false,key:k};}
+function wkOwn(){const W=D.week,S=wkS();if(S.own)return S;W.weeks[S.key]={slots:JSON.parse(JSON.stringify(W.slots)),outfit:W.outfit.slice(),fix:W.fix?JSON.parse(JSON.stringify(W.fix)):undefined};return wkS();}
 const slotList=v=>Array.isArray(v)?v:(v?[v]:[]);   // 一格可以放 1～3 件事（舊資料是單一件）
 const slotInfos=v=>slotList(v).map(slotInfo1).filter(Boolean);
 const slotInfo=v=>slotInfos(v)[0]||null;
@@ -512,7 +514,11 @@ const SAND_ALIAS={Cathay:"國泰"};
 function projSand(p){const W=D.week;if(p.sand&&itemById(p.sand))return itemById(p.sand);const n=SAND_ALIAS[p.name]||p.name;return W.items.find(i=>i.name===n)||null;}
 const slotTask=v=>{if(!v||!v.task||!slotWeek||!D.todo)return null;if(!(D.todo.week[slotWeek]||[]).includes(v.task))return null;const x=taskById(v.task);if(!x)return null;const sd=projSand(x.p);return{name:(x.t.done?"✓ ":"")+x.t.text,cat:sd?sd.cat:"make",crew:crewOfProj(x.p),task:1,done:x.t.done};};
 const slotInfo1=v=>{if(!v)return null;if(v.task)return slotTask(v);if(v.item){const it=itemById(v.item);return it?{name:it.name,cat:it.cat,crew:crewOfItem(it),item:it.id}:null;}return v.text?{name:v.text,cat:v.cat||"life",crew:CAT2CREW[v.cat||"life"],once:1}:null;};
-function layer3(){
+/* 11/29：Yoga 變成固定的兩排：最上面「起床」、最下面「睡前」，不佔早／晚的格子（每格又能放滿三件） */
+const yogaItem=()=>D.week.items.find(i=>/yoga/i.test(i.name||""));
+function yogaFixMig(){const W=D.week;if(W.yogaFix)return;const y=yogaItem();W.yogaFix=1;if(!y)return;
+  [W.slots,...Object.values(W.weeks||{}).map(w=>w.slots)].forEach(sl=>Object.keys(sl).forEach(k=>{const p=+k.split("-")[1];if(p===1)return;const l=slotList(sl[k]).filter(x=>x.item!==y.id);if(!l.length)delete sl[k];else sl[k]=l.length===1?l[0]:l;}));save();}
+function layer3(){yogaFixMig();
   const W=D.week,S=wkS(),cnt={},total=21;let filled=0;slotWeek=S.tpl?null:wkKeyOff(wkView);
   Object.values(S.slots).forEach(v=>{const its=slotInfos(v);if(!its.length)return;its.forEach(it=>cnt[it.crew]=(cnt[it.crew]||0)+1/its.length);filled++;});
   const blank=total-filled;
@@ -523,7 +529,11 @@ function layer3(){
     const aic=loose.length?`<div class="aics">${loose.map(a=>`<button class="aic${a.set?"":" unset"}" data-auto="${a.id}" title="${esc((a.time?a.time+" ":"")+a.what)}" aria-label="${esc((a.time?a.time+" ":"")+(a.s||a.what))}">${aIcon(a)}</button>`).join("")}</div>`:"";
     if(its.length>1)return `<td${tc}><div class="slot full multi" data-slot="${d}-${p}">${its.map(x=>`<span class="band${x.once?" once":""}" style="--c:${crewC(x)}"><span class="grain"></span><b>${deco(x,x.name)}</b></span>`).join("")}${tm?`<small class="tm">${esc(tm)}</small>`:""}</div>${aic}</td>`;
     return `<td${tc}><div class="slot${it?" full":""}${it&&it.once?" once":""}${it&&it.task?" tk":""}${it&&it.done?" dn":""}" data-slot="${d}-${p}" style="${it?`--c:${crewC(it)}`:""}">${it?`<span class="grain"></span><b>${deco(it,it.name)}</b>${tm?`<small>${esc(tm)}</small>`:""}`:"<i>＋</i>"}</div>${aic}</td>`;};
-  const rows=PARTS.map((pt,p)=>`<tr><th>${pt}</th>${DAYS.map((_,d)=>cellHTML(d,p)).join("")}</tr>`).join("");
+  const yi=yogaItem(),fx=S.fix||{top:[1,1,1,1,1,1,1],bot:[1,1,1,1,1,1,1]};
+  const fixCell=(d,p,on)=>{const tc=d===todayCol?' class="tcol"':'';if(!yi||!on)return `<td${tc}><button class="slot fixy off" data-fix="${p?"bot":"top"}-${d}" title="點一下放回 Yoga">休息</button></td>`;
+    const m=autosAt(d,p).filter(a=>a.item===yi.id),pre=m.filter(a=>a.pos!=="post"),post=m.filter(a=>a.pos==="post");const ic=a=>`<i class="sa${a.set?"":" unset"}" data-auto="${a.id}" title="${esc((a.time?a.time+" ":"")+a.what)}">${aIcon(a)}</i>`;
+    return `<td${tc}><div class="slot full fixy" data-fix="${p?"bot":"top"}-${d}" style="--c:${crewC({crew:crewOfItem(yi)})}" title="固定的 Yoga・點一下這天休息"><span class="grain"></span><b>${pre.map(ic).join("")}${esc(yi.name)}${post.map(ic).join("")}</b></div></td>`;};
+  const rows=(yi?`<tr class="fixr"><th>起床</th>${DAYS.map((_,d)=>fixCell(d,0,fx.top[d])).join("")}</tr>`:"")+PARTS.map((pt,p)=>`<tr><th>${pt}</th>${DAYS.map((_,d)=>cellHTML(d,p)).join("")}</tr>`).join("")+(yi?`<tr class="fixr"><th>睡前</th>${DAYS.map((_,d)=>fixCell(d,2,fx.bot[d])).join("")}</tr>`:"");
   const outfit=`<tr class="outfit"><th>服裝</th>${DAYS.map((_,d)=>`<td${d===todayCol?' class="tcol tlast"':''}><button data-outfit="${d}" class="of of-${["正裝","運動服","休閒"].indexOf(S.outfit[d])}">${esc(S.outfit[d]||"—")}</button></td>`).join("")}</tr>`;
   const segs=CREW.map(c=>c.k).filter(k=>cnt[k]).map(k=>({k,n:cnt[k]}));weekCnt=cnt;if(blank)segs.push({k:"blank",n:blank});
   const sand=`<div class="sandbar">${segs.map(s=>`<span style="flex:${s.n};--c:${s.k==="blank"?"#EFE6D4":CREWK[s.k].c}"><i class="grain"></i></span>`).join("")}</div>
@@ -539,6 +549,7 @@ function layer3(){
   <section><h2>這週的沙<small>每一格是一把沙，看看哪位工具人最忙、哪位被冷落</small></h2><div class="card wk">${sand}</div></section>
   ${crewHTML(1)}`;}
 function bind3(){
+  document.querySelectorAll("[data-fix]").forEach(el=>el.addEventListener("click",e=>{if(e.target.closest("[data-auto]"))return;const [w,d]=el.dataset.fix.split("-");const S=wkOwn(),W=D.week,o=S.tpl?W:W.weeks[S.key];o.fix=o.fix?JSON.parse(JSON.stringify(o.fix)):{top:[1,1,1,1,1,1,1],bot:[1,1,1,1,1,1,1]};o.fix[w][+d]=o.fix[w][+d]?0:1;save();render();}));
   const W=D.week;
   {const th=document.querySelector(".wk th.today"),last=document.querySelector(".wk td.tlast"),f=document.querySelector(".tframe"),sc=document.querySelector(".wkscroll");
     if(th&&last&&f&&sc){const r0=sc.getBoundingClientRect(),a=th.getBoundingClientRect(),b=last.getBoundingClientRect();
@@ -586,21 +597,29 @@ function dropTask(tid,key){const x=taskById(tid);if(!x)return;
 function slotDialog(key){const W=D.week,[d,p]=key.split("-").map(Number),L=slotList(wkS().slots[key]);
   let picks=L.filter(x=>x.item&&itemById(x.item)).map(x=>x.item);const o=L.find(x=>x.text)||{};let tks=L.filter(x=>x.task&&slotTask(x)).map(x=>x.task);let cat=o.cat||"life";const tm0=(L[0]||{}).time||"";
   dialog(`<h3>星期${DAYS[d]}・${PARTS[p]}</h3>${tks.length?`<div class="field">從${wkView===1?"下週":"本週"}三件拖進來的<div class="fishes">${tks.map(id=>`<button class="chip3" data-untk="${id}" aria-pressed="true"><i></i>${esc(taskById(id).t.text)} ✕</button>`).join("")}</div></div>`:""}<div class="field">放哪幾種沙子？<small class="muted" id="pc">可以選 1～3 種，這一格的沙會平分</small><div class="fishes">${W.items.map(i=>`<button class="chip3" data-pick="${i.id}" aria-pressed="${picks.includes(i.id)}" style="--c:${CATS[i.cat].c}"><i></i>${esc(i.name)}</button>`).join("")}</div></div>
+    <div class="field" id="ordf">這一格的順序（上面先做）<div id="ordl"></div></div>
     <label class="field">再加一件臨時的事（只放這一格，不會變成沙子種類）<input id="once" maxlength="14" value="${esc(o.text||"")}" placeholder="例如：看牙醫、朋友婚禮"></label>
     <div class="field">臨時的事算哪一類<div class="fishes">${Object.entries(CATS).map(([k,c])=>`<button class="chip3" data-ocat="${k}" aria-pressed="${cat===k}" style="--c:${c.c}"><i></i>${c.n}</button>`).join("")}</div></div>
     <label class="field">時間（選填）<input id="tm" maxlength="12" value="${esc(tm0)}" placeholder="例如 1030"></label>
     <div class="row"><button class="btn pri" data-ok>放好</button>${L.length?`<button class="btn" data-clear>清空這格</button>`:""}<button class="btn ghost" data-x>取消</button></div>`,
   box=>{const pc=box.querySelector("#pc"),onceEl=box.querySelector("#once");
+    let seq=L.map(x=>x.task?"t:"+x.task:x.item?"i:"+x.item:"o").filter(k=>k==="o"||(k[0]==="t"?tks.includes(k.slice(2)):picks.includes(k.slice(2))));
+    const syncSeq=()=>{const want=[...tks.map(id=>"t:"+id),...picks.map(id=>"i:"+id)];if(onceEl.value.trim())want.push("o");seq=seq.filter(k=>want.includes(k));want.forEach(k=>{if(!seq.includes(k))seq.push(k);});
+      const nm=k=>k==="o"?(onceEl.value.trim()||"臨時的事"):k[0]==="t"?(taskById(k.slice(2))||{t:{text:"?"}}).t.text:(itemById(k.slice(2))||{}).name;
+      const ol=box.querySelector("#ordl");box.querySelector("#ordf").style.display=seq.length>1?"":"none";
+      ol.innerHTML=seq.map((k,i)=>`<div class="ordi"><span>${i+1}. ${esc(nm(k))}</span><button type="button" class="btn ghost" data-up="${i}" ${i?"":"disabled"} aria-label="往上">↑</button><button type="button" class="btn ghost" data-dn="${i}" ${i<seq.length-1?"":"disabled"} aria-label="往下">↓</button></div>`).join("");
+      ol.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const i=+b.dataset.up;[seq[i-1],seq[i]]=[seq[i],seq[i-1]];syncSeq();});
+      ol.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>{const i=+b.dataset.dn;[seq[i+1],seq[i]]=[seq[i],seq[i+1]];syncSeq();});};
     const total=()=>tks.length+picks.length+(onceEl.value.trim()?1:0);
     box.querySelectorAll("[data-untk]").forEach(b=>b.onclick=()=>{tks=tks.filter(x=>x!==b.dataset.untk);b.remove();warn();});
-    const warn=()=>{pc.textContent=total()>3?"一格最多三件，先拿掉一件":"可以選 1～3 種，這一格的沙會平分";pc.style.color=total()>3?"var(--rose,#B5534A)":"";};
+    const warn=()=>{pc.textContent=total()>3?"一格最多三件，先拿掉一件":"可以選 1～3 種，這一格的沙會平分";pc.style.color=total()>3?"var(--rose,#B5534A)":"";syncSeq();};
     box.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{const id=b.dataset.pick;
       if(picks.includes(id))picks=picks.filter(x=>x!==id);else{if(total()>=3){warn();pc.textContent="一格最多三件，先拿掉一件";pc.style.color="var(--rose,#B5534A)";return;}picks.push(id);}
       b.setAttribute("aria-pressed",picks.includes(id));warn();});
     onceEl.oninput=warn;
     box.querySelectorAll("[data-ocat]").forEach(b=>b.onclick=()=>{cat=b.dataset.ocat;box.querySelectorAll("[data-ocat]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
-    box.querySelector("[data-ok]").onclick=()=>{if(total()>3){warn();return;}const t=box.querySelector("#tm").value.trim(),once=onceEl.value.trim();
-      const list=[...tks.map(id=>({task:id})),...picks.map(id=>({item:id}))];if(once)list.push({text:once,cat});
+    syncSeq();box.querySelector("[data-ok]").onclick=()=>{if(total()>3){warn();return;}const t=box.querySelector("#tm").value.trim(),once=onceEl.value.trim();
+      syncSeq();const list=seq.map(k=>k==="o"?{text:once,cat}:k[0]==="t"?{task:k.slice(2)}:{item:k.slice(2)});
       const S=wkOwn();if(list.length){if(t)list[0].time=t;S.slots[key]=list.length===1?list[0]:list;}else delete S.slots[key];save();closeDlg();render();};
     const c=box.querySelector("[data-clear]");if(c)c.onclick=()=>{const S=wkOwn();delete S.slots[key];save();closeDlg();render();};});}
 function itemDialog(it){const W=D.week;let cat=it?it.cat:"body",crew=it?crewOfItem(it):"fox";
@@ -747,6 +766,7 @@ function crewHTML(wkMode){cgMig();D.todo=D.todo||TODO();const T=D.todo,W=D.week,
   const card=c=>{const its=W.items.filter(i=>crewOfItem(i)===c.k),ps=T.projects.filter(p=>crewOfProj(p)===c.k);const n=Math.round((weekCnt[c.k]||0)*10)/10;
     return `<div class="card crew" style="--c:${c.c}"><div class="crh"><span class="cric">${c.ic}</span><b>${esc(c.n)}</b>${c.nm?`<small class="crnm">${esc(c.nm)}</small>`:""}${wkMode&&n?`<span class="crn">這週 ${n} 格</span>`:""}</div><div class="crr">${esc(c.r)}</div>
       ${crewView==="goal"?`<div class="cgl"><label>五年</label><textarea data-cg="${c.k}|0" rows="2" placeholder="還沒寫">${esc(cgGet(c.k,0))}</textarea><label>兩年</label><textarea data-cg="${c.k}|4" rows="2" placeholder="還沒寫">${esc(cgGet(c.k,4))}</textarea><label>這一季</label><textarea data-cg="${c.k}|1" rows="2" placeholder="還沒寫">${esc(cgGet(c.k,1))}</textarea><label>這個月</label><textarea data-cg="${c.k}|2" rows="2" placeholder="還沒寫">${esc(cgGet(c.k,2))}</textarea></div>`:crewView==="film"?`<div class="cgl"><label>🎬 導演拍什麼</label><textarea data-cg="${c.k}|3" rows="3" placeholder="還沒想">${esc(cgGet(c.k,3))}</textarea></div>`:`
+      ${c.k==="vault"?`<a class="dqb" href="https://claude.ai/artifact/NGdhdiLxVad3QuibdfhRXA" target="_blank" rel="noopener">💰 富偉金庫配置表</a>`:""}
       <div class="crl">🔁 每週固定</div><div class="crs">${its.map(i=>`<button class="chip3" data-item="${i.id}" style="--c:${c.c}"><i></i>${esc(i.name)}</button>`).join("")||'<span class="muted" style="font-size:12.5px">還沒有</span>'}</div>
       ${c.plain?"":(()=>{const as=autosFix().filter(a=>a.crew===c.k).sort(aSort);return `<div class="crl">⏰ 鬧鐘提醒</div><div class="alist2">${as.map(aChip).join("")}<button class="aadd" data-addauto="${c.k}">＋ 鬧鐘提醒</button></div>`;})()}
       ${c.dq.length?`<div class="crl">📣 宣言</div><div class="crs">${c.dq.map(([ic,t,m,k])=>`<a class="dqb" href="../bedside/?open=${k}#${m}">${ic} ${esc(t)}</a>`).join("")}</div>`:""}
@@ -1019,5 +1039,5 @@ new ResizeObserver(()=>{const f=$("#flip");if(!f)return;const bk=f.querySelector
 render();
 </script>
 <script>/* 10/31：主畫面 App 會暫存舊版，打開時檢查有沒有新版，有就重新整理 */
-const PAGE_V="202611281915";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+const PAGE_V="202611291930";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

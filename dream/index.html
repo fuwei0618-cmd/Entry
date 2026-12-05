@@ -294,11 +294,11 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 }
 
 /* 12/5：總覽按「週」時，只嵌入這週三件和一週表 */
-html.embed body{background:transparent}html.embed #app{padding-top:0;padding-bottom:0}html.embed #app>*:not(.wkkeep){display:none!important}html.embed .osync,html.embed .wknav{display:none!important}.lkc{font-size:11px;line-height:1.3;color:#6E5A3C;background:#F4EBD9;border-radius:6px;padding:2px 5px;margin-top:3px;text-align:left;white-space:normal}html.embed .wkkeep>h2{display:none}
+html.embed body{background:transparent}html.embed #app{padding-top:0;padding-bottom:0}html.embed:not(.emb-x) #app>*:not(.wkkeep){display:none!important}html.embed .osync,html.embed .wknav{display:none!important}html.emb-goal .cvh,html.emb-goal .wzt,html.emb-goal .crfoot,html.emb-goal #app>section~*{display:none!important}html.emb-goal .crr{display:none}.lkc{font-size:11px;line-height:1.3;color:#6E5A3C;background:#F4EBD9;border-radius:6px;padding:2px 5px;margin-top:3px;text-align:left;white-space:normal}html.embed .wkkeep>h2{display:none}
 </style>
 <script src="../sync/origina-sync.js" data-app="dream" data-folder="Dream" data-keys="origina.dream.v1" data-pos="br" data-offset="18"></script>
 </head><body>
-<script>if(/[?&]embed=week/.test(location.search))document.documentElement.classList.add("embed");</script>
+<script>{const m=/[?&]embed=(\w+)/.exec(location.search);if(m){document.documentElement.classList.add("embed");if(m[1]!=="week")document.documentElement.classList.add("emb-x","emb-"+m[1]);}}</script>
 <main class="wrap" id="app"></main>
 <div class="dlg" id="dlg" hidden><div class="box card" role="dialog" aria-modal="true" id="dlgBox"></div></div>
 <script>
@@ -450,6 +450,9 @@ async function render(){const _sx=[...document.querySelectorAll(".crow")].map(e=
   const cs=curSeason(),tf=seasonFish(cs);
   // 上一季有魚卻還沒回顧：提醒翻面
   const ps=prevSeason(cs),pf=seasonFish(ps),needReview=sCmp(ps,START)>=0&&pf&&!(D.seasons[ps].review||"").trim();
+  if(EMBM&&EMBM!=="week"){if(EMBM==="goal")crewView="goal";
+    $("#app").innerHTML=EMBM==="goal"?crewHTML(0):EMBM==="two"?layer2(cs):`<section><h2>北極星<small>點卡片可以改日期</small></h2><div class="stars">${D.northStars.map(starCard).join("")}</div></section><section><h2>時間軸<small>點任何一季看那季的魚缸</small></h2>${timeline(cs)}</section>`;
+    bind();if(EMBM==="goal")bindCrew();if(EMBM==="two")bind2();return;}
   $("#app").innerHTML=`
   <header><h1>行動版</h1><p class="lede">清單不是承諾。願望先養在許願池，每一季只撈一條出來實現。</p></header>
   ${needReview?`<div class="card nudge"><span>${sLabel(ps)}結束了：「${esc(pf.name)}」那一季，翻面寫一句回顧吧。</span><button class="btn sm" data-season="${ps}">寫回顧</button></div>`:""}
@@ -509,7 +512,7 @@ function perfDialog(id){D.perfM=D.perfM||{};const p=D.perf[id]||{},ms=pMonths(id
 /* ---------- 第三層：一週 ---------- */
 const DAYS=["一","二","三","四","五","六","日"],PARTS=["早","中","晚"],OUTFITS=["正裝","運動服","休閒",""];
 const itemById=id=>D.week.items.find(i=>i.id===id);
-const EMB=document.documentElement.classList.contains("embed");let wkView=EMB?"tpl":0; // "tpl"＝範本；0＝本週；1＝下週…
+const EMB=document.documentElement.classList.contains("embed");const EMBM=(/[?&]embed=(\w+)/.exec(location.search)||[])[1]||"";const CGF=((/[?&]f=([\d,]+)/.exec(location.search)||[])[1]||"0,4,1,2").split(",").map(Number);let wkView=EMB?"tpl":0; // "tpl"＝範本；0＝本週；1＝下週…
 const wkKeyOff=n=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+7*n);return ymd(d);};
 function wkS(){const W=D.week;W.weeks=W.weeks||{};if(wkView==="tpl")return{slots:W.slots,outfit:W.outfit,fix:W.fix,own:true,tpl:true};const k=wkKeyOff(wkView),o=W.weeks[k];return o?{slots:o.slots,outfit:o.outfit,fix:o.fix||W.fix,own:true,key:k}:{slots:W.slots,outfit:W.outfit,fix:W.fix,own:false,key:k};}
 function wkOwn(){const W=D.week,S=wkS();if(S.own)return S;W.weeks[S.key]={slots:JSON.parse(JSON.stringify(W.slots)),outfit:W.outfit.slice(),fix:W.fix?JSON.parse(JSON.stringify(W.fix)):undefined};return wkS();}
@@ -782,7 +785,7 @@ function crewHTML(wkMode){cgMig();D.todo=D.todo||TODO();const T=D.todo,W=D.week,
   const proj=p=>`<div class="cproj${p.folded?" folded":""}" data-dcol="${p.id}"><div class="colhw"><button class="colh" data-proj="${p.id}"><i style="background:${p.color}"></i>${esc(p.name)}<small>${esc(p.note||"")}</small></button><button class="fold" data-fold="${p.id}" title="${p.folded?"打開":"先收起來，不會刪掉"}">${p.folded?"▸":"▾"}</button></div>${p.folded?`<button class="fcount" data-fold="${p.id}">${p.tasks.length} 件・先收起來</button>`:p.tasks.filter(t=>!t.done).map(task).join("")+(p.tasks.some(t=>t.done)?`<span class="dcount">✓ 已完成 ${p.tasks.filter(t=>t.done).length} 件，在完成紀錄</span>`:"")+`<button class="tadd" data-addtask="${p.id}">＋ 新增一件</button>`}</div>`;
   const card=c=>{const its=W.items.filter(i=>crewOfItem(i)===c.k),ps=T.projects.filter(p=>crewOfProj(p)===c.k);const n=Math.round((weekCnt[c.k]||0)*10)/10;
     return `<div class="card crew" style="--c:${c.c}"><div class="crh"><span class="cric">${c.ic}</span><b>${esc(c.n)}</b>${c.nm?`<small class="crnm">${esc(c.nm)}</small>`:""}${wkMode&&n?`<span class="crn">這週 ${n} 格</span>`:""}</div><div class="crr">${esc(c.r)}</div>
-      ${crewView==="goal"?`<div class="cgl"><label>五年</label><textarea data-cg="${c.k}|0" rows="2" placeholder="還沒寫">${esc(cgGet(c.k,0))}</textarea><label>兩年</label><textarea data-cg="${c.k}|4" rows="2" placeholder="還沒寫">${esc(cgGet(c.k,4))}</textarea><label>這一季</label><textarea data-cg="${c.k}|1" rows="2" placeholder="還沒寫">${esc(cgGet(c.k,1))}</textarea><label>這個月</label><textarea data-cg="${c.k}|2" rows="2" placeholder="還沒寫">${esc(cgGet(c.k,2))}</textarea></div>`:crewView==="film"?`<div class="cgl"><label>🎬 導演拍什麼</label><textarea data-cg="${c.k}|3" rows="3" placeholder="還沒想">${esc(cgGet(c.k,3))}</textarea></div>`:`
+      ${crewView==="goal"?`<div class="cgl">${[[0,"五年"],[4,"兩年"],[1,"這一季"],[2,"這個月"]].filter(([i])=>!EMB||CGF.includes(i)).map(([i,t])=>`<label>${t}</label><textarea data-cg="${c.k}|${i}" rows="2" placeholder="還沒寫">${esc(cgGet(c.k,i))}</textarea>`).join("")}</div>`:crewView==="film"?`<div class="cgl"><label>🎬 導演拍什麼</label><textarea data-cg="${c.k}|3" rows="3" placeholder="還沒想">${esc(cgGet(c.k,3))}</textarea></div>`:`
       ${c.k==="sales"?`<a class="dqb" href="https://claude.ai/artifact/NGdhdiLxVad3QuibdfhRXA" target="_blank" rel="noopener">💰 富偉金庫配置表</a>`:""}
       <div class="crl">🔁 每週固定</div><div class="crs">${its.map(i=>`<button class="chip3" data-item="${i.id}" style="--c:${c.c}"><i></i>${esc(i.name)}</button>`).join("")||'<span class="muted" style="font-size:12.5px">還沒有</span>'}</div>
       ${c.plain?"":(()=>{const as=autosFix().filter(a=>cm(a.crew)===c.k).sort(aSort);return `<div class="crl">⏰ 鬧鐘提醒</div><div class="alist2">${as.map(aChip).join("")}<button class="aadd" data-addauto="${c.k}">＋ 鬧鐘提醒</button></div>`;})()}
@@ -1057,5 +1060,5 @@ new ResizeObserver(()=>{const f=$("#flip");if(!f)return;const bk=f.querySelector
 render();
 </script>
 <script>/* 10/31：主畫面 App 會暫存舊版，打開時檢查有沒有新版，有就重新整理 */
-const PAGE_V="202612060010";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+const PAGE_V="202612060030";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>總覽</title>
+<style>
+/* 12/5 草稿：一頁看錢和時間怎麼分給三殿。每一項只填它本來的節奏，切年季月週日自己換算 */
+:root{--bg:#F6F0E6;--card:#FFFCF6;--ink:#3A2F27;--muted:#8A7B6C;--line:#E6DCCD;--soft:#EFE6D8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:14px 16px 60px}
+.back{display:inline-block;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px}
+.in-frame .back{display:none}
+.per{display:flex;justify-content:center;gap:4px;margin:6px 0 14px}
+.per button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;border-radius:10px;padding:6px 16px;cursor:pointer}
+.per button[aria-pressed="true"]{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
+.pies{display:flex;justify-content:center;gap:28px;flex-wrap:wrap}
+.pie{text-align:center}
+.pie svg{width:170px;height:170px;display:block}
+.pie b{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:4px}
+.ctr1{font-size:15px;font-weight:700;fill:var(--ink)}.ctr2{font-size:10.5px;fill:var(--muted)}
+.rows{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.g{border-top:1px solid var(--line)}.g:first-child{border-top:0}
+.gh{display:grid;grid-template-columns:1fr 92px 110px 20px;align-items:center;gap:6px;padding:12px 14px;cursor:pointer}
+.gh .n{font-weight:600;font-size:15px}.gh .n i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-size:14.5px}
+.gh .ar{color:var(--muted);font-size:12px;text-align:center}
+.items{display:none;padding:0 14px 10px 32px}.g.open .items{display:block}
+.it{display:grid;grid-template-columns:1fr 92px 110px 20px;gap:6px;align-items:center;padding:7px 0;border-top:1px dashed var(--line);font-size:14px;cursor:pointer}
+.it small{display:block;color:var(--muted);font-size:11.5px}
+.it .num{font-size:13.5px}.it .dim{color:#C2B5A5}
+.add{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:8px 0;cursor:pointer}
+.tot{display:grid;grid-template-columns:1fr 92px 110px 20px;gap:6px;padding:12px 14px;background:var(--soft);font-weight:700}
+.hd{display:grid;grid-template-columns:1fr 92px 110px 20px;gap:6px;padding:0 14px;margin-top:16px;font-size:12px;color:var(--muted)}
+.hd span{text-align:right}
+.note{color:var(--muted);font-size:12px;text-align:center;margin-top:12px;line-height:1.6}
+.ov{position:fixed;inset:0;background:rgba(40,30,20,.35);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.box{background:var(--card);border-radius:16px;width:100%;max-width:400px;padding:18px}
+.box h3{margin:0 0 10px;font-size:16px}
+.box label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.box input,.box select{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink)}
+.box .r{display:flex;gap:6px;align-items:center}.box .r input{flex:1;min-width:0}
+.box .full{width:100%}
+.box .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.box .bt button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;cursor:pointer}
+.box .bt .ok{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
+.box .bt .del{margin-right:auto;color:#A0453A}
+</style></head><body>
+<div class="wrap">
+<a class="back" href="../me/">← 日晷</a>
+<div class="per" id="per"></div>
+<div class="pies" id="pies"></div>
+<div class="hd"><b style="font-weight:500">三殿</b><span>時間</span><span>錢</span><i></i></div>
+<div class="rows" id="rows"></div>
+<p class="note">點一殿展開細項，點細項改數字。每一項只填它本來的節奏（每天、每週、每月、每年），上面切換時自己換算。<br>一次性的花費（買 Lucky、吹風機）算在「每年」，平均攤開。</p>
+</div>
+<div class="ov" id="ov"><div class="box" id="box"></div></div>
+<script>
+if(window.top!==window.self)document.documentElement.classList.add("in-frame");
+const GROUPS=[["t","🎤 媽祖殿・Teresa","#C9705A"],["c","💰 財神殿・Chiara","#A88A5C"],["v","💄 月老殿・維納斯","#B5546F"],["o","🕯️ 跟在你身邊","#8C93A8"]];
+const UNIT={d:["每天",1],w:["每週",7],m:["每月",365/12],y:["每年",365]};
+const PER=[["y","年",365],["q","季",365/4],["m","月",365/12],["w","週",7],["d","日",1]];
+/* 從金庫「2027 開銷」抄過來的數字；時間先空著 */
+const SEED=[
+ {g:"t",n:"街演",m:0,mu:"m",h:0,hu:"w"},{g:"t",n:"Vocal 課・練歌",m:0,mu:"m",h:0,hu:"w"},
+ {g:"c",n:"國泰工作",m:0,mu:"m",h:0,hu:"w"},{g:"c",n:"投資",m:0,mu:"m",h:0,hu:"w"},
+ {g:"v",n:"正顎分期",m:30000,mu:"m",h:0,hu:"w",note:"12 期"},
+ {g:"v",n:"養髮（看診＋藥）",m:1750,mu:"m",h:0,hu:"m"},
+ {g:"v",n:"WorldGym 月費",m:1188,mu:"m",h:0,hu:"w"},
+ {g:"v",n:"教練課",m:50000,mu:"y",h:0,hu:"w"},
+ {g:"v",n:"HH 課程",m:1750,mu:"m",h:0,hu:"w"},
+ {g:"v",n:"吹風機",m:7000,mu:"y",h:0,hu:"w",note:"用小樹點換"},
+ {g:"v",n:"三面鏡腳架",m:2500,mu:"y",h:0,hu:"w"},{g:"v",n:"假人頭",m:500,mu:"y",h:0,hu:"w"},
+ {g:"o",n:"養 Lucky",m:5000,mu:"m",h:0,hu:"d"},{g:"o",n:"買 Lucky",m:30000,mu:"y",h:0,hu:"w",note:"一次"},
+ {g:"o",n:"百萬一年存款",m:20000,mu:"m",h:0,hu:"w",note:"環遊世界基金"}];
+const KEY="origina.overview";
+let D;try{D=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+if(!D)D={per:"m",open:{},items:SEED.map((x,i)=>Object.assign({id:"s"+i},x))};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}};
+const $=id=>document.getElementById(id);
+const days=()=>PER.find(p=>p[0]===D.per)[2];
+const conv=(v,u)=>(+v||0)/UNIT[u][1]*days();
+const fm=n=>n?Math.round(n).toLocaleString("zh-TW"):"—";
+const fh=n=>!n?"—":n>=10?Math.round(n).toLocaleString("zh-TW")+" 小時":(Math.round(n*10)/10)+" 小時";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function pie(vals,label,center){
+  const tot=vals.reduce((a,b)=>a+b[1],0);const R=70,C=2*Math.PI*R;let off=0;
+  const segs=tot?vals.filter(v=>v[1]>0).map(([col,v])=>{const len=v/tot*C;const s=`<circle r="${R}" cx="85" cy="85" fill="none" stroke="${col}" stroke-width="26" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 85 85)"/>`;off+=len;return s;}).join(""):`<circle r="${R}" cx="85" cy="85" fill="none" stroke="#E6DCCD" stroke-width="26"/>`;
+  return `<div class="pie"><svg viewBox="0 0 170 170">${segs}<text x="85" y="84" text-anchor="middle" class="ctr1">${center}</text><text x="85" y="102" text-anchor="middle" class="ctr2">${tot?"":"還沒填"}</text></svg><b>${label}</b></div>`;}
+function draw(){
+  $("per").innerHTML=PER.map(p=>`<button data-p="${p[0]}" aria-pressed="${p[0]===D.per}">${p[1]}</button>`).join("");
+  const sum=GROUPS.map(([k,n,col])=>{const L=D.items.filter(x=>x.g===k);return {k,n,col,L,m:L.reduce((a,x)=>a+conv(x.m,x.mu),0),h:L.reduce((a,x)=>a+conv(x.h,x.hu),0)};});
+  const TM=sum.reduce((a,s)=>a+s.m,0),TH=sum.reduce((a,s)=>a+s.h,0);const pn=PER.find(p=>p[0]===D.per)[1];
+  $("pies").innerHTML=pie(sum.map(s=>[s.col,s.h]),"時間・每"+pn,TH?fh(TH):"—")+pie(sum.map(s=>[s.col,s.m]),"錢・每"+pn,TM?fm(TM)+" 元":"—");
+  $("rows").innerHTML=sum.map(s=>`<div class="g${D.open[s.k]?" open":""}"><div class="gh" data-g="${s.k}"><span class="n"><i style="background:${s.col}"></i>${s.n}</span><span class="num">${fh(s.h)}</span><span class="num">${s.m?fm(s.m)+" 元":"—"}</span><span class="ar">${D.open[s.k]?"▴":"▾"}</span></div>
+   <div class="items">${s.L.map(x=>`<div class="it" data-id="${x.id}"><span>${esc(x.n)}<small>${x.m?UNIT[x.mu][0]+" "+fm(+x.m)+" 元":""}${x.m&&x.h?"・":""}${x.h?UNIT[x.hu][0]+" "+x.h+" 小時":""}${x.note?"・"+esc(x.note):""}</small></span><span class="num ${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="num ${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span><i></i></div>`).join("")}<button class="add" data-add="${s.k}">＋ 加一項</button></div></div>`).join("")+
+   `<div class="tot"><span>合計・每${pn}</span><span class="num">${fh(TH)}</span><span class="num">${TM?fm(TM)+" 元":"—"}</span><i></i></div>`;}
+document.addEventListener("click",e=>{
+  const p=e.target.closest("[data-p]");if(p){D.per=p.dataset.p;save();draw();return;}
+  const g=e.target.closest("[data-g]");if(g){D.open[g.dataset.g]=!D.open[g.dataset.g];save();draw();return;}
+  const it=e.target.closest(".it");if(it){edit(D.items.find(x=>x.id===it.dataset.id));return;}
+  const a=e.target.closest("[data-add]");if(a){edit({id:"i"+Date.now(),g:a.dataset.add,n:"",m:0,mu:"m",h:0,hu:"w",_new:1});return;}
+  if(e.target.id==="ov")$("ov").classList.remove("on");});
+const usel=(id,v)=>`<select id="${id}">${Object.entries(UNIT).map(([k,u])=>`<option value="${k}"${k===v?" selected":""}>${u[0]}</option>`).join("")}</select>`;
+function edit(x){
+  $("box").innerHTML=`<h3>${x._new?"加一項":"改這一項"}</h3>
+   <label>名稱</label><input class="full" id="en" value="${esc(x.n)}">
+   <label>錢</label><div class="r"><input id="em" type="number" inputmode="numeric" value="${x.m||""}" placeholder="0">元 ${usel("emu",x.mu)}</div>
+   <label>時間</label><div class="r"><input id="eh" type="number" inputmode="decimal" step="0.5" value="${x.h||""}" placeholder="0">小時 ${usel("ehu",x.hu)}</div>
+   <label>屬於</label><select class="full" id="eg">${GROUPS.map(([k,n])=>`<option value="${k}"${k===x.g?" selected":""}>${n}</option>`).join("")}</select>
+   <label>備註</label><input class="full" id="eno" value="${esc(x.note||"")}">
+   <div class="bt">${x._new?"":`<button class="del" id="edel">刪掉</button>`}<button id="ecan">取消</button><button class="ok" id="eok">好</button></div>`;
+  $("ov").classList.add("on");
+  $("ecan").onclick=()=>$("ov").classList.remove("on");
+  if($("edel"))$("edel").onclick=()=>{D.items=D.items.filter(y=>y.id!==x.id);save();draw();$("ov").classList.remove("on");};
+  $("eok").onclick=()=>{const y={id:x.id,g:$("eg").value,n:$("en").value.trim()||"（沒有名字）",m:+$("em").value||0,mu:$("emu").value,h:+$("eh").value||0,hu:$("ehu").value,note:$("eno").value.trim()};
+    const i=D.items.findIndex(z=>z.id===x.id);if(i<0)D.items.push(y);else D.items[i]=y;D.open[y.g]=true;save();draw();$("ov").classList.remove("on");};}
+draw();
+</script>
+</body></html>

@@ -167,6 +167,7 @@ textarea{font:inherit;font-size:15px;min-height:70px;border-radius:12px;border:1
 @keyframes beat{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
 .beat{transform-box:fill-box;transform-origin:center;animation:beat 3.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.beat{animation:none}}
+.tb2{display:flex;gap:8px;position:absolute;right:0;top:26px}.tb2 a{text-decoration:none;color:#3A2F27;background:#FFFCF6;border:1px solid #E6DCCD;border-radius:999px;padding:5px 14px;font-size:13.5px;font-weight:600}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><filter id="mw" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale=".9"/></filter></svg>
 <button class="back" id="back">← Venus</button>
@@ -251,8 +252,8 @@ const PARTS=[
  {k:"hair",n:"頭髮",pt:[288,298],side:"L",by:390,yn:"營養、睡眠",xn:"髮型、編髮",yt:"護髮、養髮看診",xt:"燙髮、植髮、接髮",cap:"髮量、髮質"},
  {k:"face",n:"臉",pt:[318,352],side:"R",by:300,yn:"睡飽、吃好",xn:"彩妝",yt:"保養品、雷射",xt:"正顎、霧眉、霧唇、種睫毛、美白牙齒*、臥蠶*、眼線*、眼袋*、拉皮*",cap:"五官、臉型"},
  {k:"skin",n:"皮膚",pt:[358,432],side:"R",by:450,yn:"喝水、睡眠",xn:"底妝、香氛",yt:"A醇、防曬、水光、電波",xt:"皮秒、飛梭、除毛、腋下除臭、Desire",cap:"膚色、膚質"},
- {k:"shape",n:"身材",pt:[295,565],side:"L",by:575,yn:"運動、飲食、保健食品",xn:"穿搭、美甲",yt:"電波、體雕",xt:"抽脂、隆乳",cap:"名詞・有什麼"},
- {k:"pose",n:"體態",pt:[295,760],side:"R",by:740,yn:"伸展、皮拉提斯",xn:"高跟鞋、修身衣",yt:"整脊、矯正、全身按摩椅、按摩放鬆",xt:"",cap:"動詞・怎麼用"}];
+ {k:"shape",n:"身材",pt:[295,565],side:"L",by:575,yn:"運動、飲食",xn:"穿搭、美甲",yt:"電波、體雕、保健食品",xt:"抽脂、隆乳",cap:"名詞・有什麼"},
+ {k:"pose",n:"體態",pt:[295,760],side:"R",by:740,yn:"伸展、皮拉提斯",xn:"高跟鞋、修身衣",yt:"整脊、矯正、按摩放鬆",xt:"",cap:"動詞・怎麼用"}];
 const pimg=(k,z)=>`<img src="p-${k}.webp" alt="" style="width:${z}px;height:${z}px;mix-blend-mode:multiply;display:block">`;
 const LK={"shape:yn":["想吃對照表","#food"],"hair:xn":["妝台",E+"vanity/"],"face:xn":["妝台",E+"vanity/"],"skin:xn":[["底妝筆記",E+"vanity/base.html"],["香氛筆記","scent.html"]],"shape:xn":["衣櫥",E+"wardrobe/"],"pose:yn":["健身房",GH+"Gym/"],"pose:xn":["HH",GH+"Gym/hh/"]};
 const lk=(k)=>{const v=LK[k];if(!v)return "";return (Array.isArray(v[0])?v:[v]).map(x=>x[1]==="#food"?`<button class="ln" data-food style="cursor:pointer">${x[0]} ›</button>`:`<a class="ln" href="${x[1]}">${x[0]} ›</a>`).join("");};
@@ -334,7 +335,7 @@ function render(){
     if(!TM)u+=`<button class="hot R lay${on?" on":""}" data-sel="${k}" style="left:${x}px;top:${y}px;--c:${c}"><span class="b" style="background:${c};border-color:#fff;width:46px;height:46px">${ii>=0?ic(ii,"#fff",24):mi("體態","#fff",26)}</span><span class="w" style="font-size:20px;background:${c};color:#fff">${n}</span></button>`;});
   PARTS.forEach((p,i)=>{const [bx,by]=bpos(i);
     if(!TM)u+=`<button class="hot R pt${sel===p.k?" on":""}${sel&&sel!==p.k&&isP?" dim":""}" data-sel="${p.k}" style="left:${bx}px;top:${by}px"><span class="b pb">${pimg(p.k,50)}</span><span class="w">${p.n}</span></button>`;});
-  u+=`<header class="hd"><div class="kick">維納斯的桌子</div><h1>身<i>・</i>心<i>・</i>靈</h1><p>身上每個部位，可以<b>養</b>，讓它本身變好；也可以<b>修</b>，讓它看起來不同。<br>兩種都分<b>自然</b>和<b>科技</b>。身和心顧好了，靈會自己散出來。</p></header>`;
+  u+=`<header class="hd"><div class="kick">維納斯的桌子</div><h1>身<i>・</i>心<i>・</i>靈</h1><p>身上每個部位，可以<b>養</b>，讓它本身變好；也可以<b>修</b>，讓它看起來不同。<br>兩種都分<b>自然</b>和<b>科技</b>。身和心顧好了，靈會自己散出來。</p><div class="tb2"><a href="${E}dream/?vg=1#week">🗓 日程 ›</a><a href="https://claude.ai/artifact/NGdhdiLxVad3QuibdfhRXA" target="_blank" rel="noopener">💰 預算 ›</a></div></header>`;
   u+=`<div class="panel">${table()}</div>`;
   const fn=S.focus==="heart"?"心":S.focus==="style"||S.focus==="soul"?"靈":PI[S.focus]||"還沒選";
   u+=`<div class="strip"><span>本月重點：<b style="color:#FFE7C2">${fn}</b></span><a href="https://claude.ai/artifact/NGdhdiLxVad3QuibdfhRXA" target="_blank" rel="noopener" style="opacity:.85;color:inherit">預算在金庫 ›</a></div>`;
@@ -384,7 +385,7 @@ function table(){
   return `<section class="sb">
     
     <div class="mx">
-      <div class="sh2"><span class="big" style="background:#AE7552">${mi("體態","#fff",22)}</span><span><b>身</b><small>摸得到的你</small></span></div><div class="mh n" style="grid-column:span 2">${qi("yn","#7A5A40",16)}自然</div><div class="mh t" style="grid-column:span 2">${qi("yt","#7A5A40",16)}科技<button class="ln hd2" data-tm style="cursor:pointer">${TM?"收起":"畫在身上"}</button><a class="ln" href="tech.html">筆記 ›</a><a class="ln" href="${E}dream/?vg=1#week">日程 ›</a><a class="ln" href="https://claude.ai/artifact/NGdhdiLxVad3QuibdfhRXA" target="_blank" rel="noopener">預算 ›</a></div>
+      <div class="sh2"><span class="big" style="background:#AE7552">${mi("體態","#fff",22)}</span><span><b>身</b><small>摸得到的你</small></span></div><div class="mh n" style="grid-column:span 2">${qi("yn","#7A5A40",16)}自然</div><div class="mh t" style="grid-column:span 2">${qi("yt","#7A5A40",16)}科技<button class="ln hd2" data-tm style="cursor:pointer">${TM?"收起":"畫在身上"}</button><a class="ln" href="tech.html">筆記 ›</a></div>
       <div class="ms n">養</div><div class="ms n">修</div><div class="ms t">養</div><div class="ms t">修</div>
       ${PARTS.map(p=>`<div class="pr${sel===p.k?" on":""}" data-sel="${p.k}"><b class="prk" title="性價比第 ${PRANK.findIndex(x=>x[0]===p.k)+1} 名">${PRANK.findIndex(x=>x[0]===p.k)+1}</b>${pimg(p.k,46)}<span><b>${p.n}</b><small class="cap${p.k==="shape"||p.k==="pose"?" nv":""}">${p.cap}</small></span></div><div class="c n${sel===p.k?" on":""}">${items(p,"yn")}${lk(p.k+":yn")}</div><div class="c n${sel===p.k?" on":""}">${items(p,"xn")}${lk(p.k+":xn")}</div><div class="c t${sel===p.k?" on":""}">${items(p,"yt")}</div><div class="c t${sel===p.k?" on":""}">${items(p,"xt")}</div>`).join("")}
     </div></section>

@@ -85,6 +85,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .bar .tgb{margin:0}
 .mp{display:flex;gap:12px}.mp .mpi{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}.mp svg{width:34px;height:34px;display:block}.mp b{color:var(--ink);font-size:14px}
 .back{position:absolute}
+/* 12/6 二：維納斯切空間不跳（不屬於的變淡，不消失）；細項排整齊 */
+.cols{align-items:start}
+.vm thead th:first-child{width:110px}
+.vm td>.mw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 8px}
+.mi.fade{opacity:.22}
+.col.cv .ch .tt{justify-content:flex-start;gap:28px}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -174,8 +180,8 @@ const tt=([h,m])=>`${fh(h)}・${m?fm(m)+" 元":"—"}`;
 const IT2=x=>`<button class="mi${counted(x)?"":" off"}" data-id="${x.id}"><span class="mn">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}</span><span class="mv">${[x.h?fh(conv(x.h,x.hu)):"",x.m?fm(conv(x.m,x.mu))+" 元":""].filter(Boolean).join("・")||"—"}</span></button>`;
 function VMAT(L0){const sp=D.vsp||"all";const L=sp==="all"?L0:L0.filter(x=>x.sp===sp);
   const btn=`<div class="vsp">${[["all","全部"],...Object.entries(SPACE)].map(([k,n])=>`<button data-vsp="${k}" aria-pressed="${sp===k}">${n}<small>${tt(tot(k==="all"?L0:L0.filter(x=>x.sp===k)))}</small></button>`).join("")}</div>`;
-  const rows=[...PARTS,""].filter(pt=>pt||L.some(x=>!x.part));
-  return btn+`<table class="vm"><thead><tr><th></th>${["n","t"].map(t=>`<th>${VT[t]}<small>${tt(tot(L.filter(x=>(x.vt||"n")===t)))}</small></th>`).join("")}</tr></thead><tbody>${rows.map(pt=>{const R=L.filter(x=>(x.part||"")===pt);return `<tr><th>${pt||"其他"}<small>${tt(tot(R))}</small></th>${["n","t"].map(t=>`<td><div class="mw">${R.filter(x=>(x.vt||"n")===t).map(IT2).join("")}</div></td>`).join("")}</tr>`;}).join("")}</tbody></table>`;}
+  const rows=[...PARTS,""].filter(pt=>pt||L0.some(x=>!x.part));const ON=x=>sp==="all"||x.sp===sp;
+  return btn+`<table class="vm"><thead><tr><th></th>${["n","t"].map(t=>`<th>${VT[t]}<small>${tt(tot(L.filter(x=>(x.vt||"n")===t)))}</small></th>`).join("")}</tr></thead><tbody>${rows.map(pt=>{const R=L.filter(x=>(x.part||"")===pt),R0=L0.filter(x=>(x.part||"")===pt);return `<tr><th>${pt||"其他"}<small>${tt(tot(R))}</small></th>${["n","t"].map(t=>`<td><div class="mw">${R0.filter(x=>(x.vt||"n")===t).map(x=>ON(x)?IT2(x):IT2(x).replace('class="mi','class="mi fade')).join("")}</div></td>`).join("")}</tr>`;}).join("")}</tbody></table>`;}
 const IT=x=>`<div class="ci${counted(x)?"":" off"}" data-id="${x.id}">${esc(x.n)}${x.part?` <em class="tag pt">${esc(x.part)}</em>`:""}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}<div class="ds">${[x.desc,x.m?UNIT[x.mu][0]+" "+fm(+x.m)+" 元":"",x.h?UNIT[x.hu][0]+" "+x.h+" 小時":"",x.note].filter(Boolean).map(esc).join("・")}</div><div class="v"><span class="${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span></div></div>`;
 function __tot(TH,TM,pn){$("tot").innerHTML=`<span>合計・每${pn}</span><span>時間 ${fh(TH)}</span><span>錢 ${TM?fm(TM)+" 元":"—"}</span>`;}
 document.addEventListener("click",e=>{
@@ -229,6 +235,6 @@ function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" dat
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612060210";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612060220";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

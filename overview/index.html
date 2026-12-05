@@ -71,6 +71,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 #wkbox iframe{border-radius:16px}
 @media (max-width:760px){.lay{grid-template-columns:1fr}.side{position:static}.side .pies{flex-direction:row;justify-content:center}.side .show{justify-content:center}}
 .lsw{margin:2px 12px 6px;font:inherit;font-size:13px;border:1px dashed var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:5px 12px;cursor:pointer;align-self:flex-start}.lsw.on{border-style:solid;background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
+.ds{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:1px}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -109,7 +110,7 @@ if(!D.show)D.show="all";
 if(!D.luckyMig){D.items=D.items.filter(x=>!["養 Lucky","買 Lucky"].includes(x.n));D.luckyMig=1;}
 D.lk=D.lk||{};
 /* Lucky 的數字從 Lucky 那邊讀，這裡只記算不算（還沒接回家前預設不算） */
-const LUCKY=()=>(window.LUCKY_BUDGET||[]).map(x=>({id:"L-"+x.id,g:"o",n:"Lucky "+(x.s||x.n),full:x.n,m:x.m,mu:x.mu,h:x.h,hu:x.hu,note:"",k:D.luckyOn?"":"pre",lucky:x.id}));
+const LUCKY=()=>(window.LUCKY_BUDGET||[]).map(x=>({id:"L-"+x.id,g:"o",n:"Lucky "+(x.s||x.n),full:x.n,desc:(/（(.*)）/.exec(x.n)||[])[1]||"",m:x.m,mu:x.mu,h:x.h,hu:x.hu,note:{once:"第一年",care:"估計"}[x.id]||"",k:D.luckyOn?"":"pre",lucky:x.id}));
 const ALL=()=>D.items.concat(LUCKY());
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -129,7 +130,7 @@ function draw(){
   const TM=sum.reduce((a,s)=>a+s.m,0),TH=sum.reduce((a,s)=>a+s.h,0);const pn=PER.find(p=>p[0]===D.per)[1];
   $("pies").innerHTML=pie(sum.map(s=>[s.col,s.h]),"時間・每"+pn,TH?fh(TH):"—")+pie(sum.map(s=>[s.col,s.m]),"錢・每"+pn,TM?fm(TM)+" 元":"—");
   $("rows").innerHTML=sum.map(s=>`<div class="col"><div class="ch" style="border-top-color:${s.col}"><div class="n">${s.n}</div><div class="tt"><span>時間 <b>${fh(s.h)}</b></span><span>錢 <b>${s.m?fm(s.m):"—"}</b></span></div></div>
-   ${s.k==="o"&&window.LUCKY_BUDGET?`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky：${D.luckyOn?"算進來":"先不算"}</button>`:""}<div class="cl">${s.L.map(x=>`<div class="ci${counted(x)?"":" off"}" data-id="${x.id}">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}${x.note?` <small>${esc(x.note)}</small>`:""}<div class="v"><span class="${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span></div></div>`).join("")}</div><button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
+   ${s.k==="o"&&window.LUCKY_BUDGET?`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky：${D.luckyOn?"算進來":"先不算"}</button>`:""}<div class="cl">${s.L.map(x=>`<div class="ci${counted(x)?"":" off"}" data-id="${x.id}">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}<div class="ds">${[x.desc,x.m?UNIT[x.mu][0]+" "+fm(+x.m)+" 元":"",x.h?UNIT[x.hu][0]+" "+x.h+" 小時":"",x.note].filter(Boolean).map(esc).join("・")}</div><div class="v"><span class="${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span></div></div>`).join("")}</div><button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
   $("tot").innerHTML=`<span>合計・每${pn}</span><span>時間 ${fh(TH)}</span><span>錢 ${TM?fm(TM)+" 元":"—"}</span>`;}
 document.addEventListener("click",e=>{
   const lw=e.target.closest("[data-lsw]");if(lw){D.luckyOn=!D.luckyOn;save();draw();return;}
@@ -170,5 +171,6 @@ function week(){const box=$("wkbox");
   f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
+const PAGE_V="202612052355";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

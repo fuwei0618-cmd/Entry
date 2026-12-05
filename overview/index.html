@@ -23,7 +23,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .kb{display:flex;gap:6px;flex-wrap:wrap}.kb button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--ink)}.kb button[aria-pressed="true"]{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:10px;margin-top:18px}
 @media (max-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.col.cv{grid-column:span 2}}
-.col.cv .cl{column-count:2;column-gap:16px}.col.cv .ci,.col.cv .vth{break-inside:avoid}.col.cv .vth:first-child{margin-top:4px}
+.col.cv .ci,.col.cv .vth{break-inside:avoid}.col.cv .vth:first-child{margin-top:4px}
 @media (max-width:600px){.col.cv .cl{column-count:1}}
 .col{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .ch{padding:12px 12px 10px;border-top:5px solid}
@@ -76,6 +76,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .ds{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:1px}
 .tgb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--muted)}.tgb:empty{display:none}.tgb .lsw{margin:0}
 .vth{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 2px;padding:5px 8px;background:var(--soft);border-radius:8px;font-size:12.5px}.vth b{white-space:nowrap}.vth span{color:var(--muted);text-align:right;font-size:11.5px;font-variant-numeric:tabular-nums}.tag.pt{background:#F6E6EA;border-color:#EBCFD6;color:#8E4A5C}
+.vsp{display:flex;flex-wrap:wrap;gap:6px;padding:4px 12px 8px}.vsp button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:5px 10px;cursor:pointer;text-align:left}.vsp button small{display:block;font-size:11px;color:var(--muted)}.vsp button[aria-pressed="true"]{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}.vsp button[aria-pressed="true"] small{color:#E6DCCD}
+.vm{width:calc(100% - 24px);margin:0 12px 8px;border-collapse:collapse;table-layout:fixed}.vm th,.vm td{border-top:1px solid var(--line);vertical-align:top;padding:6px 4px;text-align:left}.vm thead th{border-top:0;font-size:13px;background:var(--soft)}.vm thead th:first-child{background:transparent;width:78px}.vm th small{display:block;font-size:10.5px;color:var(--muted);font-weight:400}.vm tbody th{font-size:13.5px}
+.vm td{display:table-cell}.vm td>.mw{display:flex;flex-wrap:wrap;gap:2px 6px}.mi{display:block;flex:1 1 calc(50% - 6px);min-width:0;text-align:left;font:inherit;border:0;background:transparent;padding:3px 2px;cursor:pointer;color:var(--ink);border-radius:6px}.mi:hover{background:var(--soft)}.mi .mn{display:block;font-size:13.5px}.mi .mv{display:block;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}.mi.off{color:#A89A8A}.mi.off .mv{text-decoration:line-through}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -128,12 +131,13 @@ if(!D.pilaMig){[
  {n:"皮拉提斯團課",desc:"大約 3～4 堂",m:4000,mu:"m",h:1,hu:"w",vt:"n",part:"體態",k:"pre"},
  {n:"物理治療",desc:"",m:800,mu:"m",h:0,hu:"w",vt:"t",part:"體態",k:"pre"}
 ].forEach((x,i)=>D.items.push(Object.assign({id:"p"+i,g:"v"},x)));D.pilaMig=1;}
+if(!D.spMig){const G={glam:["妝髮","穿搭","頭髮日常","吹風機","三面鏡腳架","假人頭"],spa:["保養（早晚）","養髮（看診＋藥）","正顎分期","醫美","半永久","保健食品"],gym:["WorldGym 月費","教練課","HH 課程","自主拉筋・放鬆（Yoga）","皮拉提斯團課","物理治療"]};D.items.forEach(x=>{if(x.g!=="v"||x.sp)return;for(const[k,ns]of Object.entries(G))if(ns.includes(x.n))x.sp=k;});D.spMig=1;}
 if(!D.vtMig){const M={"正顎分期":["t","臉"],"養髮（看診＋藥）":["t","頭髮"],"WorldGym 月費":["n","體態"],"教練課":["n","體態"],"HH 課程":["n","體態"],"吹風機":["n","頭髮"],"三面鏡腳架":["n","頭髮"],"假人頭":["n","頭髮"]};D.items.forEach(x=>{const v=M[x.n];if(x.g==="v"){x.vt=x.vt||(v?v[0]:"n");if(v&&!x.part)x.part=v[1];}});D.vtMig=1;}
 if(!D.luckyMig){D.items=D.items.filter(x=>!["養 Lucky","買 Lucky"].includes(x.n));D.luckyMig=1;}
 D.lk=D.lk||{};
 /* Lucky 的數字從 Lucky 那邊讀，這裡只記算不算（還沒接回家前預設不算） */
 const LUCKY=()=>(window.LUCKY_BUDGET||[]).map(x=>({id:"L-"+x.id,g:"o",n:"Lucky "+(x.s||x.n),full:x.n,desc:(/（(.*)）/.exec(x.n)||[])[1]||"",m:x.m,mu:x.mu,h:x.h,hu:x.hu,note:{once:"第一年",care:"估計"}[x.id]||"",k:D.luckyOn?"":"pre",lucky:x.id}));
-const SPORT=()=>[{id:"S-sport",g:"v",vt:"n",part:"體態",n:"術後運動",desc:"有氧、教練課、團課、HH",m:0,mu:"m",h:4.2,hu:"w",note:"醫生說可以運動之後",k:D.sportOn?"":"pre",sport:1}];
+const SPORT=()=>[{id:"S-sport",g:"v",vt:"n",part:"體態",sp:"gym",n:"術後運動",desc:"有氧、教練課、團課、HH",m:0,mu:"m",h:4.2,hu:"w",note:"醫生說可以運動之後",k:D.sportOn?"":"pre",sport:1}];
 const ALL=()=>D.items.concat(LUCKY(),SPORT());
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -153,16 +157,26 @@ function draw(){
   const TM=sum.reduce((a,s)=>a+s.m,0),TH=sum.reduce((a,s)=>a+s.h,0);const pn=PER.find(p=>p[0]===D.per)[1];
   $("pies").innerHTML=pie(sum.map(s=>[s.col,s.h]),"時間・每"+pn,TH?fh(TH):"—")+pie(sum.map(s=>[s.col,s.m]),"錢・每"+pn,TM?fm(TM)+" 元":"—");
   $("rows").innerHTML=sum.map(s=>`<div class="col${s.k==="v"?" cv":""}"><div class="ch" style="border-top-color:${s.col}"><div class="n">${s.n}</div><div class="tt"><span>時間 <b>${fh(s.h)}</b></span><span>錢 <b>${s.m?fm(s.m):"—"}</b></span></div></div>
-   ${s.k==="o"&&window.LUCKY_BUDGET?`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky：${D.luckyOn?"算進來":"先不算"}</button>`:""}<div class="cl">${s.k==="v"?["n","t"].map(t=>{const L=s.L.filter(x=>(x.vt||"n")===t),C=L.filter(counted);const h=C.reduce((a,x)=>a+conv(x.h,x.hu),0),m=C.reduce((a,x)=>a+conv(x.m,x.mu),0);return `<div class="vth"><b>${VT[t]}</b><span>${fh(h)}・${m?fm(m)+" 元":"—"}</span></div>`+L.map(IT).join("");}).join(""):s.L.map(IT).join("")}</div><button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
+   ${s.k==="o"&&window.LUCKY_BUDGET?`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky：${D.luckyOn?"算進來":"先不算"}</button>`:""}${s.k==="v"?VMAT(s.L):`<div class="cl">${s.L.map(IT).join("")}</div>`}<button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
   __tot(TH,TM,pn);}
+/* 12/6：維納斯＝縱向部位 × 橫向自然／科技（跟維納斯的桌子一樣），上面可以只看梳化、保養或健身 */
+const SPACE={glam:"💄 梳化",spa:"🧴 保養",gym:"🏋️ 健身"};
+const tot=L=>{const C=L.filter(counted);return [C.reduce((a,x)=>a+conv(x.h,x.hu),0),C.reduce((a,x)=>a+conv(x.m,x.mu),0)];};
+const tt=([h,m])=>`${fh(h)}・${m?fm(m)+" 元":"—"}`;
+const IT2=x=>`<button class="mi${counted(x)?"":" off"}" data-id="${x.id}"><span class="mn">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}</span><span class="mv">${[x.h?fh(conv(x.h,x.hu)):"",x.m?fm(conv(x.m,x.mu))+" 元":""].filter(Boolean).join("・")||"—"}</span></button>`;
+function VMAT(L0){const sp=D.vsp||"all";const L=sp==="all"?L0:L0.filter(x=>x.sp===sp);
+  const btn=`<div class="vsp">${[["all","全部"],...Object.entries(SPACE)].map(([k,n])=>`<button data-vsp="${k}" aria-pressed="${sp===k}">${n}<small>${tt(tot(k==="all"?L0:L0.filter(x=>x.sp===k)))}</small></button>`).join("")}</div>`;
+  const rows=[...PARTS,""].filter(pt=>pt||L.some(x=>!x.part));
+  return btn+`<table class="vm"><thead><tr><th></th>${["n","t"].map(t=>`<th>${VT[t]}<small>${tt(tot(L.filter(x=>(x.vt||"n")===t)))}</small></th>`).join("")}</tr></thead><tbody>${rows.map(pt=>{const R=L.filter(x=>(x.part||"")===pt);return `<tr><th>${pt||"其他"}<small>${tt(tot(R))}</small></th>${["n","t"].map(t=>`<td><div class="mw">${R.filter(x=>(x.vt||"n")===t).map(IT2).join("")}</div></td>`).join("")}</tr>`;}).join("")}</tbody></table>`;}
 const IT=x=>`<div class="ci${counted(x)?"":" off"}" data-id="${x.id}">${esc(x.n)}${x.part?` <em class="tag pt">${esc(x.part)}</em>`:""}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}<div class="ds">${[x.desc,x.m?UNIT[x.mu][0]+" "+fm(+x.m)+" 元":"",x.h?UNIT[x.hu][0]+" "+x.h+" 小時":"",x.note].filter(Boolean).map(esc).join("・")}</div><div class="v"><span class="${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span></div></div>`;
 function __tot(TH,TM,pn){$("tot").innerHTML=`<span>合計・每${pn}</span><span>時間 ${fh(TH)}</span><span>錢 ${TM?fm(TM)+" 元":"—"}</span>`;}
 document.addEventListener("click",e=>{
   const lw=e.target.closest("[data-lsw]");if(lw){D.luckyOn=!D.luckyOn;save();draw();rewk();return;}
   const sw=e.target.closest("[data-ssw]");if(sw){D.sportOn=!D.sportOn;save();draw();rewk();return;}
+  const vs=e.target.closest("[data-vsp]");if(vs){D.vsp=vs.dataset.vsp;save();draw();return;}
   const sh=e.target.closest("[data-show]");if(sh){D.show=sh.dataset.show;save();draw();return;}
   const p=e.target.closest("[data-p]");if(p){D.per=p.dataset.p;save();draw();return;}
-  const it=e.target.closest(".ci");if(it){const x=ALL().find(x=>x.id===it.dataset.id);if(x.sport){D.sportOn=!D.sportOn;save();draw();rewk();return;}x.lucky?editLucky(x):edit(x);return;}
+  const it=e.target.closest(".ci,.mi");if(it){const x=ALL().find(x=>x.id===it.dataset.id);if(x.sport){D.sportOn=!D.sportOn;save();draw();rewk();return;}x.lucky?editLucky(x):edit(x);return;}
   const a=e.target.closest("[data-add]");if(a){edit({id:"i"+Date.now(),g:a.dataset.add,n:"",m:0,mu:"m",h:0,hu:"w",_new:1});return;}
   if(e.target.id==="ov")$("ov").classList.remove("on");});
 const usel=(id,v)=>`<select id="${id}">${Object.entries(UNIT).map(([k,u])=>`<option value="${k}"${k===v?" selected":""}>${u[0]}</option>`).join("")}</select>`;
@@ -182,18 +196,19 @@ function edit(x){
    <label>時間</label><div class="r"><input id="eh" type="number" inputmode="decimal" step="0.5" value="${x.h||""}" placeholder="0">小時 ${usel("ehu",x.hu)}</div>
    <label>算不算</label><div class="kb" id="ek">${Object.entries(KIND).map(([k,v])=>`<button data-k="${k}" aria-pressed="${(x.k||"")===k}">${v[0]}</button>`).join("")}</div>
    <div id="vbox"><label>維納斯：自然還是科技</label><div class="kb" id="evt">${Object.entries(VT).map(([k,v])=>`<button data-vt="${k}" aria-pressed="${(x.vt||"n")===k}">${v}</button>`).join("")}</div>
+   <label>空間</label><div class="kb" id="esp">${["",...Object.keys(SPACE)].map(k=>`<button data-sp="${k}" aria-pressed="${(x.sp||"")===k}">${k?SPACE[k]:"不分"}</button>`).join("")}</div>
    <label>部位</label><div class="kb" id="ept">${["",...PARTS].map(k=>`<button data-pt="${k}" aria-pressed="${(x.part||"")===k}">${k||"不分"}</button>`).join("")}</div></div>
    <label>屬於</label><select class="full" id="eg">${GROUPS.map(([k,n])=>`<option value="${k}"${k===x.g?" selected":""}>${n}</option>`).join("")}</select>
    <label>備註</label><input class="full" id="eno" value="${esc(x.note||"")}">
    <div class="bt">${x._new?"":`<button class="del" id="edel">刪掉</button>`}<button id="ecan">取消</button><button class="ok" id="eok">好</button></div>`;
   $("ov").classList.add("on");
-  let vt=x.vt||"n",pt=x.part||"";const vb=()=>{$("vbox").style.display=$("eg").value==="v"?"":"none";};vb();$("eg").onchange=vb;
+  let vt=x.vt||"n",pt=x.part||"",spv=x.sp||"";$("esp").querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{spv=b.dataset.sp;$("esp").querySelectorAll("[data-sp]").forEach(c=>c.setAttribute("aria-pressed",c===b));});const vb=()=>{$("vbox").style.display=$("eg").value==="v"?"":"none";};vb();$("eg").onchange=vb;
   $("evt").querySelectorAll("[data-vt]").forEach(b=>b.onclick=()=>{vt=b.dataset.vt;$("evt").querySelectorAll("[data-vt]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ept").querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{pt=b.dataset.pt;$("ept").querySelectorAll("[data-pt]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   let kk=x.k||"";$("ek").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kk=b.dataset.k;$("ek").querySelectorAll("[data-k]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ecan").onclick=()=>$("ov").classList.remove("on");
   if($("edel"))$("edel").onclick=()=>{D.items=D.items.filter(y=>y.id!==x.id);save();draw();$("ov").classList.remove("on");};
-  $("eok").onclick=()=>{const y={id:x.id,g:$("eg").value,n:$("en").value.trim()||"（沒有名字）",m:+$("em").value||0,mu:$("emu").value,h:+$("eh").value||0,hu:$("ehu").value,note:$("eno").value.trim(),k:kk,vt,part:pt};
+  $("eok").onclick=()=>{const y={id:x.id,g:$("eg").value,n:$("en").value.trim()||"（沒有名字）",m:+$("em").value||0,mu:$("emu").value,h:+$("eh").value||0,hu:$("ehu").value,note:$("eno").value.trim(),k:kk,vt,part:pt,sp:spv};
     const i=D.items.findIndex(z=>z.id===x.id);if(i<0)D.items.push(y);else D.items[i]=y;D.open[y.g]=true;save();draw();$("ov").classList.remove("on");};}
 /* 切到哪個時間，就嵌入行動版對應的那幾塊（同一份資料，在這裡改等於在行動版改） */
 const EMBS={d:[["vg","日程總表",""]],w:[["week","一週","#week"]],m:[["goal&f=2","這個月的目標",""]],q:[["goal&f=1","這一季的目標",""],["two","每季力氣",""]],y:[["goal&f=4,0","兩年、五年的目標",""],["five","北極星和時間軸",""]]};
@@ -206,6 +221,6 @@ function week(){$("tgb").innerHTML=D.per==="w"?`<span>顯示在一週裡：</spa
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612060130";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612060140";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

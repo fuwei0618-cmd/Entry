@@ -7,7 +7,7 @@
 :root{--bg:#F6F0E6;--card:#FFFCF6;--ink:#3A2F27;--muted:#8A7B6C;--line:#E6DCCD;--soft:#EFE6D8}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:14px 16px 60px}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 60px}
 .back{display:inline-block;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px}
 .in-frame .back{display:none}
 .per{display:flex;justify-content:center;gap:4px;margin:6px 0 14px}
@@ -18,6 +18,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .pie svg{width:170px;height:170px;display:block}
 .pie b{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:4px}
 .ctr1{font-size:15px;font-weight:700;fill:var(--ink)}.ctr2{font-size:10.5px;fill:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+@media (max-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ch{padding:12px 12px 10px;border-top:5px solid}
+.ch .n{font-weight:700;font-size:14.5px}
+.ch .tt{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--muted)}.ch .tt b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.cl{padding:0 12px 6px;flex:1}
+.ci{padding:7px 0;border-top:1px dashed var(--line);font-size:13.5px;cursor:pointer}
+.ci .v{display:flex;justify-content:space-between;font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:2px}.ci .v .dim{color:#C2B5A5}
+.ci small{color:var(--muted);font-size:11px}
+.col .add{padding:6px 12px 10px;text-align:left}
+.totbar{display:flex;justify-content:space-between;gap:10px;margin-top:10px;background:var(--soft);border-radius:12px;padding:11px 14px;font-weight:700}
 .rows{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .g{border-top:1px solid var(--line)}.g:first-child{border-top:0}
 .gh{display:grid;grid-template-columns:1fr 92px 110px 20px;align-items:center;gap:6px;padding:12px 14px;cursor:pointer}
@@ -50,9 +62,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 <a class="back" href="../me/">← 日晷</a>
 <div class="per" id="per"></div>
 <div class="pies" id="pies"></div>
-<div class="hd"><b style="font-weight:500">三殿</b><span>時間</span><span>錢</span><i></i></div>
-<div class="rows" id="rows"></div>
-<p class="note">點一殿展開細項，點細項改數字。每一項只填它本來的節奏（每天、每週、每月、每年），上面切換時自己換算。<br>一次性的花費（買 Lucky、吹風機）算在「每年」，平均攤開。</p>
+<div class="cols" id="rows"></div><div class="totbar" id="tot"></div>
+<p class="note">點細項改數字。每一項只填它本來的節奏（每天、每週、每月、每年），上面切換時自己換算。<br>一次性的花費（買 Lucky、吹風機）算在「每年」，平均攤開。</p>
 </div>
 <div class="ov" id="ov"><div class="box" id="box"></div></div>
 <script>
@@ -92,13 +103,12 @@ function draw(){
   const sum=GROUPS.map(([k,n,col])=>{const L=D.items.filter(x=>x.g===k);return {k,n,col,L,m:L.reduce((a,x)=>a+conv(x.m,x.mu),0),h:L.reduce((a,x)=>a+conv(x.h,x.hu),0)};});
   const TM=sum.reduce((a,s)=>a+s.m,0),TH=sum.reduce((a,s)=>a+s.h,0);const pn=PER.find(p=>p[0]===D.per)[1];
   $("pies").innerHTML=pie(sum.map(s=>[s.col,s.h]),"時間・每"+pn,TH?fh(TH):"—")+pie(sum.map(s=>[s.col,s.m]),"錢・每"+pn,TM?fm(TM)+" 元":"—");
-  $("rows").innerHTML=sum.map(s=>`<div class="g${D.open[s.k]?" open":""}"><div class="gh" data-g="${s.k}"><span class="n"><i style="background:${s.col}"></i>${s.n}</span><span class="num">${fh(s.h)}</span><span class="num">${s.m?fm(s.m)+" 元":"—"}</span><span class="ar">${D.open[s.k]?"▴":"▾"}</span></div>
-   <div class="items">${s.L.map(x=>`<div class="it" data-id="${x.id}"><span>${esc(x.n)}<small>${x.m?UNIT[x.mu][0]+" "+fm(+x.m)+" 元":""}${x.m&&x.h?"・":""}${x.h?UNIT[x.hu][0]+" "+x.h+" 小時":""}${x.note?"・"+esc(x.note):""}</small></span><span class="num ${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="num ${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span><i></i></div>`).join("")}<button class="add" data-add="${s.k}">＋ 加一項</button></div></div>`).join("")+
-   `<div class="tot"><span>合計・每${pn}</span><span class="num">${fh(TH)}</span><span class="num">${TM?fm(TM)+" 元":"—"}</span><i></i></div>`;}
+  $("rows").innerHTML=sum.map(s=>`<div class="col"><div class="ch" style="border-top-color:${s.col}"><div class="n">${s.n}</div><div class="tt"><span>時間 <b>${fh(s.h)}</b></span><span>錢 <b>${s.m?fm(s.m):"—"}</b></span></div></div>
+   <div class="cl">${s.L.map(x=>`<div class="ci" data-id="${x.id}">${esc(x.n)}${x.note?` <small>${esc(x.note)}</small>`:""}<div class="v"><span class="${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span></div></div>`).join("")}</div><button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
+  $("tot").innerHTML=`<span>合計・每${pn}</span><span>時間 ${fh(TH)}</span><span>錢 ${TM?fm(TM)+" 元":"—"}</span>`;}
 document.addEventListener("click",e=>{
   const p=e.target.closest("[data-p]");if(p){D.per=p.dataset.p;save();draw();return;}
-  const g=e.target.closest("[data-g]");if(g){D.open[g.dataset.g]=!D.open[g.dataset.g];save();draw();return;}
-  const it=e.target.closest(".it");if(it){edit(D.items.find(x=>x.id===it.dataset.id));return;}
+  const it=e.target.closest(".ci");if(it){edit(D.items.find(x=>x.id===it.dataset.id));return;}
   const a=e.target.closest("[data-add]");if(a){edit({id:"i"+Date.now(),g:a.dataset.add,n:"",m:0,mu:"m",h:0,hu:"w",_new:1});return;}
   if(e.target.id==="ov")$("ov").classList.remove("on");});
 const usel=(id,v)=>`<select id="${id}">${Object.entries(UNIT).map(([k,u])=>`<option value="${k}"${k===v?" selected":""}>${u[0]}</option>`).join("")}</select>`;

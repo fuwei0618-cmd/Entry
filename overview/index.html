@@ -21,8 +21,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .show{display:flex;justify-content:center;gap:4px;margin:-6px 0 12px}.show button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;border-radius:8px;padding:4px 12px;cursor:pointer}.show button[aria-pressed="true"]{background:var(--soft);color:var(--ink);font-weight:600}
 .ci.off{color:#A89A8A}.ci.off .v{text-decoration:line-through;opacity:.6}.tag{font-style:normal;font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--muted);vertical-align:1px}
 .kb{display:flex;gap:6px;flex-wrap:wrap}.kb button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--ink)}.kb button[aria-pressed="true"]{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:10px;margin-top:18px}
-@media (max-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.col.cv{grid-column:span 2}}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}.col.cv{grid-column:1/-1;order:1}
+@media (max-width:700px){.cols{grid-template-columns:1fr}}
 .col.cv .ci,.col.cv .vth{break-inside:avoid}.col.cv .vth:first-child{margin-top:4px}
 @media (max-width:600px){.col.cv .cl{column-count:1}}
 .col{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
@@ -79,12 +79,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .vsp{display:flex;flex-wrap:wrap;gap:6px;padding:4px 12px 8px}.vsp button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:5px 10px;cursor:pointer;text-align:left}.vsp button small{display:block;font-size:11px;color:var(--muted)}.vsp button[aria-pressed="true"]{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}.vsp button[aria-pressed="true"] small{color:#E6DCCD}
 .vm{width:calc(100% - 24px);margin:0 12px 8px;border-collapse:collapse;table-layout:fixed}.vm th,.vm td{border-top:1px solid var(--line);vertical-align:top;padding:6px 4px;text-align:left}.vm thead th{border-top:0;font-size:13px;background:var(--soft)}.vm thead th:first-child{background:transparent;width:78px}.vm th small{display:block;font-size:10.5px;color:var(--muted);font-weight:400}.vm tbody th{font-size:13.5px}
 .vm td{display:table-cell}.vm td>.mw{display:flex;flex-wrap:wrap;gap:2px 6px}.mi{display:block;flex:1 1 calc(50% - 6px);min-width:0;text-align:left;font:inherit;border:0;background:transparent;padding:3px 2px;cursor:pointer;color:var(--ink);border-radius:6px}.mi:hover{background:var(--soft)}.mi .mn{display:block;font-size:13.5px}.mi .mv{display:block;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}.mi.off{color:#A89A8A}.mi.off .mv{text-decoration:line-through}
+/* 12/6：上面壓成一排；月老獨立一整排；左邊圓餅縮小放進那一排 */
+.bar{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;justify-content:center;margin:2px 0 10px}
+.bar .per,.bar .show{margin:0}.bar .per button{padding:5px 14px}
+.bar .tgb{margin:0}
+.mp{display:flex;gap:12px}.mp .mpi{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}.mp svg{width:34px;height:34px;display:block}.mp b{color:var(--ink);font-size:14px}
+.back{position:absolute}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
-<div class="per" id="per"></div>
-<div class="lay"><aside class="side"><div class="show" id="show"></div><div class="pies" id="pies"></div></aside>
-<div class="main"><div class="tgb" id="tgb"></div><div id="wkbox"></div><div class="cols" id="rows"></div><div class="totbar" id="tot"></div></div></div>
+<div class="bar"><div class="per" id="per"></div><div class="show" id="show"></div><div class="tgb" id="tgb"></div><div class="mp" id="pies"></div></div>
+<div id="wkbox"></div><div class="cols" id="rows"></div><div class="totbar" id="tot"></div>
 <p class="note">點細項改數字，也可以設成「保留・不算」或「預備買・不算」，劃掉的不加進合計和圓餅。每一項只填它本來的節奏（每天、每週、每月、每年），上面切換時自己換算。<br>一次性的花費（買 Lucky、吹風機）算在「每年」，平均攤開。</p>
 </div>
 <div class="ov" id="ov"><div class="box" id="box"></div></div>
@@ -150,14 +155,17 @@ function pie(vals,label,center){
   const tot=vals.reduce((a,b)=>a+b[1],0);const R=70,C=2*Math.PI*R;let off=0;
   const segs=tot?vals.filter(v=>v[1]>0).map(([col,v])=>{const len=v/tot*C;const s=`<circle r="${R}" cx="85" cy="85" fill="none" stroke="${col}" stroke-width="26" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 85 85)"/>`;off+=len;return s;}).join(""):`<circle r="${R}" cx="85" cy="85" fill="none" stroke="#E6DCCD" stroke-width="26"/>`;
   return `<div class="pie"><svg viewBox="0 0 170 170">${segs}<text x="85" y="84" text-anchor="middle" class="ctr1">${center}</text><text x="85" y="102" text-anchor="middle" class="ctr2">${tot?"":"還沒填"}</text></svg><b>${label}</b></div>`;}
+function mpie(vals,label,v){const tot=vals.reduce((a,b)=>a+b[1],0);const R=13,C=2*Math.PI*R;let off=0;
+  const segs=tot?vals.filter(x=>x[1]>0).map(([col,x])=>{const len=x/tot*C;const q=`<circle r="${R}" cx="17" cy="17" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 17 17)"/>`;off+=len;return q;}).join(""):`<circle r="${R}" cx="17" cy="17" fill="none" stroke="#E6DCCD" stroke-width="7"/>`;
+  return `<span class="mpi"><svg viewBox="0 0 34 34">${segs}</svg>${label} <b>${v}</b></span>`;}
 function draw(){
   $("per").innerHTML=PER.map(p=>`<button data-p="${p[0]}" aria-pressed="${p[0]===D.per}">${p[1]}</button>`).join("");
   $("show").innerHTML=[["all","全部"],["in","列入計算"],["out","不算的"]].map(([k,n])=>`<button data-show="${k}" aria-pressed="${D.show===k}">${n}</button>`).join("");
   const sum=GROUPS.map(([k,n,col])=>{const A=ALL().filter(x=>x.g===k),C=A.filter(counted);const L=D.show==="all"?A:D.show==="in"?C:A.filter(x=>!counted(x));return {k,n,col,L,m:C.reduce((a,x)=>a+conv(x.m,x.mu),0),h:C.reduce((a,x)=>a+conv(x.h,x.hu),0)};});
   const TM=sum.reduce((a,s)=>a+s.m,0),TH=sum.reduce((a,s)=>a+s.h,0);const pn=PER.find(p=>p[0]===D.per)[1];
-  $("pies").innerHTML=pie(sum.map(s=>[s.col,s.h]),"時間・每"+pn,TH?fh(TH):"—")+pie(sum.map(s=>[s.col,s.m]),"錢・每"+pn,TM?fm(TM)+" 元":"—");
+  $("pies").innerHTML=mpie(sum.map(s=>[s.col,s.h]),"時間",TH?fh(TH):"—")+mpie(sum.map(s=>[s.col,s.m]),"錢",TM?fm(TM)+" 元":"—");
   $("rows").innerHTML=sum.map(s=>`<div class="col${s.k==="v"?" cv":""}"><div class="ch" style="border-top-color:${s.col}"><div class="n">${s.n}</div><div class="tt"><span>時間 <b>${fh(s.h)}</b></span><span>錢 <b>${s.m?fm(s.m):"—"}</b></span></div></div>
-   ${s.k==="o"&&window.LUCKY_BUDGET?`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky：${D.luckyOn?"算進來":"先不算"}</button>`:""}${s.k==="v"?VMAT(s.L):`<div class="cl">${s.L.map(IT).join("")}</div>`}<button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
+   ${s.k==="v"?VMAT(s.L):`<div class="cl">${s.L.map(IT).join("")}</div>`}<button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
   __tot(TH,TM,pn);}
 /* 12/6：維納斯＝縱向部位 × 橫向自然／科技（跟維納斯的桌子一樣），上面可以只看梳化、保養或健身 */
 const SPACE={glam:"💄 梳化",spa:"🧴 保養",gym:"🏋️ 健身"};
@@ -213,14 +221,14 @@ function edit(x){
 /* 切到哪個時間，就嵌入行動版對應的那幾塊（同一份資料，在這裡改等於在行動版改） */
 const EMBS={d:[["vg","日程總表",""]],w:[["week","一週","#week"]],m:[["goal&f=2","這個月的目標",""]],q:[["goal&f=1","這一季的目標",""],["two","每季力氣",""]],y:[["goal&f=4,0","兩年、五年的目標",""],["five","北極星和時間軸",""]]};
 let embKey=null;
-function week(){$("tgb").innerHTML=D.per==="w"?`<span>顯示在一週裡：</span><button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`:"";const box=$("wkbox");const L=EMBS[D.per]||[];const key=D.per;
+function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");const L=EMBS[D.per]||[];const key=D.per;
   if(embKey===key&&box.children.length===L.length)return;embKey=key;
-  box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206f${h}" title="${t}"></iframe>`).join("");
+  box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206g${h}" title="${t}"></iframe>`).join("");
   box.querySelectorAll("iframe").forEach(f=>{
     const fit=()=>{try{const h=f.contentDocument.getElementById("app").scrollHeight;if(h>50)f.style.height=(h+8)+"px";}catch(e){}};
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612060140";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612060210";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

@@ -294,7 +294,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 }
 
 /* 12/5：總覽按「週」時，只嵌入這週三件和一週表 */
-html.embed body{background:transparent}html.embed #app{padding-top:0;padding-bottom:0}html.embed:not(.emb-x) #app>*:not(.wkkeep){display:none!important}html.embed .osync,html.embed .wknav{display:none!important}html.emb-goal .cvh,html.emb-goal .wzt,html.emb-goal .crfoot,html.emb-goal #app>section~*{display:none!important}html.emb-goal .crr{display:none}.spc{background:#E3ECEF!important;color:#3F5A66!important}.lkc{font-size:11px;line-height:1.3;color:#6E5A3C;background:#F4EBD9;border-radius:6px;padding:2px 5px;margin-top:3px;text-align:left;white-space:normal}html.embed .wkkeep>h2{display:none}html.embed .wrap{max-width:none;padding-left:4px;padding-right:4px}
+.lkh{visibility:hidden}html.embed body{background:transparent}html.embed #app{padding-top:0;padding-bottom:0}html.embed:not(.emb-x) #app>*:not(.wkkeep){display:none!important}html.embed .osync,html.embed .wknav{display:none!important}html.emb-goal .cvh,html.emb-goal .wzt,html.emb-goal .crfoot,html.emb-goal #app>section~*{display:none!important}html.emb-goal .crr{display:none}.spc{background:#E3ECEF!important;color:#3F5A66!important}.lkc{font-size:11px;line-height:1.3;color:#6E5A3C;background:#F4EBD9;border-radius:6px;padding:2px 5px;margin-top:3px;text-align:left;white-space:normal}html.embed .wkkeep>h2{display:none}html.embed .wrap{max-width:none;padding-left:4px;padding-right:4px}
 </style>
 <script src="../sync/origina-sync.js" data-app="dream" data-folder="Dream" data-keys="origina.dream.v1" data-pos="br" data-offset="18"></script>
 </head><body>
@@ -552,7 +552,7 @@ function layer3(){yogaFixMig();
     0:["出門前散步 20 分","出門前散步 20 分","出門前散步 20 分","出門前散步 20 分","出門前散步 20 分","散步 20 分","散步 20 分＋洗狗墊 30 分"],
     1:["午餐・尿尿 10 分","⚠️ 午餐要有人幫忙","⚠️ 午餐要有人幫忙","⚠️ 午餐要有人幫忙","⚠️ 午餐要有人幫忙","洗澡・剪指甲 1 小時","午餐・尿尿 10 分"],
     2:["出門前散步 20 分","散步＋玩 40 分","出門前散步 20 分","出門前散步 20 分","出門前散步 20 分","出門前散步 20 分","散步＋玩 40 分"]};
-  const lk=(html,t,sp)=>{let x="";if(LON&&t)x+=`<div class="lkc">🐶 ${t}</div>`;if(SON&&sp)x+=`<div class="lkc spc">🏋️ ${sp}</div>`;return x?html.replace(/<\/td>$/,x+"</td>"):html;};
+  const lk=(html,t,sp)=>{let x="";if(EMB&&t)x+=`<div class="lkc${LON?"":" lkh"}">🐶 ${t}</div>`;if(EMB&&sp)x+=`<div class="lkc spc${SON?"":" lkh"}">🏋️ ${sp}</div>`;return x?html.replace(/<\/td>$/,x+"</td>"):html;};
   const rows=(yi?`<tr class="fixr"><th>起床</th>${DAYS.map((_,d)=>lk(fixCell(d,0,fx.top[d]),LK.top[d])).join("")}</tr>`:"")+PARTS.map((pt,p)=>`<tr><th>${pt}</th>${DAYS.map((_,d)=>lk(cellHTML(d,p),LK[p][d],SP[p][d])).join("")}</tr>`).join("")+(yi?`<tr class="fixr"><th>睡前</th>${DAYS.map((_,d)=>lk(fixCell(d,2,fx.bot[d]),LK.bot[d])).join("")}</tr>`:"");
   const outfit=`<tr class="outfit"><th>服裝</th>${DAYS.map((_,d)=>`<td${d===todayCol?' class="tcol tlast"':''}><button data-outfit="${d}" class="of of-${["正裝","運動服","休閒"].indexOf(S.outfit[d])}">${esc(S.outfit[d]||"—")}</button></td>`).join("")}</tr>`;
   const segs=CREW.map(c=>c.k).filter(k=>cnt[k]).map(k=>({k,n:cnt[k]}));weekCnt=cnt;if(blank)segs.push({k:"blank",n:blank});
@@ -1062,5 +1062,5 @@ new ResizeObserver(()=>{const f=$("#flip");if(!f)return;const bk=f.querySelector
 render();
 </script>
 <script>/* 10/31：主畫面 App 會暫存舊版，打開時檢查有沒有新版，有就重新整理 */
-const PAGE_V="202612060130";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+const PAGE_V="202612060210";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

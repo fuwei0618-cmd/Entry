@@ -878,7 +878,7 @@ let gateUpdate=()=>{};
   addEventListener("storage",e=>{if(e.key==="origina.pavilion")buildPav();});
   let pavT=0;F.pavUpdate=(dt,t)=>{pavT+=dt;if(veils.length&&((pavT*30)|0)%2===0)veils.forEach(f=>f(t));bellS.material.rotation=Math.sin(t*.9)*.05;
     if(pavT>60){pavT=0;if(isEve(pavCfg())!==eveNow)buildPav();}};
-  label(out,'光孔日晷',0,cy+10,cz,'正午有一道光來找你');
+  label(out,'光孔日晷',0,cy+10,cz,'中心 · 武則天 · 正午有一道光來找你');
 }
 { // 儀式長軸：入口格柵到橢圓步道之間，兩排石燈籠
   const stone=new R.MeshStandardMaterial({color:0xE6E0D4,roughness:.6}),stone2=new R.MeshStandardMaterial({color:0xD8D1C3,roughness:.7}),glow=new R.MeshBasicMaterial({color:0xFFE2A8});
@@ -1633,7 +1633,7 @@ let flame,stoneBall,waterDisc;
 AT.kneel={x:0,y:.2,z:1.2};
 label(atr.scene,'轉運流水盆',-4.6,1.3,1.6,null,.6);
 label(atr.scene,'跪墊',0,1.1,1.2,'點一下進前殿',.42);label(atr.scene,'樓梯 · 上樓',WA/2-1.0,3.2,DA/2-2,null,.6);
-label(atr.scene,'財神殿',0,4.3,-DA/2+.4,'中殿 · 底氣 · 武則天',.75);
+label(atr.scene,'財神殿',0,4.3,-DA/2+.4,'中殿 · 底氣 · Chiara',.75);
 label(atr.scene,'媽祖殿',-WA/2+.6,5.2,-5.0,'龍邊 · 出發平安 · 青丘之狐',.7);label(atr.scene,'月老殿',WA/2-.6,5.2,-5.0,'虎邊 · 愛 · 桃媚狐仙',.7);
 const TEMPLE='https://fuwei0618-cmd.github.io/Entry/temple/?d=';
 AT.hots=[
@@ -1730,7 +1730,7 @@ const INFO={
   lucky:{tag:'家 · Lucky',title:'Lucky',body:'尾巴搖個不停。',links:[['打開 Lucky 手冊','https://fuwei0618-cmd.github.io/Lucky/']]},
   closet:{tag:'家 · Venus',title:'Venus',body:'關於「美」的房間，像藝人上工前的梳化間，也是定期進廠保養的地方。中間是維納斯的桌子，兩邊各一扇門：',list:['梳化間：衣櫥、妝髮、美甲','保養廠：醫美・正顎、半永久、日常保養、體態・精神','維納斯的桌子：由內到外六層的計畫表'],links:[['走進 Venus','https://fuwei0618-cmd.github.io/Entry/scenes/?s=beauty'],['維納斯的桌子','https://fuwei0618-cmd.github.io/Entry/venus/'],['正顎手冊','https://fuwei0618-cmd.github.io/OGS/']]},
   gym:{tag:'家 · 健身房',title:'身體',body:'YOGA 柔軟度 → 開肩開髖 → 一字馬，還有重訓、Heel 與體況紀錄。',links:[['打開健身房','https://fuwei0618-cmd.github.io/Gym/']]},
-  center:{tag:'森林 · 十字中心',title:'光孔日晷',body:'十字的交會點蓋了一座圓形小涼亭，兩道砂岩懸鏈拱從地面升起，四個拱腳讓出四個方向：東西連著金庫和營火（錢與熱情），南北連著家和森林入口（你自己和外面的世界）。兩道拱在頭頂交成十字，交點就是光孔，每天正午，一道光會落在地上那條金色的子午線上。站在這裡的人就是中心；不追趕什麼，只是每天都有一道光來找你。'},
+  center:{tag:'森林 · 十字中心 · 武則天',title:'光孔日晷',body:'十字的交會點蓋了一座圓形小涼亭，兩道砂岩懸鏈拱從地面升起，四個拱腳讓出四個方向：東西連著金庫和營火（錢與熱情），南北連著家和森林入口（你自己和外面的世界）。兩道拱在頭頂交成十字，交點就是光孔，每天正午，一道光會落在地上那條金色的子午線上。站在這裡的人就是中心；不追趕什麼，只是每天都有一道光來找你。'},
   butler:{tag:'家門口',title:'機長・執行長',body:'他話不多，掌著整個家的航線，帶著整個團隊替你把人和事都打理好。看到他站在門口，就知道所有的事都會被打理乾淨、好好收尾。你只要安心出門，安心回家。他就是「無痛原則」的樣子：做什麼事都先把流程順到無痛。卡住的時候不是你不夠努力，是流程還不夠順；先改流程，不先怪自己。'},
   garden:{tag:'家 · 屋頂',title:'屋頂花園',body:'停機坪的另一邊。坐在長沙發上，整個園區都在眼前：森林入口的狼與虎、光孔日晷、金庫的噴泉、營火。累了就上來坐一下。'},
   helipad:{tag:'家 · 屋頂',title:'私人飛機',body:'家可以只有一個，但我隨時可以起飛。時間和地點綁不住我：想去哪裡，走上屋頂就出發。'},
@@ -1919,7 +1919,7 @@ addEventListener('message',e=>{if(e.origin!=='https://fuwei0618-cmd.github.io'||
 function closeApp(){appV.hidden=true;appV.innerHTML='';try{history.replaceState(null,'',location.pathname)}catch(e){}canvas.focus({preventScroll:true});}
 const W1F=(ix,iz)=>[hx+ix,hz+iz];
 const MAP_MAIN=[
-  ['森林入口',['forest','start'],[0,GZ+RW+6]],['會客亭・金庫',['forest','pavilion'],[0,GZ],['保險手冊','財富管理','投資'],[8,GZ]],['狼',['forest','guardW'],[10,GZI]],['虎',['forest','guardT'],[-10,GZI]],['光孔日晷',['forest','center'],[0,EC.cz],['使命板'],[0,VZ+12.6]],['記錄之河',['forest','river'],[riverX(EC.cz)+2.5,EC.cz-5],['WonderMedia'],[riverX(EC.cz)+6.5,EC.cz-9.5]],['蘑菇攝影棚',['forest','studio'],[mx,mz],['WonderMedia']],
+  ['森林入口',['forest','start'],[0,GZ+RW+6]],['會客亭・金庫',['forest','pavilion'],[0,GZ],['保險手冊','財富管理','投資'],[8,GZ]],['狼',['forest','guardW'],[10,GZI]],['虎',['forest','guardT'],[-10,GZI]],['光孔日晷・武則天',['forest','center'],[0,EC.cz],['使命板'],[0,VZ+12.6]],['記錄之河',['forest','river'],[riverX(EC.cz)+2.5,EC.cz-5],['WonderMedia'],[riverX(EC.cz)+6.5,EC.cz-9.5]],['蘑菇攝影棚',['forest','studio'],[mx,mz],['WonderMedia']],
   ['營火',['forest','campfire'],[FX,FZ]],['Lucky',['forest','lucky'],[hx+11.2,hz-15.2],['Lucky']],['屋後的溪',['forest','stream'],[5.5,-27]],['螢火蟲',['forest','fireflies'],[16,GZ+8]],['Venus・噴水池',['forest','vault'],[VX,VZ],['Venus'],[VX,VZ+12.6]],
   ['玄關',['f1','front'],W1F(0,4.3)],['日曆牆',['f1','cal'],W1F(-12,-1.5),['夢想版'],W1F(-16.3,-1.5)],['廚房',['f1','kitchen'],W1F(9,-4.4)],['Venus',['f1','closet'],W1F(12,3),['Venus','正顎手冊'],W1F(16.3,3)],
   ['健身房',['f1','gym'],W1F(5.4,4.3),['健身房']],['樓梯',['f1','stairs'],W1F(-11.4,4.3)],

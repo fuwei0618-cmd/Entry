@@ -183,6 +183,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .wk table{border-collapse:separate;border-spacing:5px;width:100%;min-width:560px;table-layout:fixed}
 .wk th{font-size:12.5px;font-weight:600;color:var(--muted);text-align:center}
 .wk tbody th{width:36px}
+.card.wzt{display:flex;gap:12px;align-items:center;padding:10px 14px;margin:6px 0 10px;border-left:4px solid #8E6C3A}.card.wzt>span{font-size:24px}.card.wzt b{display:block;font-size:14.5px}.card.wzt small{color:var(--muted);font-size:12.5px}
 .ordi{display:flex;align-items:center;gap:6px;margin-top:4px}.ordi span{flex:1;font-size:13.5px}.ordi .btn{padding:2px 10px}
 .slot{position:relative;height:56px;border-radius:10px;border:1px dashed var(--line);background:#FBF8F2;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;font-size:13px}
 .slot i{font-style:normal;color:#CDBFA9;font-size:18px}
@@ -323,22 +324,24 @@ const DEFAULT={v:4,
 const CATS={body:{n:"身體",c:"#3A2F27"},vocal:{n:"Vocal",c:"#D9604A"},work:{n:"國泰",c:"#A08C72"},life:{n:"生活",c:"#9CC4C0"},trip:{n:"旅行",c:"#D9A23A"},make:{n:"做東西",c:"#5E7A55"}};
 /* 10/30：工具人。七位＋執行長（原管家）、療癒師，照禱告圖的座位排。每位管一把常態的沙子（週表）和自己的專案抽屜 */
 const CREW=[{k:"teresa",ic:"🎤",n:"Teresa",r:"唱歌・街演・合唱",c:"#D9604A",cat:"vocal",dq:[["🎶","Vocal版","vocal","sq"]]},
-  {k:"director",ic:"🎬",n:"導演",r:"記錄我享受人生的樣子：拍片・剪片・發文",c:"#7C93A8",cat:"make",dq:[["🎥","自媒體版","media","wq"]]},
-  {k:"leader",ic:"🧭",n:"導遊",r:"安排怎麼享受人生：生活團・旅行團",c:"#D9A23A",cat:"trip",dq:[]},
-  {k:"venus",ic:"💄",n:"維納斯",r:"變美：穿搭・妝髮・保養・醫美",c:"#B5546F",cat:"body",dq:[["🌏","世界版","me","queen"]]},
-  {k:"fox",ic:"🦊",n:"Fox",r:"性感的身體：HH・瑜伽・重訓",c:"#3A2F27",cat:"body",dq:[["💋","男人版","hh","menq"],["👠","高跟鞋版","hh","hq"]]},
-  {k:"sales",ic:"🏆",n:"銷冠",r:"國泰業務",c:"#A08C72",cat:"work",dq:[["🤝","客戶版","cathay","cq"],["📅","服務件","cathay","svc"]]},
-  {k:"trader",ic:"💰",n:"財務長 Chiara",r:"預算・存錢・投資",c:"#2F5D7C",cat:"make",dq:[["💰","投資版","money","mq"]]},
-  {k:"vault",ic:"🏦",n:"金庫",r:"財神殿的其他項目（不歸工具人）",c:"#C9A55A",cat:"work",dq:[],plain:1},
+  {k:"director",ic:"🎬",n:"導演",r:"（12/5 併進導遊）",c:"#7C93A8",cat:"make",dq:[],hide:1},
+  {k:"leader",ic:"🧭",n:"導遊",r:"安排生活團・旅行團，順手記錄下來（含導演）",c:"#D9A23A",cat:"trip",dq:[["🎥","自媒體版","media","wq"]]},
+  {k:"venus",ic:"💄",n:"維納斯",r:"美和身體：穿搭・妝髮・保養・醫美・健身・HH（含 Fox）",c:"#B5546F",cat:"body",dq:[["🌏","世界版","me","queen"],["💋","男人版","hh","menq"],["👠","高跟鞋版","hh","hq"]]},
+  {k:"fox",ic:"🦊",n:"Fox",r:"（12/5 併進維納斯）",c:"#3A2F27",cat:"body",dq:[],hide:1},
+  {k:"sales",ic:"💰",n:"Chiara",r:"會客亭・金庫：國泰・Eric・投資",c:"#A08C72",cat:"work",dq:[["🤝","客戶版","cathay","cq"],["📅","服務件","cathay","svc"],["💰","投資版","money","mq"]]},
+  {k:"trader",ic:"💰",n:"財務長 Chiara",r:"（12/5 併進 Chiara）",c:"#2F5D7C",cat:"make",dq:[],hide:1},
+  {k:"vault",ic:"🏦",n:"金庫",r:"（12/5 併進 Chiara）",c:"#C9A55A",cat:"work",dq:[],plain:1,hide:1},
   {k:"butler",ic:"🧑‍✈️",n:"機長",nm:"執行長",r:"人和事・行程・Origina・主持開會",c:"#5E7A55",cat:"make",dq:[]},
   {k:"healer",ic:"🕯️",n:"褓姆",nm:"療癒師",r:"身心・精力・睡眠",c:"#9CC4C0",cat:"life",dq:[["✨","我是誰（主卡）","me","whoami"],["🔍","掃描儀","me","alch"]]}];
 const CREWK=Object.fromEntries(CREW.map(c=>[c.k,c]));
+/* 12/5 七人版：三殿各一位（Teresa・Chiara・維納斯）＋身邊三位（褓姆・導遊・機長），中心是武則天。舊的工具人資料自動算到合併後的人 */
+const CREW_MERGE={director:"leader",fox:"venus",trader:"sales",vault:"sales"};const cm=k=>CREW_MERGE[k]||k;const CREWV=CREW.filter(c=>!c.hide);
 const CAT2CREW={body:"fox",vocal:"teresa",work:"sales",life:"healer",trip:"leader",make:"butler"};
 const ITEM2CREW={Vocal:"teresa",SV:"teresa",Chorus:"teresa",Yoga:"fox",HH:"fox",WG:"fox",HP:"fox",Beauty:"venus",Venus:"venus","國泰":"sales",Bangkok:"leader","重慶":"leader",Origina:"butler","洗衣貓":"butler",Eric:"vault",Rest:"healer"};
 const PROJ2CREW={Bangkok:"leader","正顎":"venus",Cathay:"sales","重慶":"director","寫程式":"butler",Origina:"butler",Vocal:"teresa","Body/Beauty":"fox","投資":"trader","金庫":"trader","宇宙印鈔機":"trader"};
-const crewOfItem=it=>CREWK[it.crew]?it.crew:(ITEM2CREW[it.name]||CAT2CREW[it.cat]||"butler");
-const crewOfProj=p=>CREWK[p.crew]?p.crew:(PROJ2CREW[p.name]||(()=>{const sd=typeof projSand==="function"&&projSand(p);return sd?crewOfItem(sd):"butler";})());
-const crewC=x=>(CREWK[x.crew]||{}).c||CATS[x.cat].c;
+const crewOfItem=it=>cm(CREWK[it.crew]?it.crew:(ITEM2CREW[it.name]||CAT2CREW[it.cat]||"butler"));
+const crewOfProj=p=>cm(CREWK[p.crew]?p.crew:(PROJ2CREW[p.name]||(()=>{const sd=typeof projSand==="function"&&projSand(p);return sd?crewOfItem(sd):"butler";})()));
+const crewC=x=>(CREWK[cm(x.crew)]||{}).c||CATS[x.cat].c;
 function WEEK(){return{
   items:[{id:"hh",name:"HH",cat:"body"},{id:"wg",name:"WG",cat:"body"},{id:"dance",name:"練舞",cat:"body"},{id:"pilates",name:"皮拉提斯",cat:"body"},
     {id:"vocal",name:"Vocal",cat:"vocal"},{id:"chorus",name:"Chorus",cat:"vocal"},{id:"busk",name:"街演",cat:"vocal"},
@@ -520,7 +523,7 @@ function yogaFixMig(){const W=D.week;if(W.yogaFix)return;const y=yogaItem();W.yo
   [W.slots,...Object.values(W.weeks||{}).map(w=>w.slots)].forEach(sl=>Object.keys(sl).forEach(k=>{const p=+k.split("-")[1];if(p===1)return;const l=slotList(sl[k]).filter(x=>x.item!==y.id);if(!l.length)delete sl[k];else sl[k]=l.length===1?l[0]:l;}));save();}
 function layer3(){yogaFixMig();
   const W=D.week,S=wkS(),cnt={},total=21;let filled=0;slotWeek=S.tpl?null:wkKeyOff(wkView);
-  Object.values(S.slots).forEach(v=>{const its=slotInfos(v);if(!its.length)return;its.forEach(it=>cnt[it.crew]=(cnt[it.crew]||0)+1/its.length);filled++;});
+  Object.values(S.slots).forEach(v=>{const its=slotInfos(v);if(!its.length)return;its.forEach(it=>cnt[cm(it.crew)]=(cnt[cm(it.crew)]||0)+1/its.length);filled++;});
   const blank=total-filled;
   const todayCol=S.tpl?-1:(()=>{const [y,m,dd]=wkKeyOff(wkView).split("-").map(Number);for(let i=0;i<7;i++)if(ymd(new Date(y,m-1,dd+i))===ymd(new Date()))return i;return -1;})();
   const cellHTML=(d,p)=>{const v=S.slots[d+"-"+p],its=slotInfos(v),it=its[0],tm=(slotList(v)[0]||{}).time,tc=d===todayCol?' class="tcol"':'';
@@ -712,7 +715,7 @@ function VG(){let n=0;const r=(g,time,days,who,what,lk,al)=>({id:"v"+(n++)+Date.
     r(2,"","上課那天","fox","重訓課（體態桌的重訓日流程）","posture",""),r(2,"","上課那天","fox","HH","hh","HH"),r(2,"","","venus","排下週穿搭","wardrobe","")];}
 function vgFix(){if(!D.vg){D.vg=VG();const A=autosFix();D.vg.forEach(v=>{const a=v.al&&A.find(x=>x.s===v.al);v.aid=a?a.id:"";delete v.al;});save();}return D.vg;}
 function vgTable(){const L=vgFix(),A=autosFix();let op=false;try{op=localStorage.getItem("dream-vg")==="1";}catch(e){}
-  const who=v=>{const c=CREWK[v.who]||{};return `<button class="devb" data-vgwho="${v.id}" style="border-color:${c.c||"#ddd"}">${c.ic||""} ${esc(c.n||"")}</button>`;};
+  const who=v=>{const c=CREWK[cm(v.who)]||{};return `<button class="devb" data-vgwho="${v.id}" style="border-color:${c.c||"#ddd"}">${c.ic||""} ${esc(c.n||"")}</button>`;};
   const al=v=>`<select class="ain vsel" data-vgal="${v.id}"><option value="">不掛</option>${A.slice().sort(aSort).map(a=>`<option value="${a.id}" ${v.aid===a.id?"selected":""}>${aIcon(a)} ${esc(a.time||PARTN[a.part])} ${esc(a.s||a.what)}</option>`).join("")}</select>`;
   const lk=v=>`<div style="display:flex;align-items:center;gap:4px"><select class="ain vsel" data-vglk="${v.id}">${Object.entries(VGL).map(([k,[n]])=>`<option value="${k}" ${v.lk===k?"selected":""}>${n}</option>`).join("")}</select>${v.lk&&VGL[v.lk]?`<a class="tib" href="${VGL[v.lk][1]}" title="打開">↗</a>`:""}</div>`;
   const row=v=>`<tr><td><input class="ain tm" data-vf="time" data-vid="${v.id}" value="${esc(v.time||"")}" placeholder="幾點"></td><td><input class="ain" data-vf="days" data-vid="${v.id}" value="${esc(v.days||"")}" placeholder="哪幾天"></td><td><input class="ain" data-vf="what" data-vid="${v.id}" value="${esc(v.what)}"></td><td>${who(v)}</td><td>${lk(v)}</td><td>${al(v)}</td><td><button class="tib" data-vgdel="${v.id}" title="刪掉這一列">✕</button></td></tr>`;
@@ -757,7 +760,7 @@ function doneHTML(){const T=D.todo,L=[];T.projects.forEach(p=>p.tasks.forEach(t=
   Object.entries(T.today||{}).forEach(([dk,xs])=>xs.forEach(x=>{if(x.text&&x.done)L.push({chore:1,k:"chore",t:{id:x.id,text:x.text,doneAt:x.doneAt||dk}});}));
   if(!L.length)return "";let op=false;try{op=localStorage.getItem("dream-donelog")==="1";}catch(e){}
   const dt=t=>t.doneAt?`${+t.doneAt.slice(5,7)}/${+t.doneAt.slice(8)}`:"較早";
-  const groups=[...CREW.map(c=>({k:c.k,ic:c.ic,n:c.n,c:c.c})),{k:"chore",ic:"🧺",n:"雜事",c:"#C9BBA5"}].map(g=>({...g,xs:L.filter(x=>x.k===g.k).sort((a,b)=>(b.t.doneAt||"")<(a.t.doneAt||"")?-1:1)})).filter(g=>g.xs.length);
+  const groups=[...CREWV.map(c=>({k:c.k,ic:c.ic,n:c.n,c:c.c})),{k:"chore",ic:"🧺",n:"雜事",c:"#C9BBA5"}].map(g=>({...g,xs:L.filter(x=>x.k===g.k).sort((a,b)=>(b.t.doneAt||"")<(a.t.doneAt||"")?-1:1)})).filter(g=>g.xs.length);
   return `<section><details class="donelog" id="donelog" ${op?"open":""}><summary><h2>完成紀錄<small>做完的事都收在這裡・共 ${L.length} 件・照工具人分・點一件可以改回沒做完</small></h2></summary>
     <div class="dgrid">${groups.map(g=>`<div class="card dmon" style="--c:${g.c}"><div class="dgh">${g.ic} <b>${esc(g.n)}</b><span>${g.xs.length} 件</span></div>${g.xs.map(({p,t,chore})=>`<button class="dline" ${chore?"disabled":`data-task="${t.id}"`}><span class="dd">${dt(t)}</span><span class="dt">${esc(t.text)}</span>${chore?"":`<span class="dw">${esc(p.name)}</span>`}</button>`).join("")}</div>`).join("")}</div></details></section>`;}
 function crewHTML(wkMode){cgMig();D.todo=D.todo||TODO();const T=D.todo,W=D.week,mk=monthKey(),wk=weekKey(),nk=nextWeekKey();T.month[mk]=T.month[mk]||[];T.week[wk]=T.week[wk]||[];T.week[nk]=T.week[nk]||[];
@@ -766,19 +769,20 @@ function crewHTML(wkMode){cgMig();D.todo=D.todo||TODO();const T=D.todo,W=D.week,
   const card=c=>{const its=W.items.filter(i=>crewOfItem(i)===c.k),ps=T.projects.filter(p=>crewOfProj(p)===c.k);const n=Math.round((weekCnt[c.k]||0)*10)/10;
     return `<div class="card crew" style="--c:${c.c}"><div class="crh"><span class="cric">${c.ic}</span><b>${esc(c.n)}</b>${c.nm?`<small class="crnm">${esc(c.nm)}</small>`:""}${wkMode&&n?`<span class="crn">這週 ${n} 格</span>`:""}</div><div class="crr">${esc(c.r)}</div>
       ${crewView==="goal"?`<div class="cgl"><label>五年</label><textarea data-cg="${c.k}|0" rows="2" placeholder="還沒寫">${esc(cgGet(c.k,0))}</textarea><label>兩年</label><textarea data-cg="${c.k}|4" rows="2" placeholder="還沒寫">${esc(cgGet(c.k,4))}</textarea><label>這一季</label><textarea data-cg="${c.k}|1" rows="2" placeholder="還沒寫">${esc(cgGet(c.k,1))}</textarea><label>這個月</label><textarea data-cg="${c.k}|2" rows="2" placeholder="還沒寫">${esc(cgGet(c.k,2))}</textarea></div>`:crewView==="film"?`<div class="cgl"><label>🎬 導演拍什麼</label><textarea data-cg="${c.k}|3" rows="3" placeholder="還沒想">${esc(cgGet(c.k,3))}</textarea></div>`:`
-      ${c.k==="vault"?`<a class="dqb" href="https://claude.ai/artifact/NGdhdiLxVad3QuibdfhRXA" target="_blank" rel="noopener">💰 富偉金庫配置表</a>`:""}
+      ${c.k==="sales"?`<a class="dqb" href="https://claude.ai/artifact/NGdhdiLxVad3QuibdfhRXA" target="_blank" rel="noopener">💰 富偉金庫配置表</a>`:""}
       <div class="crl">🔁 每週固定</div><div class="crs">${its.map(i=>`<button class="chip3" data-item="${i.id}" style="--c:${c.c}"><i></i>${esc(i.name)}</button>`).join("")||'<span class="muted" style="font-size:12.5px">還沒有</span>'}</div>
-      ${c.plain?"":(()=>{const as=autosFix().filter(a=>a.crew===c.k).sort(aSort);return `<div class="crl">⏰ 鬧鐘提醒</div><div class="alist2">${as.map(aChip).join("")}<button class="aadd" data-addauto="${c.k}">＋ 鬧鐘提醒</button></div>`;})()}
+      ${c.plain?"":(()=>{const as=autosFix().filter(a=>cm(a.crew)===c.k).sort(aSort);return `<div class="crl">⏰ 鬧鐘提醒</div><div class="alist2">${as.map(aChip).join("")}<button class="aadd" data-addauto="${c.k}">＋ 鬧鐘提醒</button></div>`;})()}
       ${c.dq.length?`<div class="crl">📣 宣言</div><div class="crs">${c.dq.map(([ic,t,m,k])=>`<a class="dqb" href="../bedside/?open=${k}#${m}">${ic} ${esc(t)}</a>`).join("")}</div>`:""}
       <div class="crl">📁 專案</div>${[...ps.filter(p=>!p.folded),...ps.filter(p=>p.folded)].map(proj).join("")||'<span class="muted" style="font-size:12.5px">還沒有</span>'}`}</div>`;};
-  const HALLS=[[["媽祖殿・青丘之狐・Shakira",["teresa","director"]],["財神殿・武則天・Chiara",["sales","trader","vault"]],["月老殿・桃媚狐仙・Fox",["venus","fox"]]],[["跟在你身邊",["healer","leader","butler"]]]];
+  const HALLS=[[["媽祖殿・青丘之狐・Teresa",["teresa"]],["財神殿・會客亭・Chiara",["sales"]],["月老殿・桃媚狐仙・維納斯",["venus"]]],[["跟在你身邊",["healer","leader","butler"]]]];
   const cards=HALLS.map(row=>`<div class="crow board">${row.map(([t,ks])=>`<div class="chall"><h4>${t}</h4><div>${ks.map(k=>card(CREWK[k])).join("")}</div></div>`).join("")}</div>`).join("");
-  const VW=[["main","平常"],["goal","🎯 目標"],["film","🎬 導演"]];
+  const VW=[["main","平常"],["goal","🎯 目標"],["film","🎬 導遊的鏡頭"]];
   return `<section><div class="cvh"><h2>工具人</h2><div class="seg cvs">${VW.map(([k,t])=>`<button data-cview="${k}" aria-pressed="${crewView===k}">${t}</button>`).join("")}</div></div>
+    <div class="card wzt"><span>👑</span><div><b>中心・光孔日晷：武則天</b><small>軟軟的性感・女帝（Velvet）——三個圈的交點：錢、權力地位、情，都要，自己掌權。</small></div></div>
     ${crewView==="film"?`<div class="card filmax"><b>導演的主軸</b>一個愛自己的女生，怎麼享受人生。<br><b>風格</b>軟軟的性感、可愛、一點無厘頭、有人味。</div>`:""}
     <h2 style="display:none">工具人<small>常態的沙子＋專案抽屜・月／週／日／下＝本月、本週、今日、下週・按住一件事可以拖到別的專案</small></h2>${cards}
     <div class="crfoot"><button class="chip2 add" data-additem>＋ 新的沙子</button><button class="chip2 add" data-addproj>＋ 新專案</button></div></section>${doneHTML()}`;}
-function crewPick(cur){return `<div class="field">歸哪位工具人管<div class="crpick">${CREW.map(c=>`<button class="chip3" data-crew="${c.k}" aria-pressed="${cur===c.k}" style="--c:${c.c}">${c.ic} ${esc(c.n)}</button>`).join("")}</div></div>`;}
+function crewPick(cur){return `<div class="field">歸哪位工具人管<div class="crpick">${CREWV.map(c=>`<button class="chip3" data-crew="${c.k}" aria-pressed="${cur===c.k}" style="--c:${c.c}">${c.ic} ${esc(c.n)}</button>`).join("")}</div></div>`;}
 function wireCrewPick(box,set){box.querySelectorAll("[data-crew]").forEach(b=>b.onclick=()=>{set(b.dataset.crew);box.querySelectorAll("[data-crew]").forEach(x=>x.setAttribute("aria-pressed",x===b));});}
 function bindCrew(){const T=D.todo,mk=monthKey(),wk=weekKey(),nk=nextWeekKey();
   const tog=(L,tid,name)=>{const i=L.indexOf(tid);if(i>=0)L.splice(i,1);else if(L.length>=3)return toast(`${name}已經有三件了，先拿掉一件`);else L.push(tid);save();render();};
@@ -1039,5 +1043,5 @@ new ResizeObserver(()=>{const f=$("#flip");if(!f)return;const bk=f.querySelector
 render();
 </script>
 <script>/* 10/31：主畫面 App 會暫存舊版，打開時檢查有沒有新版，有就重新整理 */
-const PAGE_V="202611291930";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+const PAGE_V="202612051600";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

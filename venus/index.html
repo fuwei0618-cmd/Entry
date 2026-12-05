@@ -335,10 +335,10 @@ function render(){
     if(!TM)u+=`<button class="hot R lay${on?" on":""}" data-sel="${k}" style="left:${x}px;top:${y}px;--c:${c}"><span class="b" style="background:${c};border-color:#fff;width:46px;height:46px">${ii>=0?ic(ii,"#fff",24):mi("體態","#fff",26)}</span><span class="w" style="font-size:20px;background:${c};color:#fff">${n}</span></button>`;});
   PARTS.forEach((p,i)=>{const [bx,by]=bpos(i);
     if(!TM)u+=`<button class="hot R pt${sel===p.k?" on":""}${sel&&sel!==p.k&&isP?" dim":""}" data-sel="${p.k}" style="left:${bx}px;top:${by}px"><span class="b pb">${pimg(p.k,50)}</span><span class="w">${p.n}</span></button>`;});
-  u+=`<header class="hd"><div class="kick">維納斯的桌子</div><h1>身<i>・</i>心<i>・</i>靈</h1><p>身上每個部位，可以<b>養</b>，讓它本身變好；也可以<b>修</b>，讓它看起來不同。<br>兩種都分<b>自然</b>和<b>科技</b>。身和心顧好了，靈會自己散出來。</p><div class="tb2"><a href="${E}dream/?vg=1#week">🗓 日程 ›</a><a href="https://claude.ai/artifact/NGdhdiLxVad3QuibdfhRXA" target="_blank" rel="noopener">💰 預算 ›</a></div></header>`;
+  u+=`<header class="hd"><div class="kick">維納斯的桌子</div><h1>身<i>・</i>心<i>・</i>靈</h1><p>身上每個部位，可以<b>養</b>，讓它本身變好；也可以<b>修</b>，讓它看起來不同。<br>兩種都分<b>自然</b>和<b>科技</b>。身和心顧好了，靈會自己散出來。</p><div class="tb2"><a href="${E}dream/?vg=1#week">🗓 日程 ›</a><a href="${E}overview/">💰 預算 ›</a></div></header>`;
   u+=`<div class="panel">${table()}</div>`;
   const fn=S.focus==="heart"?"心":S.focus==="style"||S.focus==="soul"?"靈":PI[S.focus]||"還沒選";
-  u+=`<div class="strip"><span>本月重點：<b style="color:#FFE7C2">${fn}</b></span><a href="https://claude.ai/artifact/NGdhdiLxVad3QuibdfhRXA" target="_blank" rel="noopener" style="opacity:.85;color:inherit">預算在金庫 ›</a></div>`;
+  u+=`<div class="strip"><span>本月重點：<b style="color:#FFE7C2">${fn}</b></span><a href="${E}overview/" style="opacity:.85;color:inherit">預算 ›</a></div>`;
   $("ui").innerHTML=u;
   document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=e=>{if(e.target.closest("a"))return;const k=b.dataset.sel;if(k==="heart"||k==="soul"){sel=k;render();openD(k);return;}if(k==="body"){sel=null;render();return;}sel=sel===k?null:k;render();});
   document.querySelectorAll("[data-when]").forEach(b=>b.onclick=()=>{TM=b.dataset.when||null;render();syncURL();});

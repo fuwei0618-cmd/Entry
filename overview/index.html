@@ -121,6 +121,11 @@ if(!D.beautyMig){[
  {n:"醫美",desc:"臉部保養、除毛、眼袋、臥蠶、黑眼圈…",m:0,mu:"y",h:0,hu:"w",vt:"t",part:"臉",note:"5 萬時先不做"},
  {n:"半永久",desc:"霧眉、唇、眼線",m:0,mu:"y",h:0,hu:"w",vt:"t",part:"臉",note:"5 萬時先不做"}
 ].forEach((x,i)=>D.items.push(Object.assign({id:"b"+i,g:"v",k:""},x)));D.beautyMig=1;}
+if(!D.pilaMig){[
+ {n:"自主拉筋・放鬆（Yoga）",desc:"起床、睡前各一段；現在的皮拉提斯",m:0,mu:"m",h:0.5,hu:"d",vt:"n",part:"體態",k:""},
+ {n:"皮拉提斯團課",desc:"大約 3～4 堂",m:4000,mu:"m",h:1,hu:"w",vt:"n",part:"體態",k:"pre"},
+ {n:"物理治療",desc:"",m:800,mu:"m",h:0,hu:"w",vt:"t",part:"體態",k:"pre"}
+].forEach((x,i)=>D.items.push(Object.assign({id:"p"+i,g:"v"},x)));D.pilaMig=1;}
 if(!D.vtMig){const M={"正顎分期":["t","臉"],"養髮（看診＋藥）":["t","頭髮"],"WorldGym 月費":["n","體態"],"教練課":["n","體態"],"HH 課程":["n","體態"],"吹風機":["n","頭髮"],"三面鏡腳架":["n","頭髮"],"假人頭":["n","頭髮"]};D.items.forEach(x=>{const v=M[x.n];if(x.g==="v"){x.vt=x.vt||(v?v[0]:"n");if(v&&!x.part)x.part=v[1];}});D.vtMig=1;}
 if(!D.luckyMig){D.items=D.items.filter(x=>!["養 Lucky","買 Lucky"].includes(x.n));D.luckyMig=1;}
 D.lk=D.lk||{};
@@ -199,6 +204,6 @@ function week(){$("tgb").innerHTML=D.per==="w"?`<span>顯示在一週裡：</spa
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612060100";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612060110";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

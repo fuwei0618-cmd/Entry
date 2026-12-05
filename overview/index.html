@@ -149,7 +149,7 @@ function edit(x){
 function week(){const box=$("wkbox");
   if(D.per!=="w"){box.innerHTML="";return;}
   if(box.querySelector("iframe"))return;
-  box.innerHTML=`<iframe src="../dream/?embed=week#week" title="一週"></iframe>`;const f=box.querySelector("iframe");
+  box.innerHTML=`<iframe src="../dream/?embed=week&v=1205b#week" title="一週"></iframe>`;const f=box.querySelector("iframe");
   const fit=()=>{try{const h=f.contentDocument.getElementById("app").scrollHeight;if(h>50)f.style.height=(h+8)+"px";}catch(e){}};
   f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});}
 const _draw=draw;draw=function(){_draw();week();};

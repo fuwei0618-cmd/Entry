@@ -194,16 +194,16 @@ function edit(x){
   $("eok").onclick=()=>{const y={id:x.id,g:$("eg").value,n:$("en").value.trim()||"（沒有名字）",m:+$("em").value||0,mu:$("emu").value,h:+$("eh").value||0,hu:$("ehu").value,note:$("eno").value.trim(),k:kk,vt,part:pt};
     const i=D.items.findIndex(z=>z.id===x.id);if(i<0)D.items.push(y);else D.items[i]=y;D.open[y.g]=true;save();draw();$("ov").classList.remove("on");};}
 /* 切到哪個時間，就嵌入行動版對應的那幾塊（同一份資料，在這裡改等於在行動版改） */
-const EMBS={w:[["week","一週","#week"]],m:[["goal&f=2","這個月的目標",""]],q:[["goal&f=1","這一季的目標",""],["two","每季力氣",""]],y:[["goal&f=4,0","兩年、五年的目標",""],["five","北極星和時間軸",""]]};
+const EMBS={d:[["vg","日程總表",""]],w:[["week","一週","#week"]],m:[["goal&f=2","這個月的目標",""]],q:[["goal&f=1","這一季的目標",""],["two","每季力氣",""]],y:[["goal&f=4,0","兩年、五年的目標",""],["five","北極星和時間軸",""]]};
 let embKey=null;
 function week(){$("tgb").innerHTML=D.per==="w"?`<span>顯示在一週裡：</span><button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`:"";const box=$("wkbox");const L=EMBS[D.per]||[];const key=D.per;
   if(embKey===key&&box.children.length===L.length)return;embKey=key;
-  box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206d${h}" title="${t}"></iframe>`).join("");
+  box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206e${h}" title="${t}"></iframe>`).join("");
   box.querySelectorAll("iframe").forEach(f=>{
     const fit=()=>{try{const h=f.contentDocument.getElementById("app").scrollHeight;if(h>50)f.style.height=(h+8)+"px";}catch(e){}};
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612060110";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612060120";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

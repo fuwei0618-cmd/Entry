@@ -18,6 +18,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .pie svg{width:170px;height:170px;display:block}
 .pie b{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:4px}
 .ctr1{font-size:15px;font-weight:700;fill:var(--ink)}.ctr2{font-size:10.5px;fill:var(--muted)}
+.show{display:flex;justify-content:center;gap:4px;margin:-6px 0 12px}.show button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;border-radius:8px;padding:4px 12px;cursor:pointer}.show button[aria-pressed="true"]{background:var(--soft);color:var(--ink);font-weight:600}
+.ci.off{color:#A89A8A}.ci.off .v{text-decoration:line-through;opacity:.6}.tag{font-style:normal;font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--muted);vertical-align:1px}
+.kb{display:flex;gap:6px;flex-wrap:wrap}.kb button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--ink)}.kb button[aria-pressed="true"]{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
 .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
 @media (max-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .col{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
@@ -61,9 +64,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
 <div class="per" id="per"></div>
-<div class="pies" id="pies"></div>
+<div class="show" id="show"></div><div class="pies" id="pies"></div>
 <div class="cols" id="rows"></div><div class="totbar" id="tot"></div>
-<p class="note">點細項改數字。每一項只填它本來的節奏（每天、每週、每月、每年），上面切換時自己換算。<br>一次性的花費（買 Lucky、吹風機）算在「每年」，平均攤開。</p>
+<p class="note">點細項改數字，也可以設成「保留・不算」或「預備買・不算」，劃掉的不加進合計和圓餅。每一項只填它本來的節奏（每天、每週、每月、每年），上面切換時自己換算。<br>一次性的花費（買 Lucky、吹風機）算在「每年」，平均攤開。</p>
 </div>
 <div class="ov" id="ov"><div class="box" id="box"></div></div>
 <script>
@@ -84,9 +87,13 @@ const SEED=[
  {g:"v",n:"三面鏡腳架",m:2500,mu:"y",h:0,hu:"w"},{g:"v",n:"假人頭",m:500,mu:"y",h:0,hu:"w"},
  {g:"o",n:"養 Lucky",m:5000,mu:"m",h:0,hu:"d"},{g:"o",n:"買 Lucky",m:30000,mu:"y",h:0,hu:"w",note:"一次"},
  {g:"o",n:"百萬一年存款",m:20000,mu:"m",h:0,hu:"w",note:"環遊世界基金"}];
+const KIND={"":["列入計算",""],keep:["保留・不算","保留"],pre:["預備買・不算","預備買"]};
+const counted=x=>!x.k;
 const KEY="origina.overview";
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
 if(!D)D={per:"m",open:{},items:SEED.map((x,i)=>Object.assign({id:"s"+i},x))};
+if(!D.kMig){D.items.forEach(x=>{if(x.n==="正顎分期")x.k="keep";if(["吹風機","三面鏡腳架","假人頭"].includes(x.n))x.k="pre";});D.kMig=1;}
+if(!D.show)D.show="all";
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}};
 const $=id=>document.getElementById(id);
 const days=()=>PER.find(p=>p[0]===D.per)[2];
@@ -100,13 +107,15 @@ function pie(vals,label,center){
   return `<div class="pie"><svg viewBox="0 0 170 170">${segs}<text x="85" y="84" text-anchor="middle" class="ctr1">${center}</text><text x="85" y="102" text-anchor="middle" class="ctr2">${tot?"":"還沒填"}</text></svg><b>${label}</b></div>`;}
 function draw(){
   $("per").innerHTML=PER.map(p=>`<button data-p="${p[0]}" aria-pressed="${p[0]===D.per}">${p[1]}</button>`).join("");
-  const sum=GROUPS.map(([k,n,col])=>{const L=D.items.filter(x=>x.g===k);return {k,n,col,L,m:L.reduce((a,x)=>a+conv(x.m,x.mu),0),h:L.reduce((a,x)=>a+conv(x.h,x.hu),0)};});
+  $("show").innerHTML=[["all","全部"],["in","列入計算"],["out","不算的"]].map(([k,n])=>`<button data-show="${k}" aria-pressed="${D.show===k}">${n}</button>`).join("");
+  const sum=GROUPS.map(([k,n,col])=>{const A=D.items.filter(x=>x.g===k),C=A.filter(counted);const L=D.show==="all"?A:D.show==="in"?C:A.filter(x=>!counted(x));return {k,n,col,L,m:C.reduce((a,x)=>a+conv(x.m,x.mu),0),h:C.reduce((a,x)=>a+conv(x.h,x.hu),0)};});
   const TM=sum.reduce((a,s)=>a+s.m,0),TH=sum.reduce((a,s)=>a+s.h,0);const pn=PER.find(p=>p[0]===D.per)[1];
   $("pies").innerHTML=pie(sum.map(s=>[s.col,s.h]),"時間・每"+pn,TH?fh(TH):"—")+pie(sum.map(s=>[s.col,s.m]),"錢・每"+pn,TM?fm(TM)+" 元":"—");
   $("rows").innerHTML=sum.map(s=>`<div class="col"><div class="ch" style="border-top-color:${s.col}"><div class="n">${s.n}</div><div class="tt"><span>時間 <b>${fh(s.h)}</b></span><span>錢 <b>${s.m?fm(s.m):"—"}</b></span></div></div>
-   <div class="cl">${s.L.map(x=>`<div class="ci" data-id="${x.id}">${esc(x.n)}${x.note?` <small>${esc(x.note)}</small>`:""}<div class="v"><span class="${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span></div></div>`).join("")}</div><button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
+   <div class="cl">${s.L.map(x=>`<div class="ci${counted(x)?"":" off"}" data-id="${x.id}">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}${x.note?` <small>${esc(x.note)}</small>`:""}<div class="v"><span class="${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span></div></div>`).join("")}</div><button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
   $("tot").innerHTML=`<span>合計・每${pn}</span><span>時間 ${fh(TH)}</span><span>錢 ${TM?fm(TM)+" 元":"—"}</span>`;}
 document.addEventListener("click",e=>{
+  const sh=e.target.closest("[data-show]");if(sh){D.show=sh.dataset.show;save();draw();return;}
   const p=e.target.closest("[data-p]");if(p){D.per=p.dataset.p;save();draw();return;}
   const it=e.target.closest(".ci");if(it){edit(D.items.find(x=>x.id===it.dataset.id));return;}
   const a=e.target.closest("[data-add]");if(a){edit({id:"i"+Date.now(),g:a.dataset.add,n:"",m:0,mu:"m",h:0,hu:"w",_new:1});return;}
@@ -117,13 +126,15 @@ function edit(x){
    <label>名稱</label><input class="full" id="en" value="${esc(x.n)}">
    <label>錢</label><div class="r"><input id="em" type="number" inputmode="numeric" value="${x.m||""}" placeholder="0">元 ${usel("emu",x.mu)}</div>
    <label>時間</label><div class="r"><input id="eh" type="number" inputmode="decimal" step="0.5" value="${x.h||""}" placeholder="0">小時 ${usel("ehu",x.hu)}</div>
+   <label>算不算</label><div class="kb" id="ek">${Object.entries(KIND).map(([k,v])=>`<button data-k="${k}" aria-pressed="${(x.k||"")===k}">${v[0]}</button>`).join("")}</div>
    <label>屬於</label><select class="full" id="eg">${GROUPS.map(([k,n])=>`<option value="${k}"${k===x.g?" selected":""}>${n}</option>`).join("")}</select>
    <label>備註</label><input class="full" id="eno" value="${esc(x.note||"")}">
    <div class="bt">${x._new?"":`<button class="del" id="edel">刪掉</button>`}<button id="ecan">取消</button><button class="ok" id="eok">好</button></div>`;
   $("ov").classList.add("on");
+  let kk=x.k||"";$("ek").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kk=b.dataset.k;$("ek").querySelectorAll("[data-k]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ecan").onclick=()=>$("ov").classList.remove("on");
   if($("edel"))$("edel").onclick=()=>{D.items=D.items.filter(y=>y.id!==x.id);save();draw();$("ov").classList.remove("on");};
-  $("eok").onclick=()=>{const y={id:x.id,g:$("eg").value,n:$("en").value.trim()||"（沒有名字）",m:+$("em").value||0,mu:$("emu").value,h:+$("eh").value||0,hu:$("ehu").value,note:$("eno").value.trim()};
+  $("eok").onclick=()=>{const y={id:x.id,g:$("eg").value,n:$("en").value.trim()||"（沒有名字）",m:+$("em").value||0,mu:$("emu").value,h:+$("eh").value||0,hu:$("ehu").value,note:$("eno").value.trim(),k:kk};
     const i=D.items.findIndex(z=>z.id===x.id);if(i<0)D.items.push(y);else D.items[i]=y;D.open[y.g]=true;save();draw();$("ov").classList.remove("on");};}
 draw();
 </script>

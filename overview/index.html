@@ -91,6 +91,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .vm td>.mw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 8px}
 .mi.fade{opacity:.22}
 .col.cv .ch .tt{justify-content:flex-start;gap:28px}
+/* 12/6 三：整頁收窄；上面那排跟著捲動浮在上面；維納斯每項固定小方框 */
+.wrap{max-width:1280px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin:0 0 8px;box-shadow:0 6px 8px -8px rgba(58,47,39,.25)}
+.vm td>.mw{display:flex;flex-wrap:wrap;gap:6px}
+.mi{flex:none;width:136px;height:52px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 8px;overflow:hidden}
+.mi .mn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.mi .mn .tag{font-size:9.5px;padding:0 4px}
+.mi.off{background:var(--soft);border-style:dashed}
+.vm td{padding:6px}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -235,6 +244,6 @@ function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" dat
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612060220";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612060230";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

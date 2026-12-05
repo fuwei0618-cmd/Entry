@@ -2,8 +2,8 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>日晷</title>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="日晷"><link rel="manifest" href="manifest.webmanifest?v=2"><meta name="theme-color" content="#F6F0E6">
-<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="日晷"><link rel="manifest" href="manifest.webmanifest?v=3"><meta name="theme-color" content="#F6F0E6">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 <style>
 /* 12/5：身份・信念・行動・地基（照迪爾茨邏輯層次，由上往下；馬斯洛由下往上）。原本的使命板、信念頁、夢想版、地圖、總表放進同一個外框 */
 :root{--bg:#F6F0E6;--card:#FFFCF6;--ink:#3A2F27;--muted:#8A7B6C;--line:#E6DCCD;--gold:#8E6C3A;--soft:#EFE6D8}
@@ -22,7 +22,7 @@ header{flex:none;padding:calc(8px + env(safe-area-inset-top)) 12px 6px;backgroun
 .sub{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
 .sub button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;border-radius:8px;padding:5px 12px;cursor:pointer}
 .sub button[aria-pressed="true"]{background:var(--soft);color:var(--ink);font-weight:600}
-.sub button.ext::after{content:" ↗";font-size:11px}
+.sub .xa{color:var(--muted);font-size:14px;border-radius:8px;padding:5px 12px;text-decoration:none}.sub .ext::after{content:" ↗";font-size:11px}
 main{flex:1;position:relative;min-height:0}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 .ov{position:fixed;inset:0;background:rgba(40,30,20,.35);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
@@ -88,7 +88,7 @@ function draw(){
   const T=TABS.find(x=>x.k===st.t)||TABS[2];if(st.s>=T.subs.length)st.s=0;
   $("big").innerHTML=TABS.map(x=>`<button data-t="${x.k}" aria-pressed="${x.k===T.k}">${x.n}</button>`).join("");
   $("cap").textContent=T.d;
-  $("sub").innerHTML=T.subs.map((s,i)=>`<button data-s="${i}" class="${s.ext?"ext":""}" aria-pressed="${i===st.s&&!s.ext}">${s.n}</button>`).join("");
+  $("sub").innerHTML=T.subs.map((s,i)=>s.ext?`<a class="ext xa" href="${s.ext}" target="_blank" rel="noopener">${s.n}</a>`:`<button data-s="${i}" aria-pressed="${i===st.s}">${s.n}</button>`).join("");
   $("big").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{st={t:b.dataset.t,s:0};save();draw();go();});
   $("sub").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const sub=T.subs[+b.dataset.s];if(sub.ext){open(sub);return;}st.s=+b.dataset.s;save();draw();go();});}
 function go(){const T=TABS.find(x=>x.k===st.t);let sub=T.subs[st.s];if(sub.ext){st.s=T.subs.findIndex(x=>!x.ext);sub=T.subs[st.s];draw();}open(sub);}

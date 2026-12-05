@@ -61,12 +61,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .box .bt .ok{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
 .box .bt .del{margin-right:auto;color:#A0453A}
 #wkbox iframe{width:100%;border:0;display:block;height:600px;margin-bottom:14px}
+.lay{display:grid;grid-template-columns:210px minmax(0,1fr);gap:14px;align-items:start}
+.side{position:sticky;top:10px}
+.side .show{margin:0 0 10px;justify-content:flex-start;flex-wrap:wrap}
+.side .pies{flex-direction:column;gap:12px}
+.side .pie{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px}
+.side .pie svg{width:150px;height:150px;margin:0 auto}
+.main .cols{margin-top:0}
+#wkbox iframe{border-radius:16px}
+@media (max-width:760px){.lay{grid-template-columns:1fr}.side{position:static}.side .pies{flex-direction:row;justify-content:center}.side .show{justify-content:center}}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
 <div class="per" id="per"></div>
-<div id="wkbox"></div><div class="show" id="show"></div><div class="pies" id="pies"></div>
-<div class="cols" id="rows"></div><div class="totbar" id="tot"></div>
+<div class="lay"><aside class="side"><div class="show" id="show"></div><div class="pies" id="pies"></div></aside>
+<div class="main"><div id="wkbox"></div><div class="cols" id="rows"></div><div class="totbar" id="tot"></div></div></div>
 <p class="note">點細項改數字，也可以設成「保留・不算」或「預備買・不算」，劃掉的不加進合計和圓餅。每一項只填它本來的節奏（每天、每週、每月、每年），上面切換時自己換算。<br>一次性的花費（買 Lucky、吹風機）算在「每年」，平均攤開。</p>
 </div>
 <div class="ov" id="ov"><div class="box" id="box"></div></div>
@@ -74,7 +83,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 if(window.top!==window.self)document.documentElement.classList.add("in-frame");
 const GROUPS=[["t","🎤 媽祖殿・Teresa","#C9705A"],["c","💰 財神殿・Chiara","#A88A5C"],["v","💄 月老殿・維納斯","#B5546F"],["o","🕯️ 跟在你身邊","#8C93A8"]];
 const UNIT={d:["每天",1],w:["每週",7],m:["每月",365/12],y:["每年",365]};
-const PER=[["y","年",365],["q","季",365/4],["m","月",365/12],["w","週",7],["d","日",1]];
+const PER=[["d","日",1],["w","週",7],["m","月",365/12],["q","季",365/4],["y","年",365]];
 /* 從金庫「2027 開銷」抄過來的數字；時間先空著 */
 const SEED=[
  {g:"t",n:"街演",m:0,mu:"m",h:0,hu:"w"},{g:"t",n:"Vocal 課・練歌",m:0,mu:"m",h:0,hu:"w"},

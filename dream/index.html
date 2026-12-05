@@ -294,7 +294,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 }
 
 /* 12/5：總覽按「週」時，只嵌入這週三件和一週表 */
-html.embed body{background:transparent}html.embed #app{padding-top:0;padding-bottom:0}html.embed #app>*:not(.wkkeep){display:none!important}html.embed .osync{display:none!important}
+html.embed body{background:transparent}html.embed #app{padding-top:0;padding-bottom:0}html.embed #app>*:not(.wkkeep){display:none!important}html.embed .osync,html.embed .wknav{display:none!important}html.embed .wkkeep>h2{display:none}
 </style>
 <script src="../sync/origina-sync.js" data-app="dream" data-folder="Dream" data-keys="origina.dream.v1" data-pos="br" data-offset="18"></script>
 </head><body>
@@ -509,7 +509,7 @@ function perfDialog(id){D.perfM=D.perfM||{};const p=D.perf[id]||{},ms=pMonths(id
 /* ---------- 第三層：一週 ---------- */
 const DAYS=["一","二","三","四","五","六","日"],PARTS=["早","中","晚"],OUTFITS=["正裝","運動服","休閒",""];
 const itemById=id=>D.week.items.find(i=>i.id===id);
-let wkView=0; // "tpl"＝範本；0＝本週；1＝下週…
+const EMB=document.documentElement.classList.contains("embed");let wkView=EMB?"tpl":0; // "tpl"＝範本；0＝本週；1＝下週…
 const wkKeyOff=n=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+7*n);return ymd(d);};
 function wkS(){const W=D.week;W.weeks=W.weeks||{};if(wkView==="tpl")return{slots:W.slots,outfit:W.outfit,fix:W.fix,own:true,tpl:true};const k=wkKeyOff(wkView),o=W.weeks[k];return o?{slots:o.slots,outfit:o.outfit,fix:o.fix||W.fix,own:true,key:k}:{slots:W.slots,outfit:W.outfit,fix:W.fix,own:false,key:k};}
 function wkOwn(){const W=D.week,S=wkS();if(S.own)return S;W.weeks[S.key]={slots:JSON.parse(JSON.stringify(W.slots)),outfit:W.outfit.slice(),fix:W.fix?JSON.parse(JSON.stringify(W.fix)):undefined};return wkS();}
@@ -550,7 +550,8 @@ function layer3(){yogaFixMig();
   const top3=(wkView===0||wkView===1)?`<section class="wkkeep"><h2>${wkView===0?"本週":"下週"}三件<small>從「待辦重點」來的，在那邊挑・按住拖進下面的格子</small></h2><div class="focus">${[0,1,2].map(i=>{const x=tw[i];return x?`<div class="card fslot drag${x.t.done?" done":""}" data-tdrag="${x.t.id}"><div class="fp"><i style="background:${x.p.color}"></i>${esc(x.p.name)}</div><label><input type="checkbox" data-tdone="${x.t.id}" ${x.t.done?"checked":""}><span class="ftx">${esc(x.t.text)}</span></label></div>`:`<div class="card fslot empty">空著也沒關係</div>`;}).join("")}</div></section>`:"";
   const lab=n=>{if(n==="tpl")return "範本";const[y,m,d]=wkKeyOff(n).split("-").map(Number);return n===0?`本週 ${m}/${d}`:n===1?`下週 ${m}/${d}`:`${m}/${d} 那週`;};
   const nav=`<div class="wknav">${["tpl",0,1,2,3,4,5,6,7].map(n=>`<button data-wk="${n}" aria-pressed="${String(wkView)===String(n)}">${lab(n)}</button>`).join("")}</div>`;
-  const state=S.tpl?`<p class="hint">這是範本：每一週一開始都長這樣。改範本，還沒調整過的週都會跟著變。</p>`:S.own?`<p class="hint">這週有自己的安排。<button class="linkbtn" data-reset>還原成範本</button></p>`:`<p class="hint">這週目前跟範本一樣；一改就會變成這週專屬的安排，不影響範本。</p>`;
+  const own0=D.week.weeks&&D.week.weeks[wkKeyOff(0)];
+  const state=EMB?`<p class="hint">這是你的標準一週，每週都長這樣；特別的安排放 Google 日曆。${own0?`<button class="linkbtn" data-usethis>用本週的安排當標準</button>`:""}</p>`:S.tpl?`<p class="hint">這是範本：每一週一開始都長這樣。改範本，還沒調整過的週都會跟著變。</p>`:S.own?`<p class="hint">這週有自己的安排。<button class="linkbtn" data-reset>還原成範本</button></p>`:`<p class="hint">這週目前跟範本一樣；一改就會變成這週專屬的安排，不影響範本。</p>`;
   return top3+`<section class="wkkeep"><h2>一週的樣子<small>點格子放沙子（一格最多三件）・按住拖曳換位置・沙子前後的小圖示是鬧鐘提醒（前面＝開始前，後面＝結束後），點圖示看幾點、做什麼</small></h2>${nav}
     <div class="card wk"><div class="wkscroll"><div class="tframe" hidden></div><table><thead><tr><th></th>${DAYS.map((d,i)=>{if(S.tpl)return `<th>${d}</th>`;const [y,m,dd]=wkKeyOff(wkView).split("-").map(Number),x=new Date(y,m-1,dd+i),today=ymd(x)===ymd(new Date());return `<th${today?' class="today"':''}>${d}<small class="wkd">${x.getMonth()+1}/${x.getDate()}</small></th>`;}).join("")}</tr></thead><tbody>${rows}${outfit}</tbody></table></div>${state}</div></section>
   ${alarmTable()}${vgTable()}
@@ -565,6 +566,7 @@ function bind3(){
   document.querySelectorAll("[data-tdone]").forEach(c=>c.onchange=()=>{setDone(taskById(c.dataset.tdone).t,c.checked);save();render();});
   document.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>{const v=b.dataset.wk;wkView=v==="tpl"?"tpl":+v;render();});
   const rs=$("[data-reset]");if(rs)rs.onclick=()=>{delete W.weeks[wkKeyOff(wkView)];save();render();};
+  const ut=document.querySelector("[data-usethis]");if(ut)ut.onclick=()=>{const o=W.weeks[wkKeyOff(0)];if(!o||!confirm("把本週的安排設成標準一週？原本的標準會被取代。"))return;W.slots=JSON.parse(JSON.stringify(o.slots));W.outfit=o.outfit.slice();if(o.fix)W.fix=JSON.parse(JSON.stringify(o.fix));save();render();};
   document.querySelectorAll("[data-outfit]").forEach(b=>b.onclick=()=>{const S=wkOwn(),d=+b.dataset.outfit,i=OUTFITS.indexOf(S.outfit[d]||"");S.outfit[d]=OUTFITS[(i+1)%OUTFITS.length];save();render();});
   bindCrew();
   document.querySelectorAll(".sa[data-auto]").forEach(el=>{el.addEventListener("pointerdown",e=>e.stopPropagation());el.addEventListener("click",e=>{e.stopPropagation();e.preventDefault();autoDialog(D.autos.find(x=>x.id===el.dataset.auto));});});

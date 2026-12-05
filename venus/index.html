@@ -337,7 +337,7 @@ function render(){
   u+=`<header class="hd"><div class="kick">維納斯的桌子</div><h1>身<i>・</i>心<i>・</i>靈</h1><p>身上每個部位，可以<b>養</b>，讓它本身變好；也可以<b>修</b>，讓它看起來不同。<br>兩種都分<b>自然</b>和<b>科技</b>。身和心顧好了，靈會自己散出來。</p></header>`;
   u+=`<div class="panel">${table()}</div>`;
   const fn=S.focus==="heart"?"心":S.focus==="style"||S.focus==="soul"?"靈":PI[S.focus]||"還沒選";
-  u+=`<div class="strip"><span>本月重點：<b style="color:#FFE7C2">${fn}</b></span><span style="opacity:.85">每月預算 4,500＋醫美基金 3,000</span></div>`;
+  u+=`<div class="strip"><span>本月重點：<b style="color:#FFE7C2">${fn}</b></span><a href="https://claude.ai/artifact/NGdhdiLxVad3QuibdfhRXA" target="_blank" rel="noopener" style="opacity:.85;color:inherit">預算在金庫 ›</a></div>`;
   $("ui").innerHTML=u;
   document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=e=>{if(e.target.closest("a"))return;const k=b.dataset.sel;if(k==="heart"||k==="soul"){sel=k;render();openD(k);return;}if(k==="body"){sel=null;render();return;}sel=sel===k?null:k;render();});
   document.querySelectorAll("[data-when]").forEach(b=>b.onclick=()=>{TM=b.dataset.when||null;render();syncURL();});
@@ -384,7 +384,7 @@ function table(){
   return `<section class="sb">
     
     <div class="mx">
-      <div class="sh2"><span class="big" style="background:#AE7552">${mi("體態","#fff",22)}</span><span><b>身</b><small>摸得到的你</small></span></div><div class="mh n" style="grid-column:span 2">${qi("yn","#7A5A40",16)}自然</div><div class="mh t" style="grid-column:span 2">${qi("yt","#7A5A40",16)}科技<button class="ln hd2" data-tm style="cursor:pointer">${TM?"收起":"畫在身上"}</button><a class="ln" href="tech.html">筆記 ›</a><a class="ln" href="${E}dream/?vg=1#week">日程 ›</a></div>
+      <div class="sh2"><span class="big" style="background:#AE7552">${mi("體態","#fff",22)}</span><span><b>身</b><small>摸得到的你</small></span></div><div class="mh n" style="grid-column:span 2">${qi("yn","#7A5A40",16)}自然</div><div class="mh t" style="grid-column:span 2">${qi("yt","#7A5A40",16)}科技<button class="ln hd2" data-tm style="cursor:pointer">${TM?"收起":"畫在身上"}</button><a class="ln" href="tech.html">筆記 ›</a><a class="ln" href="${E}dream/?vg=1#week">日程 ›</a><a class="ln" href="https://claude.ai/artifact/NGdhdiLxVad3QuibdfhRXA" target="_blank" rel="noopener">預算 ›</a></div>
       <div class="ms n">養</div><div class="ms n">修</div><div class="ms t">養</div><div class="ms t">修</div>
       ${PARTS.map(p=>`<div class="pr${sel===p.k?" on":""}" data-sel="${p.k}"><b class="prk" title="性價比第 ${PRANK.findIndex(x=>x[0]===p.k)+1} 名">${PRANK.findIndex(x=>x[0]===p.k)+1}</b>${pimg(p.k,46)}<span><b>${p.n}</b><small class="cap${p.k==="shape"||p.k==="pose"?" nv":""}">${p.cap}</small></span></div><div class="c n${sel===p.k?" on":""}">${items(p,"yn")}${lk(p.k+":yn")}</div><div class="c n${sel===p.k?" on":""}">${items(p,"xn")}${lk(p.k+":xn")}</div><div class="c t${sel===p.k?" on":""}">${items(p,"yt")}</div><div class="c t${sel===p.k?" on":""}">${items(p,"xt")}</div>`).join("")}
     </div></section>

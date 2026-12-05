@@ -133,7 +133,7 @@ function draw(){
    ${s.k==="o"&&window.LUCKY_BUDGET?`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky：${D.luckyOn?"算進來":"先不算"}</button>`:""}<div class="cl">${s.L.map(x=>`<div class="ci${counted(x)?"":" off"}" data-id="${x.id}">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}<div class="ds">${[x.desc,x.m?UNIT[x.mu][0]+" "+fm(+x.m)+" 元":"",x.h?UNIT[x.hu][0]+" "+x.h+" 小時":"",x.note].filter(Boolean).map(esc).join("・")}</div><div class="v"><span class="${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span></div></div>`).join("")}</div><button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
   $("tot").innerHTML=`<span>合計・每${pn}</span><span>時間 ${fh(TH)}</span><span>錢 ${TM?fm(TM)+" 元":"—"}</span>`;}
 document.addEventListener("click",e=>{
-  const lw=e.target.closest("[data-lsw]");if(lw){D.luckyOn=!D.luckyOn;save();draw();return;}
+  const lw=e.target.closest("[data-lsw]");if(lw){D.luckyOn=!D.luckyOn;save();draw();rewk();return;}
   const sh=e.target.closest("[data-show]");if(sh){D.show=sh.dataset.show;save();draw();return;}
   const p=e.target.closest("[data-p]");if(p){D.per=p.dataset.p;save();draw();return;}
   const it=e.target.closest(".ci");if(it){const x=ALL().find(x=>x.id===it.dataset.id);x.lucky?editLucky(x):edit(x);return;}
@@ -147,7 +147,8 @@ function editLucky(x){
   $("ov").classList.add("on");let kk=D.luckyOn?"on":"off";
   $("ek").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kk=b.dataset.k;$("ek").querySelectorAll("[data-k]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ecan").onclick=()=>$("ov").classList.remove("on");
-  $("eok").onclick=()=>{D.luckyOn=kk==="on";save();draw();$("ov").classList.remove("on");};}
+  $("eok").onclick=()=>{D.luckyOn=kk==="on";save();draw();rewk();$("ov").classList.remove("on");};}
+function rewk(){try{const f=document.querySelector("#wkbox iframe");f&&f.contentWindow.render();}catch(e){}}
 function edit(x){
   $("box").innerHTML=`<h3>${x._new?"加一項":"改這一項"}</h3>
    <label>名稱</label><input class="full" id="en" value="${esc(x.n)}">
@@ -166,11 +167,11 @@ function edit(x){
 function week(){const box=$("wkbox");
   if(D.per!=="w"){box.innerHTML="";return;}
   if(box.querySelector("iframe"))return;
-  box.innerHTML=`<iframe src="../dream/?embed=week&v=1205b#week" title="一週"></iframe>`;const f=box.querySelector("iframe");
+  box.innerHTML=`<iframe src="../dream/?embed=week&v=1206a#week" title="一週"></iframe>`;const f=box.querySelector("iframe");
   const fit=()=>{try{const h=f.contentDocument.getElementById("app").scrollHeight;if(h>50)f.style.height=(h+8)+"px";}catch(e){}};
   f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612052355";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612060010";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

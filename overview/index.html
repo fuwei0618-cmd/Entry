@@ -70,6 +70,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .main .cols{margin-top:0}
 #wkbox iframe{border-radius:16px}
 @media (max-width:760px){.lay{grid-template-columns:1fr}.side{position:static}.side .pies{flex-direction:row;justify-content:center}.side .show{justify-content:center}}
+.lsw{margin:2px 12px 6px;font:inherit;font-size:13px;border:1px dashed var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:5px 12px;cursor:pointer;align-self:flex-start}.lsw.on{border-style:solid;background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -108,7 +109,7 @@ if(!D.show)D.show="all";
 if(!D.luckyMig){D.items=D.items.filter(x=>!["養 Lucky","買 Lucky"].includes(x.n));D.luckyMig=1;}
 D.lk=D.lk||{};
 /* Lucky 的數字從 Lucky 那邊讀，這裡只記算不算（還沒接回家前預設不算） */
-const LUCKY=()=>(window.LUCKY_BUDGET||[]).map(x=>({id:"L-"+x.id,g:"o",n:"Lucky "+(x.s||x.n),full:x.n,m:x.m,mu:x.mu,h:x.h,hu:x.hu,note:"",k:D.lk[x.id]!==undefined?D.lk[x.id]:"pre",lucky:x.id}));
+const LUCKY=()=>(window.LUCKY_BUDGET||[]).map(x=>({id:"L-"+x.id,g:"o",n:"Lucky "+(x.s||x.n),full:x.n,m:x.m,mu:x.mu,h:x.h,hu:x.hu,note:"",k:D.luckyOn?"":"pre",lucky:x.id}));
 const ALL=()=>D.items.concat(LUCKY());
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -128,9 +129,10 @@ function draw(){
   const TM=sum.reduce((a,s)=>a+s.m,0),TH=sum.reduce((a,s)=>a+s.h,0);const pn=PER.find(p=>p[0]===D.per)[1];
   $("pies").innerHTML=pie(sum.map(s=>[s.col,s.h]),"時間・每"+pn,TH?fh(TH):"—")+pie(sum.map(s=>[s.col,s.m]),"錢・每"+pn,TM?fm(TM)+" 元":"—");
   $("rows").innerHTML=sum.map(s=>`<div class="col"><div class="ch" style="border-top-color:${s.col}"><div class="n">${s.n}</div><div class="tt"><span>時間 <b>${fh(s.h)}</b></span><span>錢 <b>${s.m?fm(s.m):"—"}</b></span></div></div>
-   <div class="cl">${s.L.map(x=>`<div class="ci${counted(x)?"":" off"}" data-id="${x.id}">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}${x.note?` <small>${esc(x.note)}</small>`:""}<div class="v"><span class="${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span></div></div>`).join("")}</div><button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
+   ${s.k==="o"&&window.LUCKY_BUDGET?`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky：${D.luckyOn?"算進來":"先不算"}</button>`:""}<div class="cl">${s.L.map(x=>`<div class="ci${counted(x)?"":" off"}" data-id="${x.id}">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}${x.note?` <small>${esc(x.note)}</small>`:""}<div class="v"><span class="${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span></div></div>`).join("")}</div><button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
   $("tot").innerHTML=`<span>合計・每${pn}</span><span>時間 ${fh(TH)}</span><span>錢 ${TM?fm(TM)+" 元":"—"}</span>`;}
 document.addEventListener("click",e=>{
+  const lw=e.target.closest("[data-lsw]");if(lw){D.luckyOn=!D.luckyOn;save();draw();return;}
   const sh=e.target.closest("[data-show]");if(sh){D.show=sh.dataset.show;save();draw();return;}
   const p=e.target.closest("[data-p]");if(p){D.per=p.dataset.p;save();draw();return;}
   const it=e.target.closest(".ci");if(it){const x=ALL().find(x=>x.id===it.dataset.id);x.lucky?editLucky(x):edit(x);return;}
@@ -138,13 +140,13 @@ document.addEventListener("click",e=>{
   if(e.target.id==="ov")$("ov").classList.remove("on");});
 const usel=(id,v)=>`<select id="${id}">${Object.entries(UNIT).map(([k,u])=>`<option value="${k}"${k===v?" selected":""}>${u[0]}</option>`).join("")}</select>`;
 function editLucky(x){
-  $("box").innerHTML=`<h3>${esc(x.full||x.n)}</h3><p style="font-size:13px;color:var(--muted);margin:0 0 6px">這一項從 Lucky 手冊來，數字在 Lucky 那邊改。這裡只選算不算。</p>
-   <label>算不算</label><div class="kb" id="ek">${Object.entries(KIND).map(([k,v])=>`<button data-k="${k}" aria-pressed="${(x.k||"")===k}">${v[0]}</button>`).join("")}</div>
+  $("box").innerHTML=`<h3>${esc(x.full||x.n)}</h3><p style="font-size:13px;color:var(--muted);margin:0 0 6px">Lucky 的數字從 Lucky 手冊來，在那邊改。這裡決定整個 Lucky 要不要算進合計。</p>
+   <label>Lucky 整個專案</label><div class="kb" id="ek"><button data-k="on" aria-pressed="${!!D.luckyOn}">算進來</button><button data-k="off" aria-pressed="${!D.luckyOn}">先不算</button></div>
    <div class="bt"><a href="../../Lucky/" style="margin-right:auto;font-size:13px;color:var(--muted)">打開 Lucky ›</a><button id="ecan">取消</button><button class="ok" id="eok">好</button></div>`;
-  $("ov").classList.add("on");let kk=x.k||"";
+  $("ov").classList.add("on");let kk=D.luckyOn?"on":"off";
   $("ek").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kk=b.dataset.k;$("ek").querySelectorAll("[data-k]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ecan").onclick=()=>$("ov").classList.remove("on");
-  $("eok").onclick=()=>{D.lk[x.lucky]=kk;save();draw();$("ov").classList.remove("on");};}
+  $("eok").onclick=()=>{D.luckyOn=kk==="on";save();draw();$("ov").classList.remove("on");};}
 function edit(x){
   $("box").innerHTML=`<h3>${x._new?"加一項":"改這一項"}</h3>
    <label>名稱</label><input class="full" id="en" value="${esc(x.n)}">

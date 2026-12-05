@@ -72,12 +72,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 @media (max-width:760px){.lay{grid-template-columns:1fr}.side{position:static}.side .pies{flex-direction:row;justify-content:center}.side .show{justify-content:center}}
 .lsw{margin:2px 12px 6px;font:inherit;font-size:13px;border:1px dashed var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:5px 12px;cursor:pointer;align-self:flex-start}.lsw.on{border-style:solid;background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
 .ds{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:1px}
+.tgb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--muted)}.tgb:empty{display:none}.tgb .lsw{margin:0}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
 <div class="per" id="per"></div>
 <div class="lay"><aside class="side"><div class="show" id="show"></div><div class="pies" id="pies"></div></aside>
-<div class="main"><div id="wkbox"></div><div class="cols" id="rows"></div><div class="totbar" id="tot"></div></div></div>
+<div class="main"><div class="tgb" id="tgb"></div><div id="wkbox"></div><div class="cols" id="rows"></div><div class="totbar" id="tot"></div></div></div>
 <p class="note">點細項改數字，也可以設成「保留・不算」或「預備買・不算」，劃掉的不加進合計和圓餅。每一項只填它本來的節奏（每天、每週、每月、每年），上面切換時自己換算。<br>一次性的花費（買 Lucky、吹風機）算在「每年」，平均攤開。</p>
 </div>
 <div class="ov" id="ov"><div class="box" id="box"></div></div>
@@ -111,7 +112,8 @@ if(!D.luckyMig){D.items=D.items.filter(x=>!["養 Lucky","買 Lucky"].includes(x.
 D.lk=D.lk||{};
 /* Lucky 的數字從 Lucky 那邊讀，這裡只記算不算（還沒接回家前預設不算） */
 const LUCKY=()=>(window.LUCKY_BUDGET||[]).map(x=>({id:"L-"+x.id,g:"o",n:"Lucky "+(x.s||x.n),full:x.n,desc:(/（(.*)）/.exec(x.n)||[])[1]||"",m:x.m,mu:x.mu,h:x.h,hu:x.hu,note:{once:"第一年",care:"估計"}[x.id]||"",k:D.luckyOn?"":"pre",lucky:x.id}));
-const ALL=()=>D.items.concat(LUCKY());
+const SPORT=()=>[{id:"S-sport",g:"v",n:"術後運動",desc:"有氧、教練課、團課、HH",m:0,mu:"m",h:4.2,hu:"w",note:"醫生說可以運動之後",k:D.sportOn?"":"pre",sport:1}];
+const ALL=()=>D.items.concat(LUCKY(),SPORT());
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}};
 const $=id=>document.getElementById(id);
 const days=()=>PER.find(p=>p[0]===D.per)[2];
@@ -134,9 +136,10 @@ function draw(){
   $("tot").innerHTML=`<span>合計・每${pn}</span><span>時間 ${fh(TH)}</span><span>錢 ${TM?fm(TM)+" 元":"—"}</span>`;}
 document.addEventListener("click",e=>{
   const lw=e.target.closest("[data-lsw]");if(lw){D.luckyOn=!D.luckyOn;save();draw();rewk();return;}
+  const sw=e.target.closest("[data-ssw]");if(sw){D.sportOn=!D.sportOn;save();draw();rewk();return;}
   const sh=e.target.closest("[data-show]");if(sh){D.show=sh.dataset.show;save();draw();return;}
   const p=e.target.closest("[data-p]");if(p){D.per=p.dataset.p;save();draw();return;}
-  const it=e.target.closest(".ci");if(it){const x=ALL().find(x=>x.id===it.dataset.id);x.lucky?editLucky(x):edit(x);return;}
+  const it=e.target.closest(".ci");if(it){const x=ALL().find(x=>x.id===it.dataset.id);if(x.sport){D.sportOn=!D.sportOn;save();draw();rewk();return;}x.lucky?editLucky(x):edit(x);return;}
   const a=e.target.closest("[data-add]");if(a){edit({id:"i"+Date.now(),g:a.dataset.add,n:"",m:0,mu:"m",h:0,hu:"w",_new:1});return;}
   if(e.target.id==="ov")$("ov").classList.remove("on");});
 const usel=(id,v)=>`<select id="${id}">${Object.entries(UNIT).map(([k,u])=>`<option value="${k}"${k===v?" selected":""}>${u[0]}</option>`).join("")}</select>`;
@@ -167,14 +170,14 @@ function edit(x){
 /* 切到哪個時間，就嵌入行動版對應的那幾塊（同一份資料，在這裡改等於在行動版改） */
 const EMBS={w:[["week","一週","#week"]],m:[["goal&f=2","這個月的目標",""]],q:[["goal&f=1","這一季的目標",""],["two","每季力氣",""]],y:[["goal&f=4,0","兩年、五年的目標",""],["five","北極星和時間軸",""]]};
 let embKey=null;
-function week(){const box=$("wkbox");const L=EMBS[D.per]||[];const key=D.per;
+function week(){$("tgb").innerHTML=D.per==="w"?`<span>顯示在一週裡：</span><button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`:"";const box=$("wkbox");const L=EMBS[D.per]||[];const key=D.per;
   if(embKey===key&&box.children.length===L.length)return;embKey=key;
-  box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206b${h}" title="${t}"></iframe>`).join("");
+  box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206c${h}" title="${t}"></iframe>`).join("");
   box.querySelectorAll("iframe").forEach(f=>{
     const fit=()=>{try{const h=f.contentDocument.getElementById("app").scrollHeight;if(h>50)f.style.height=(h+8)+"px";}catch(e){}};
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612060030";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612060040";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

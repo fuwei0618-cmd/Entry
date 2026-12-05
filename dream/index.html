@@ -292,9 +292,13 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
   .study{grid-template-columns:1fr}
   .star .days{font-size:26px}
 }
+
+/* 12/5：總覽按「週」時，只嵌入這週三件和一週表 */
+html.embed body{background:transparent}html.embed #app{padding-top:0;padding-bottom:0}html.embed #app>*:not(.wkkeep){display:none!important}html.embed .osync{display:none!important}
 </style>
 <script src="../sync/origina-sync.js" data-app="dream" data-folder="Dream" data-keys="origina.dream.v1" data-pos="br" data-offset="18"></script>
 </head><body>
+<script>if(/[?&]embed=week/.test(location.search))document.documentElement.classList.add("embed");</script>
 <main class="wrap" id="app"></main>
 <div class="dlg" id="dlg" hidden><div class="box card" role="dialog" aria-modal="true" id="dlgBox"></div></div>
 <script>
@@ -543,11 +547,11 @@ function layer3(){yogaFixMig();
   const sand=`<div class="sandbar">${segs.map(s=>`<span style="flex:${s.n};--c:${s.k==="blank"?"#EFE6D4":CREWK[s.k].c}"><i class="grain"></i></span>`).join("")}</div>
     <div class="sandleg">${segs.map(s=>`<span><i style="background:${s.k==="blank"?"#EFE6D4":CREWK[s.k].c}"></i>${s.k==="blank"?"留白":CREWK[s.k].n} ${Math.round(s.n/total*100)}%</span>`).join("")}</div>`;
   const tw=(slotWeek&&D.todo&&D.todo.week[slotWeek]||[]).map(taskById).filter(Boolean);
-  const top3=(wkView===0||wkView===1)?`<section><h2>${wkView===0?"本週":"下週"}三件<small>從「待辦重點」來的，在那邊挑・按住拖進下面的格子</small></h2><div class="focus">${[0,1,2].map(i=>{const x=tw[i];return x?`<div class="card fslot drag${x.t.done?" done":""}" data-tdrag="${x.t.id}"><div class="fp"><i style="background:${x.p.color}"></i>${esc(x.p.name)}</div><label><input type="checkbox" data-tdone="${x.t.id}" ${x.t.done?"checked":""}><span class="ftx">${esc(x.t.text)}</span></label></div>`:`<div class="card fslot empty">空著也沒關係</div>`;}).join("")}</div></section>`:"";
+  const top3=(wkView===0||wkView===1)?`<section class="wkkeep"><h2>${wkView===0?"本週":"下週"}三件<small>從「待辦重點」來的，在那邊挑・按住拖進下面的格子</small></h2><div class="focus">${[0,1,2].map(i=>{const x=tw[i];return x?`<div class="card fslot drag${x.t.done?" done":""}" data-tdrag="${x.t.id}"><div class="fp"><i style="background:${x.p.color}"></i>${esc(x.p.name)}</div><label><input type="checkbox" data-tdone="${x.t.id}" ${x.t.done?"checked":""}><span class="ftx">${esc(x.t.text)}</span></label></div>`:`<div class="card fslot empty">空著也沒關係</div>`;}).join("")}</div></section>`:"";
   const lab=n=>{if(n==="tpl")return "範本";const[y,m,d]=wkKeyOff(n).split("-").map(Number);return n===0?`本週 ${m}/${d}`:n===1?`下週 ${m}/${d}`:`${m}/${d} 那週`;};
   const nav=`<div class="wknav">${["tpl",0,1,2,3,4,5,6,7].map(n=>`<button data-wk="${n}" aria-pressed="${String(wkView)===String(n)}">${lab(n)}</button>`).join("")}</div>`;
   const state=S.tpl?`<p class="hint">這是範本：每一週一開始都長這樣。改範本，還沒調整過的週都會跟著變。</p>`:S.own?`<p class="hint">這週有自己的安排。<button class="linkbtn" data-reset>還原成範本</button></p>`:`<p class="hint">這週目前跟範本一樣；一改就會變成這週專屬的安排，不影響範本。</p>`;
-  return top3+`<section><h2>一週的樣子<small>點格子放沙子（一格最多三件）・按住拖曳換位置・沙子前後的小圖示是鬧鐘提醒（前面＝開始前，後面＝結束後），點圖示看幾點、做什麼</small></h2>${nav}
+  return top3+`<section class="wkkeep"><h2>一週的樣子<small>點格子放沙子（一格最多三件）・按住拖曳換位置・沙子前後的小圖示是鬧鐘提醒（前面＝開始前，後面＝結束後），點圖示看幾點、做什麼</small></h2>${nav}
     <div class="card wk"><div class="wkscroll"><div class="tframe" hidden></div><table><thead><tr><th></th>${DAYS.map((d,i)=>{if(S.tpl)return `<th>${d}</th>`;const [y,m,dd]=wkKeyOff(wkView).split("-").map(Number),x=new Date(y,m-1,dd+i),today=ymd(x)===ymd(new Date());return `<th${today?' class="today"':''}>${d}<small class="wkd">${x.getMonth()+1}/${x.getDate()}</small></th>`;}).join("")}</tr></thead><tbody>${rows}${outfit}</tbody></table></div>${state}</div></section>
   ${alarmTable()}${vgTable()}
   <section><h2>這週的沙<small>每一格是一把沙，看看哪位工具人最忙、哪位被冷落</small></h2><div class="card wk">${sand}</div></section>
@@ -1038,11 +1042,11 @@ function bind(){
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const[n,u]=b.dataset.open.split("|");openApp(n,u);});}
 
 // 卡片翻面時，讓卡片高度跟著背面
-{const w=document.createElement("a");w.href="../bedside/#me";w.textContent="我是誰 →";w.style.cssText="position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:8;background:#FFFCF6;border:1px solid #E6DCCD;border-radius:999px;padding:6px 12px;font-size:13px;color:#3A2F27;text-decoration:none";document.body.appendChild(w);document.querySelector(".wrap").style.paddingTop="52px";}   // 右上：連到信念頁的我是誰
+if(!document.documentElement.classList.contains("embed")&&window.top===window.self){const w=document.createElement("a");w.href="../bedside/#me";w.textContent="我是誰 →";w.style.cssText="position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:8;background:#FFFCF6;border:1px solid #E6DCCD;border-radius:999px;padding:6px 12px;font-size:13px;color:#3A2F27;text-decoration:none";document.body.appendChild(w);document.querySelector(".wrap").style.paddingTop="52px";}   // 右上：連到信念頁的我是誰
 if(window.top===window.self){const b=document.createElement("a");b.href="https://fuwei0618-cmd.github.io/Entry/?go=f1,cal";b.textContent="← Origina";b.style.cssText="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:8;background:#FFFCF6;border:1px solid #E6DCCD;border-radius:999px;padding:6px 12px;font-size:13px;color:#3A2F27;text-decoration:none";document.body.appendChild(b);document.querySelector(".wrap").style.paddingTop="52px";}
 new ResizeObserver(()=>{const f=$("#flip");if(!f)return;const bk=f.querySelector(".back"),fr=f.querySelector(".front");if(bk&&fr)f.style.minHeight=Math.max(fr.offsetHeight,bk.scrollHeight)+"px";}).observe(document.body);
 render();
 </script>
 <script>/* 10/31：主畫面 App 會暫存舊版，打開時檢查有沒有新版，有就重新整理 */
-const PAGE_V="202612052315";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+const PAGE_V="202612052330";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

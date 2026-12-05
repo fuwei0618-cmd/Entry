@@ -60,11 +60,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .box .bt button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;cursor:pointer}
 .box .bt .ok{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
 .box .bt .del{margin-right:auto;color:#A0453A}
+#wkbox iframe{width:100%;border:0;display:block;height:600px;margin-bottom:14px}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
 <div class="per" id="per"></div>
-<div class="show" id="show"></div><div class="pies" id="pies"></div>
+<div id="wkbox"></div><div class="show" id="show"></div><div class="pies" id="pies"></div>
 <div class="cols" id="rows"></div><div class="totbar" id="tot"></div>
 <p class="note">點細項改數字，也可以設成「保留・不算」或「預備買・不算」，劃掉的不加進合計和圓餅。每一項只填它本來的節奏（每天、每週、每月、每年），上面切換時自己換算。<br>一次性的花費（買 Lucky、吹風機）算在「每年」，平均攤開。</p>
 </div>
@@ -136,6 +137,13 @@ function edit(x){
   if($("edel"))$("edel").onclick=()=>{D.items=D.items.filter(y=>y.id!==x.id);save();draw();$("ov").classList.remove("on");};
   $("eok").onclick=()=>{const y={id:x.id,g:$("eg").value,n:$("en").value.trim()||"（沒有名字）",m:+$("em").value||0,mu:$("emu").value,h:+$("eh").value||0,hu:$("ehu").value,note:$("eno").value.trim(),k:kk};
     const i=D.items.findIndex(z=>z.id===x.id);if(i<0)D.items.push(y);else D.items[i]=y;D.open[y.g]=true;save();draw();$("ov").classList.remove("on");};}
+function week(){const box=$("wkbox");
+  if(D.per!=="w"){box.innerHTML="";return;}
+  if(box.querySelector("iframe"))return;
+  box.innerHTML=`<iframe src="../dream/?embed=week#week" title="一週"></iframe>`;const f=box.querySelector("iframe");
+  const fit=()=>{try{const h=f.contentDocument.getElementById("app").scrollHeight;if(h>50)f.style.height=(h+8)+"px";}catch(e){}};
+  f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});}
+const _draw=draw;draw=function(){_draw();week();};
 draw();
 </script>
 </body></html>

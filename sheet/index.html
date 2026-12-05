@@ -208,6 +208,7 @@ tr.flash td{animation:flash 1.6s ease-out}
 const ICONS=JSON.parse(document.getElementById('pg-icons').textContent);
 let S=JSON.parse(document.getElementById('pg-state').textContent);try{const L=JSON.parse(localStorage.getItem('origina.sheet.data')||'null');if(L&&(L.rev||0)>(S.rev||0))S=L;}catch(e){}
 /* 12/5：Venus 相關（梳化間、保養廠、正顎、健身房、HH、瑜伽）都搬到森林的噴水池；金庫四列在會客亭 */
+(function(){if(!(S.rows||[]).some(r=>r.name==="Venus 主頁")){const i=(S.rows||[]).findIndex(r=>r.name==="梳化間");const R={"cat": "森林", "space": "噴水池・Venus", "name": "Venus 主頁", "icon": "", "app": "Venus", "url": "https://fuwei0618-cmd.github.io/Entry/scenes/?s=beauty", "status": "已上線", "mean": "美和身體的總入口：從噴水池進來", "func": "場景：左門梳化間、中間維納斯的桌子（身・心・靈，日程、預算按鈕）、右門保養廠", "rec": "", "deco": "", "todo": "", "cloud": "—", "belief": "—", "circle": "Elva"};if(i<0)S.rows.push(R);else S.rows.splice(i,0,R);}})();
 (function(){const V=/Beauty|Venus|健身房/;(S.rows||[]).forEach(r=>{if(r.app==="夢想版")r.app="行動版";if(r.name==="光孔日晷"&&r.app==="使命板"){r.app="日晷";r.url="https://fuwei0618-cmd.github.io/Entry/me/";}const sp=String(r.space||"");if(r.space==="噴水池・Venus")return;
   if(V.test(sp)&&/^1F/.test(sp)){r.space="噴水池・Venus";r.cat="森林";}
   else if(/金庫/.test(sp)&&!/會客亭/.test(sp)){r.space="會客亭・金庫";}

@@ -100,6 +100,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .mi .mn .tag{font-size:9.5px;padding:0 4px}
 .mi.off{background:var(--soft);border-style:dashed}
 .vm td{padding:6px}
+.mi{width:150px;height:68px}.mi .mo{display:block;font-size:10.5px;color:#B0A291;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mi.off .mo{text-decoration:none}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -186,7 +187,7 @@ function draw(){
 const SPACE={glam:"💄 梳化",spa:"🧴 保養",gym:"🏋️ 健身"};
 const tot=L=>{const C=L.filter(counted);return [C.reduce((a,x)=>a+conv(x.h,x.hu),0),C.reduce((a,x)=>a+conv(x.m,x.mu),0)];};
 const tt=([h,m])=>`${fh(h)}・${m?fm(m)+" 元":"—"}`;
-const IT2=x=>`<button class="mi${counted(x)?"":" off"}" data-id="${x.id}"><span class="mn">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}</span><span class="mv">${[x.h?fh(conv(x.h,x.hu)):"",x.m?fm(conv(x.m,x.mu))+" 元":""].filter(Boolean).join("・")||"—"}</span></button>`;
+const IT2=x=>`<button class="mi${counted(x)?"":" off"}" data-id="${x.id}"><span class="mn">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}</span><span class="mv">${[x.h?fh(conv(x.h,x.hu)):"",x.m?fm(conv(x.m,x.mu))+" 元":""].filter(Boolean).join("・")||"—"}</span><span class="mo">${[x.m?UNIT[x.mu][0]+" "+fm(+x.m)+" 元":"",x.h?UNIT[x.hu][0]+" "+x.h+" 小時":""].filter(Boolean).join("・")||"&nbsp;"}</span></button>`;
 function VMAT(L0){const sp=D.vsp||"all";const L=sp==="all"?L0:L0.filter(x=>x.sp===sp);
   const btn=`<div class="vsp">${[["all","全部"],...Object.entries(SPACE)].map(([k,n])=>`<button data-vsp="${k}" aria-pressed="${sp===k}">${n}<small>${tt(tot(k==="all"?L0:L0.filter(x=>x.sp===k)))}</small></button>`).join("")}</div>`;
   const rows=[...PARTS,""].filter(pt=>pt||L0.some(x=>!x.part));const ON=x=>sp==="all"||x.sp===sp;
@@ -244,6 +245,6 @@ function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" dat
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612060230";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612060235";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

@@ -73,7 +73,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .lsw{margin:2px 12px 6px;font:inherit;font-size:13px;border:1px dashed var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:5px 12px;cursor:pointer;align-self:flex-start}.lsw.on{border-style:solid;background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
 .ds{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:1px}
 .tgb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--muted)}.tgb:empty{display:none}.tgb .lsw{margin:0}
-.vth{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 2px;padding:5px 8px;background:var(--soft);border-radius:8px;font-size:12.5px}.vth span{color:var(--muted);font-variant-numeric:tabular-nums}.tag.pt{background:#F6E6EA;border-color:#EBCFD6;color:#8E4A5C}
+.vth{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 2px;padding:5px 8px;background:var(--soft);border-radius:8px;font-size:12.5px}.vth b{white-space:nowrap}.vth span{color:var(--muted);text-align:right;font-size:11.5px;font-variant-numeric:tabular-nums}.tag.pt{background:#F6E6EA;border-color:#EBCFD6;color:#8E4A5C}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -111,7 +111,17 @@ if(!D.kMig){D.items.forEach(x=>{if(x.n==="正顎分期")x.k="keep";if(["吹風�
 if(!D.show)D.show="all";
 /* 12/6：維納斯分「🌿 自然・每天」和「🔬 科技・週期」，再加部位小標籤 */
 const VT={n:"🌿 自然・每天",t:"🔬 科技・週期"},PARTS=["頭髮","臉","皮膚","身材","體態"];
-if(!D.vtMig){const M={"正顎分期":["t","臉"],"養髮（看診＋藥）":["t","頭髮"],"WorldGym 月費":["n","體態"],"教練課":["n","體態"],"HH 課程":["n","體態"],"吹風機":["n","頭髮"],"三面鏡腳架":["n","頭髮"],"假人頭":["n","頭髮"]};D.items.forEach(x=>{const v=M[x.n];if(x.g==="v"){x.vt=v?v[0]:"n";if(v&&!x.part)x.part=v[1];}});D.vtMig=1;}
+/* 12/6：從金庫「美」那張表抄過來（5 萬版本），加上每天保養、妝髮和每週穿搭的時間 */
+if(!D.beautyMig){[
+ {n:"保養（早晚）",desc:"保養品、臉部護膚、身體 SPA、美甲、美足、香水",m:2000,mu:"m",h:0.25,hu:"d",vt:"n",part:"皮膚"},
+ {n:"妝髮",desc:"妝髮用品",m:300,mu:"m",h:0.5,hu:"d",vt:"n",part:"臉"},
+ {n:"頭髮日常",desc:"美髮、洗頭、保健產品、髮油",m:1200,mu:"m",h:0,hu:"w",vt:"n",part:"頭髮"},
+ {n:"穿搭",desc:"服裝、鞋、帽、飾品；每週排一次穿搭",m:1000,mu:"m",h:1,hu:"w",vt:"n",part:"身材"},
+ {n:"保健食品",desc:"膠原蛋白、酵素…",m:0,mu:"m",h:0,hu:"w",vt:"n",part:"身材",note:"5 萬時先停"},
+ {n:"醫美",desc:"臉部保養、除毛、眼袋、臥蠶、黑眼圈…",m:0,mu:"y",h:0,hu:"w",vt:"t",part:"臉",note:"5 萬時先不做"},
+ {n:"半永久",desc:"霧眉、唇、眼線",m:0,mu:"y",h:0,hu:"w",vt:"t",part:"臉",note:"5 萬時先不做"}
+].forEach((x,i)=>D.items.push(Object.assign({id:"b"+i,g:"v",k:""},x)));D.beautyMig=1;}
+if(!D.vtMig){const M={"正顎分期":["t","臉"],"養髮（看診＋藥）":["t","頭髮"],"WorldGym 月費":["n","體態"],"教練課":["n","體態"],"HH 課程":["n","體態"],"吹風機":["n","頭髮"],"三面鏡腳架":["n","頭髮"],"假人頭":["n","頭髮"]};D.items.forEach(x=>{const v=M[x.n];if(x.g==="v"){x.vt=x.vt||(v?v[0]:"n");if(v&&!x.part)x.part=v[1];}});D.vtMig=1;}
 if(!D.luckyMig){D.items=D.items.filter(x=>!["養 Lucky","買 Lucky"].includes(x.n));D.luckyMig=1;}
 D.lk=D.lk||{};
 /* Lucky 的數字從 Lucky 那邊讀，這裡只記算不算（還沒接回家前預設不算） */
@@ -189,6 +199,6 @@ function week(){$("tgb").innerHTML=D.per==="w"?`<span>顯示在一週裡：</spa
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612060050";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612060100";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

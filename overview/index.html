@@ -73,6 +73,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .lsw{margin:2px 12px 6px;font:inherit;font-size:13px;border:1px dashed var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:5px 12px;cursor:pointer;align-self:flex-start}.lsw.on{border-style:solid;background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
 .ds{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:1px}
 .tgb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--muted)}.tgb:empty{display:none}.tgb .lsw{margin:0}
+.vth{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 2px;padding:5px 8px;background:var(--soft);border-radius:8px;font-size:12.5px}.vth span{color:var(--muted);font-variant-numeric:tabular-nums}.tag.pt{background:#F6E6EA;border-color:#EBCFD6;color:#8E4A5C}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -108,11 +109,14 @@ let D;try{D=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
 if(!D)D={per:"m",open:{},items:SEED.map((x,i)=>Object.assign({id:"s"+i},x))};
 if(!D.kMig){D.items.forEach(x=>{if(x.n==="正顎分期")x.k="keep";if(["吹風機","三面鏡腳架","假人頭"].includes(x.n))x.k="pre";});D.kMig=1;}
 if(!D.show)D.show="all";
+/* 12/6：維納斯分「🌿 自然・每天」和「🔬 科技・週期」，再加部位小標籤 */
+const VT={n:"🌿 自然・每天",t:"🔬 科技・週期"},PARTS=["頭髮","臉","皮膚","身材","體態"];
+if(!D.vtMig){const M={"正顎分期":["t","臉"],"養髮（看診＋藥）":["t","頭髮"],"WorldGym 月費":["n","體態"],"教練課":["n","體態"],"HH 課程":["n","體態"],"吹風機":["n","頭髮"],"三面鏡腳架":["n","頭髮"],"假人頭":["n","頭髮"]};D.items.forEach(x=>{const v=M[x.n];if(x.g==="v"){x.vt=v?v[0]:"n";if(v&&!x.part)x.part=v[1];}});D.vtMig=1;}
 if(!D.luckyMig){D.items=D.items.filter(x=>!["養 Lucky","買 Lucky"].includes(x.n));D.luckyMig=1;}
 D.lk=D.lk||{};
 /* Lucky 的數字從 Lucky 那邊讀，這裡只記算不算（還沒接回家前預設不算） */
 const LUCKY=()=>(window.LUCKY_BUDGET||[]).map(x=>({id:"L-"+x.id,g:"o",n:"Lucky "+(x.s||x.n),full:x.n,desc:(/（(.*)）/.exec(x.n)||[])[1]||"",m:x.m,mu:x.mu,h:x.h,hu:x.hu,note:{once:"第一年",care:"估計"}[x.id]||"",k:D.luckyOn?"":"pre",lucky:x.id}));
-const SPORT=()=>[{id:"S-sport",g:"v",n:"術後運動",desc:"有氧、教練課、團課、HH",m:0,mu:"m",h:4.2,hu:"w",note:"醫生說可以運動之後",k:D.sportOn?"":"pre",sport:1}];
+const SPORT=()=>[{id:"S-sport",g:"v",vt:"n",part:"體態",n:"術後運動",desc:"有氧、教練課、團課、HH",m:0,mu:"m",h:4.2,hu:"w",note:"醫生說可以運動之後",k:D.sportOn?"":"pre",sport:1}];
 const ALL=()=>D.items.concat(LUCKY(),SPORT());
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -132,8 +136,10 @@ function draw(){
   const TM=sum.reduce((a,s)=>a+s.m,0),TH=sum.reduce((a,s)=>a+s.h,0);const pn=PER.find(p=>p[0]===D.per)[1];
   $("pies").innerHTML=pie(sum.map(s=>[s.col,s.h]),"時間・每"+pn,TH?fh(TH):"—")+pie(sum.map(s=>[s.col,s.m]),"錢・每"+pn,TM?fm(TM)+" 元":"—");
   $("rows").innerHTML=sum.map(s=>`<div class="col"><div class="ch" style="border-top-color:${s.col}"><div class="n">${s.n}</div><div class="tt"><span>時間 <b>${fh(s.h)}</b></span><span>錢 <b>${s.m?fm(s.m):"—"}</b></span></div></div>
-   ${s.k==="o"&&window.LUCKY_BUDGET?`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky：${D.luckyOn?"算進來":"先不算"}</button>`:""}<div class="cl">${s.L.map(x=>`<div class="ci${counted(x)?"":" off"}" data-id="${x.id}">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}<div class="ds">${[x.desc,x.m?UNIT[x.mu][0]+" "+fm(+x.m)+" 元":"",x.h?UNIT[x.hu][0]+" "+x.h+" 小時":"",x.note].filter(Boolean).map(esc).join("・")}</div><div class="v"><span class="${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span></div></div>`).join("")}</div><button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
-  $("tot").innerHTML=`<span>合計・每${pn}</span><span>時間 ${fh(TH)}</span><span>錢 ${TM?fm(TM)+" 元":"—"}</span>`;}
+   ${s.k==="o"&&window.LUCKY_BUDGET?`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky：${D.luckyOn?"算進來":"先不算"}</button>`:""}<div class="cl">${s.k==="v"?["n","t"].map(t=>{const L=s.L.filter(x=>(x.vt||"n")===t),C=L.filter(counted);const h=C.reduce((a,x)=>a+conv(x.h,x.hu),0),m=C.reduce((a,x)=>a+conv(x.m,x.mu),0);return `<div class="vth"><b>${VT[t]}</b><span>${fh(h)}・${m?fm(m)+" 元":"—"}</span></div>`+L.map(IT).join("");}).join(""):s.L.map(IT).join("")}</div><button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
+  __tot(TH,TM,pn);}
+const IT=x=>`<div class="ci${counted(x)?"":" off"}" data-id="${x.id}">${esc(x.n)}${x.part?` <em class="tag pt">${esc(x.part)}</em>`:""}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}<div class="ds">${[x.desc,x.m?UNIT[x.mu][0]+" "+fm(+x.m)+" 元":"",x.h?UNIT[x.hu][0]+" "+x.h+" 小時":"",x.note].filter(Boolean).map(esc).join("・")}</div><div class="v"><span class="${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span></div></div>`;
+function __tot(TH,TM,pn){$("tot").innerHTML=`<span>合計・每${pn}</span><span>時間 ${fh(TH)}</span><span>錢 ${TM?fm(TM)+" 元":"—"}</span>`;}
 document.addEventListener("click",e=>{
   const lw=e.target.closest("[data-lsw]");if(lw){D.luckyOn=!D.luckyOn;save();draw();rewk();return;}
   const sw=e.target.closest("[data-ssw]");if(sw){D.sportOn=!D.sportOn;save();draw();rewk();return;}
@@ -158,14 +164,19 @@ function edit(x){
    <label>錢</label><div class="r"><input id="em" type="number" inputmode="numeric" value="${x.m||""}" placeholder="0">元 ${usel("emu",x.mu)}</div>
    <label>時間</label><div class="r"><input id="eh" type="number" inputmode="decimal" step="0.5" value="${x.h||""}" placeholder="0">小時 ${usel("ehu",x.hu)}</div>
    <label>算不算</label><div class="kb" id="ek">${Object.entries(KIND).map(([k,v])=>`<button data-k="${k}" aria-pressed="${(x.k||"")===k}">${v[0]}</button>`).join("")}</div>
+   <div id="vbox"><label>維納斯：自然還是科技</label><div class="kb" id="evt">${Object.entries(VT).map(([k,v])=>`<button data-vt="${k}" aria-pressed="${(x.vt||"n")===k}">${v}</button>`).join("")}</div>
+   <label>部位</label><div class="kb" id="ept">${["",...PARTS].map(k=>`<button data-pt="${k}" aria-pressed="${(x.part||"")===k}">${k||"不分"}</button>`).join("")}</div></div>
    <label>屬於</label><select class="full" id="eg">${GROUPS.map(([k,n])=>`<option value="${k}"${k===x.g?" selected":""}>${n}</option>`).join("")}</select>
    <label>備註</label><input class="full" id="eno" value="${esc(x.note||"")}">
    <div class="bt">${x._new?"":`<button class="del" id="edel">刪掉</button>`}<button id="ecan">取消</button><button class="ok" id="eok">好</button></div>`;
   $("ov").classList.add("on");
+  let vt=x.vt||"n",pt=x.part||"";const vb=()=>{$("vbox").style.display=$("eg").value==="v"?"":"none";};vb();$("eg").onchange=vb;
+  $("evt").querySelectorAll("[data-vt]").forEach(b=>b.onclick=()=>{vt=b.dataset.vt;$("evt").querySelectorAll("[data-vt]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
+  $("ept").querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{pt=b.dataset.pt;$("ept").querySelectorAll("[data-pt]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   let kk=x.k||"";$("ek").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kk=b.dataset.k;$("ek").querySelectorAll("[data-k]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ecan").onclick=()=>$("ov").classList.remove("on");
   if($("edel"))$("edel").onclick=()=>{D.items=D.items.filter(y=>y.id!==x.id);save();draw();$("ov").classList.remove("on");};
-  $("eok").onclick=()=>{const y={id:x.id,g:$("eg").value,n:$("en").value.trim()||"（沒有名字）",m:+$("em").value||0,mu:$("emu").value,h:+$("eh").value||0,hu:$("ehu").value,note:$("eno").value.trim(),k:kk};
+  $("eok").onclick=()=>{const y={id:x.id,g:$("eg").value,n:$("en").value.trim()||"（沒有名字）",m:+$("em").value||0,mu:$("emu").value,h:+$("eh").value||0,hu:$("ehu").value,note:$("eno").value.trim(),k:kk,vt,part:pt};
     const i=D.items.findIndex(z=>z.id===x.id);if(i<0)D.items.push(y);else D.items[i]=y;D.open[y.g]=true;save();draw();$("ov").classList.remove("on");};}
 /* 切到哪個時間，就嵌入行動版對應的那幾塊（同一份資料，在這裡改等於在行動版改） */
 const EMBS={w:[["week","一週","#week"]],m:[["goal&f=2","這個月的目標",""]],q:[["goal&f=1","這一季的目標",""],["two","每季力氣",""]],y:[["goal&f=4,0","兩年、五年的目標",""],["five","北極星和時間軸",""]]};
@@ -178,6 +189,6 @@ function week(){$("tgb").innerHTML=D.per==="w"?`<span>顯示在一週裡：</spa
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612060040";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612060050";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

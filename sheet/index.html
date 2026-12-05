@@ -210,7 +210,8 @@ let S=JSON.parse(document.getElementById('pg-state').textContent);try{const L=JS
 /* 12/5：Venus 相關（梳化間、保養廠、正顎、健身房、HH、瑜伽）都搬到森林的噴水池；金庫四列在會客亭 */
 (function(){const V=/Beauty|Venus|健身房/;(S.rows||[]).forEach(r=>{const sp=String(r.space||"");if(r.space==="噴水池・Venus")return;
   if(V.test(sp)&&/^1F/.test(sp)){r.space="噴水池・Venus";r.cat="森林";}
-  else if(/金庫/.test(sp)&&!/會客亭/.test(sp)){r.space="會客亭・金庫";}});})();   // 10/19 搬到 GitHub：這頁內建一份，手動改過的存在這台裝置並跟 OneDrive 同步，比較新的那份為準
+  else if(/金庫/.test(sp)&&!/會客亭/.test(sp)){r.space="會客亭・金庫";}
+  else if(sp==="舞台"){r.space="營火・舞台";r.cat="森林";}});})();   // 10/19 搬到 GitHub：這頁內建一份，手動改過的存在這台裝置並跟 OneDrive 同步，比較新的那份為準
 const COLS=[['item','項目'],['mean','為什麼有它'],['func','功能／攻略設計'],['deco','室內／軟裝／場景'],['todo','待辦']];   // 紀錄／自媒體 已移到 App 架構文件，資料還留著
 const STATUS=['已上線','製作中','未開始','暫不製作','無 App'];
 const app=document.getElementById('app');let dirty=0,artifact=null,saving=false,msg='';

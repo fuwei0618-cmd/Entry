@@ -930,7 +930,7 @@ F.hots=[
   {id:'vault',name:'Venus · 噴水池',verb:'看看',x:VX,z:VZ+2.6,r:1.6},
   {id:'river',name:'記錄之河',verb:'查看',x:riverX(EC.cz)+5,z:EC.cz,r:3.2},
   {id:'studio',name:'蘑菇攝影棚',verb:'進入',x:mx+2.2,z:mz+2.2,r:2.8},
-  {id:'center',name:'光孔日晷・Velvet 核心',verb:'打開',x:0,z:EC.cz+2.2,r:2.4,go:()=>openApp('Velvet','https://fuwei0618-cmd.github.io/Entry/core/')},
+  {id:'center',name:'光孔日晷・使命板',verb:'打開',x:0,z:EC.cz+2.2,r:2.4,go:()=>openApp('使命板','https://fuwei0618-cmd.github.io/Entry/mission/')},
   {id:'campfire',name:'營火',verb:'坐下',x:FX,z:FZ+1.6,r:3},
   {id:'fireflies',name:'螢火蟲',verb:'看看',x:14,z:GZ+6,r:3},
   {id:'kitchenIn',name:'廚房',verb:'進去',x:hx+8.6,z:hz-7.4,r:1.4,go:()=>goto('f1','back')},
@@ -1920,9 +1920,9 @@ function closeApp(){appV.hidden=true;appV.innerHTML='';try{history.replaceState(
 const W1F=(ix,iz)=>[hx+ix,hz+iz];
 const MAP_MAIN=[
   ['森林入口',['forest','start'],[0,GZ+RW+6]],['會客亭・金庫',['forest','pavilion'],[0,GZ],['保險手冊','財富管理','投資'],[8,GZ]],['狼',['forest','guardW'],[10,GZI]],['虎',['forest','guardT'],[-10,GZI]],['光孔日晷・武則天',['forest','center'],[0,EC.cz],['使命板'],[0,VZ+12.6]],['記錄之河',['forest','river'],[riverX(EC.cz)+2.5,EC.cz-5],['WonderMedia'],[riverX(EC.cz)+6.5,EC.cz-9.5]],['蘑菇攝影棚',['forest','studio'],[mx,mz],['WonderMedia']],
-  ['營火',['forest','campfire'],[FX,FZ]],['Lucky',['forest','lucky'],[hx+11.2,hz-15.2],['Lucky']],['屋後的溪',['forest','stream'],[5.5,-27]],['螢火蟲',['forest','fireflies'],[16,GZ+8]],['Venus・噴水池',['forest','vault'],[VX,VZ],['Venus','正顎手冊','健身房'],[VX,VZ+12.6]],
-  ['玄關',['f1','front'],W1F(0,4.3)],['日曆牆',['f1','cal'],W1F(-12,-1.5),['夢想版'],W1F(-16.3,-1.5)],['廚房',['f1','kitchen'],W1F(9,-4.4)],['Venus',['f1','closet'],W1F(12,3)],
-  ['健身房',['f1','gym'],W1F(5.4,4.3)],['樓梯',['f1','stairs'],W1F(-11.4,4.3)],
+  ['營火・舞台',['forest','campfire'],[FX,FZ],['Vocal','合唱團'],[FX,FZ+12.6]],['Lucky',['forest','lucky'],[hx+11.2,hz-15.2],['Lucky']],['屋後的溪',['forest','stream'],[5.5,-27]],['螢火蟲',['forest','fireflies'],[16,GZ+8]],['Venus・噴水池',['forest','vault'],[VX,VZ],['Venus','正顎手冊','健身房'],[VX,VZ+12.6]],
+  ['玄關',['f1','front'],W1F(0,4.3)],['日曆牆',['f1','cal'],W1F(-12,-1.5),['夢想版'],W1F(-16.3,-1.5)],['廚房',['f1','kitchen'],W1F(9,-4.4)],
+  ['樓梯',['f1','stairs'],W1F(-11.4,4.3)],
   ['舞台門',['f1','stage'],W1F(-2.6,-4.4)],['世界之門',['f1','stage'],W1F(2.4,-4.4),['旅遊手冊']]];
 // 地下兩層的平面圖：跟主地圖同一個方向（倒過來看，往屋後在下）
 const PLAN_B1={x0:-11,z0:-13.2,w:22,h:21},PLAN_B2={x0:-12.4,z0:-12.4,w:24.8,h:21.6,upright:1};   // 10/25：B2 轉 180 度，從樓梯（下方）走進去，月老殿在正前方、媽祖左、財神右，跟我是誰同方向

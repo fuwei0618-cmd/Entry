@@ -547,7 +547,7 @@ function layer3(){yogaFixMig();
   /* 12/6：總覽按「🐶 Lucky：算進來」時，標準一週每一格下面多一行 Lucky 要做的事（只是顯示，不改你的格子） */
   let LON=false,SON=false;try{const O=JSON.parse(localStorage.getItem("origina.overview")||"{}");LON=EMB&&!!O.luckyOn;SON=EMB&&!!O.sportOn;}catch(e){}
   /* 術後運動（醫生說可以運動之後）：先排一版，可以再改 */
-  const SP={0:["","","","","","",""],1:["有氧 40 分","","","","","HH 1.5 小時（還沒決定）","團課 1 小時"],2:["","教練課・重訓 1 小時","","","","",""],top:[],bot:[]};
+  const SP={0:["","","","","","",""],1:["HH 1.5 小時（還沒決定）","","","","","有氧 40 分","團課 1 小時"],2:["","教練課・重訓 1 小時","","","","",""],top:[],bot:[]};
   const LK={top:Array(7).fill("尿尿・早餐 15 分"),bot:Array(7).fill("晚餐・梳毛・刷牙 20 分"),
     0:["出門前散步 20 分","出門前散步 20 分","出門前散步 20 分","出門前散步 20 分","出門前散步 20 分","散步 20 分","散步 20 分＋洗狗墊 30 分"],
     1:["午餐・尿尿 10 分","⚠️ 午餐要有人幫忙","⚠️ 午餐要有人幫忙","⚠️ 午餐要有人幫忙","⚠️ 午餐要有人幫忙","洗澡・剪指甲 1 小時","午餐・尿尿 10 分"],
@@ -1062,5 +1062,5 @@ new ResizeObserver(()=>{const f=$("#flip");if(!f)return;const bk=f.querySelector
 render();
 </script>
 <script>/* 10/31：主畫面 App 會暫存舊版，打開時檢查有沒有新版，有就重新整理 */
-const PAGE_V="202612060040";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+const PAGE_V="202612060045";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

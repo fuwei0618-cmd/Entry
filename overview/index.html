@@ -7,7 +7,7 @@
 :root{--bg:#F6F0E6;--card:#FFFCF6;--ink:#3A2F27;--muted:#8A7B6C;--line:#E6DCCD;--soft:#EFE6D8}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 60px}
+.wrap{max-width:1900px;margin:0 auto;padding:14px 16px 60px}
 .back{display:inline-block;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px}
 .in-frame .back{display:none}
 .per{display:flex;justify-content:center;gap:4px;margin:6px 0 14px}
@@ -21,8 +21,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .show{display:flex;justify-content:center;gap:4px;margin:-6px 0 12px}.show button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;border-radius:8px;padding:4px 12px;cursor:pointer}.show button[aria-pressed="true"]{background:var(--soft);color:var(--ink);font-weight:600}
 .ci.off{color:#A89A8A}.ci.off .v{text-decoration:line-through;opacity:.6}.tag{font-style:normal;font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--muted);vertical-align:1px}
 .kb{display:flex;gap:6px;flex-wrap:wrap}.kb button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--ink)}.kb button[aria-pressed="true"]{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
-.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
-@media (max-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:10px;margin-top:18px}
+@media (max-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.col.cv{grid-column:span 2}}
+.col.cv .cl{column-count:2;column-gap:16px}.col.cv .ci,.col.cv .vth{break-inside:avoid}.col.cv .vth:first-child{margin-top:4px}
+@media (max-width:600px){.col.cv .cl{column-count:1}}
 .col{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .ch{padding:12px 12px 10px;border-top:5px solid}
 .ch .n{font-weight:700;font-size:14.5px}
@@ -150,7 +152,7 @@ function draw(){
   const sum=GROUPS.map(([k,n,col])=>{const A=ALL().filter(x=>x.g===k),C=A.filter(counted);const L=D.show==="all"?A:D.show==="in"?C:A.filter(x=>!counted(x));return {k,n,col,L,m:C.reduce((a,x)=>a+conv(x.m,x.mu),0),h:C.reduce((a,x)=>a+conv(x.h,x.hu),0)};});
   const TM=sum.reduce((a,s)=>a+s.m,0),TH=sum.reduce((a,s)=>a+s.h,0);const pn=PER.find(p=>p[0]===D.per)[1];
   $("pies").innerHTML=pie(sum.map(s=>[s.col,s.h]),"時間・每"+pn,TH?fh(TH):"—")+pie(sum.map(s=>[s.col,s.m]),"錢・每"+pn,TM?fm(TM)+" 元":"—");
-  $("rows").innerHTML=sum.map(s=>`<div class="col"><div class="ch" style="border-top-color:${s.col}"><div class="n">${s.n}</div><div class="tt"><span>時間 <b>${fh(s.h)}</b></span><span>錢 <b>${s.m?fm(s.m):"—"}</b></span></div></div>
+  $("rows").innerHTML=sum.map(s=>`<div class="col${s.k==="v"?" cv":""}"><div class="ch" style="border-top-color:${s.col}"><div class="n">${s.n}</div><div class="tt"><span>時間 <b>${fh(s.h)}</b></span><span>錢 <b>${s.m?fm(s.m):"—"}</b></span></div></div>
    ${s.k==="o"&&window.LUCKY_BUDGET?`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky：${D.luckyOn?"算進來":"先不算"}</button>`:""}<div class="cl">${s.k==="v"?["n","t"].map(t=>{const L=s.L.filter(x=>(x.vt||"n")===t),C=L.filter(counted);const h=C.reduce((a,x)=>a+conv(x.h,x.hu),0),m=C.reduce((a,x)=>a+conv(x.m,x.mu),0);return `<div class="vth"><b>${VT[t]}</b><span>${fh(h)}・${m?fm(m)+" 元":"—"}</span></div>`+L.map(IT).join("");}).join(""):s.L.map(IT).join("")}</div><button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
   __tot(TH,TM,pn);}
 const IT=x=>`<div class="ci${counted(x)?"":" off"}" data-id="${x.id}">${esc(x.n)}${x.part?` <em class="tag pt">${esc(x.part)}</em>`:""}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}<div class="ds">${[x.desc,x.m?UNIT[x.mu][0]+" "+fm(+x.m)+" 元":"",x.h?UNIT[x.hu][0]+" "+x.h+" 小時":"",x.note].filter(Boolean).map(esc).join("・")}</div><div class="v"><span class="${x.h?"":"dim"}">${fh(conv(x.h,x.hu))}</span><span class="${x.m?"":"dim"}">${x.m?fm(conv(x.m,x.mu))+" 元":"—"}</span></div></div>`;
@@ -198,12 +200,12 @@ const EMBS={d:[["vg","日程總表",""]],w:[["week","一週","#week"]],m:[["goal
 let embKey=null;
 function week(){$("tgb").innerHTML=D.per==="w"?`<span>顯示在一週裡：</span><button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`:"";const box=$("wkbox");const L=EMBS[D.per]||[];const key=D.per;
   if(embKey===key&&box.children.length===L.length)return;embKey=key;
-  box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206e${h}" title="${t}"></iframe>`).join("");
+  box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206f${h}" title="${t}"></iframe>`).join("");
   box.querySelectorAll("iframe").forEach(f=>{
     const fit=()=>{try{const h=f.contentDocument.getElementById("app").scrollHeight;if(h>50)f.style.height=(h+8)+"px";}catch(e){}};
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612060120";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612060130";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

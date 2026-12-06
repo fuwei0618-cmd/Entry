@@ -195,6 +195,7 @@ if(!D.pilaMig){[
  {n:"皮拉提斯團課",desc:"大約 3～4 堂",m:4000,mu:"m",h:1,hu:"w",vt:"n",part:"體態",k:"pre"},
  {n:"物理治療",desc:"",m:800,mu:"m",h:0,hu:"w",vt:"t",part:"體態",k:"pre"}
 ].forEach((x,i)=>D.items.push(Object.assign({id:"p"+i,g:"v"},x)));D.pilaMig=1;}
+if(!D.yssMig){D.items.push({id:"yss",g:"v",n:"衣食時貓（飲食管理）",m:0,mu:"m",h:3,hu:"w",note:"週日上午",vt:"n",part:"身材",sp:""});(D.dayT||[]).forEach(t=>t.s=t.s.map(v=>v==="洗衣貓"?"衣食時貓":v));D.yssMig=1;}
 if(!D.spMig){const G={glam:["妝髮","穿搭","頭髮日常","吹風機","三面鏡腳架","假人頭"],spa:["保養（早晚）","養髮（看診＋藥）","正顎分期","醫美","半永久","保健食品"],gym:["WorldGym 月費","教練課","HH 課程","自主拉筋・放鬆（Yoga）","皮拉提斯團課","物理治療"]};D.items.forEach(x=>{if(x.g!=="v"||x.sp)return;for(const[k,ns]of Object.entries(G))if(ns.includes(x.n))x.sp=k;});D.spMig=1;}
 if(!D.vtMig){const M={"正顎分期":["t","臉"],"養髮（看診＋藥）":["t","頭髮"],"WorldGym 月費":["n","體態"],"教練課":["n","體態"],"HH 課程":["n","體態"],"吹風機":["n","頭髮"],"三面鏡腳架":["n","頭髮"],"假人頭":["n","頭髮"]};D.items.forEach(x=>{const v=M[x.n];if(x.g==="v"){x.vt=x.vt||(v?v[0]:"n");if(v&&!x.part)x.part=v[1];}});D.vtMig=1;}
 if(!D.luckyMig){D.items=D.items.filter(x=>!["養 Lucky","買 Lucky"].includes(x.n));D.luckyMig=1;}
@@ -287,9 +288,9 @@ let embKey=null;
 const DSLOT=["起床","早","中","晚","睡前"];
 const DAYT0=[{n:"上班日",s:["Yoga","國泰","國泰","Vocal","Yoga"],lk:["尿尿・早餐 15 分","出門前散步 20 分","⚠️ 午餐要有人幫忙","出門前散步 20 分","晚餐・梳毛・刷牙 20 分"],sp:["","","","",""]},
  {n:"合唱日",s:["Yoga","Chorus","","Vocal","Yoga"],lk:["尿尿・早餐 15 分","散步 20 分","洗澡・剪指甲 1 小時","出門前散步 20 分","晚餐・梳毛・刷牙 20 分"],sp:["","","有氧 40 分","",""]},
- {n:"休息日",s:["Yoga","洗衣貓","","Rest","Yoga"],lk:["尿尿・早餐 15 分","散步 20 分＋洗狗墊 30 分","午餐・尿尿 10 分","散步＋玩 40 分","晚餐・梳毛・刷牙 20 分"],sp:["","","團課 1 小時","",""]}];
+ {n:"休息日",s:["Yoga","衣食時貓","","Rest","Yoga"],lk:["尿尿・早餐 15 分","散步 20 分＋洗狗墊 30 分","午餐・尿尿 10 分","散步＋玩 40 分","晚餐・梳毛・刷牙 20 分"],sp:["","","團課 1 小時","",""]}];
 /* 12/6：日的格子照類別上色（跟一週表的顏色接近） */
-const DCOL=[[/國泰|客戶|拜訪/,"#9C8770"],[/Vocal|Chorus|唱|街演|合唱/,"#D9634A"],[/Yoga|HH|重訓|有氧|運動|WG|皮拉|團課|教練/,"#B5546F"],[/妝|保養|洗澡|造型/,"#C98AA0"],[/洗衣|衣|食|家事/,"#6E8B5E"],[/Rest|休/,"#86B3B3"]];
+const DCOL=[[/國泰|客戶|拜訪/,"#9C8770"],[/Vocal|Chorus|唱|街演|合唱/,"#D9634A"],[/Yoga|HH|重訓|有氧|運動|WG|皮拉|團課|教練/,"#B5546F"],[/妝|保養|洗澡|造型/,"#C98AA0"],[/洗衣|衣|食|貓|家事/,"#6E8B5E"],[/Rest|休/,"#86B3B3"]];
 const dcol=t=>{const c=t&&(DCOL.find(([re])=>re.test(t))||[])[1];return c?`background:${c};border-color:${c};color:#FFFCF6`:"";};
 function dayHTML(){if(!D.dayT){D.dayT=JSON.parse(JSON.stringify(DAYT0));save();}const DT=D.dayT;const S=window.SUM||[];
   const head=`<tr><th></th>${DT.map((t,j)=>`<th><button class="dtn" data-dtn="${j}">${esc(t.n)}</button></th>`).join("")}<th class="dadd"><button data-dadd title="加一種日子">＋</button></th></tr>`;
@@ -299,12 +300,12 @@ function dayHTML(){if(!D.dayT){D.dayT=JSON.parse(JSON.stringify(DAYT0));save();}
   return `<div class="day"><div class="dbody"><div class="dscroll"><table class="dtb">${head}${rows}</table></div>${side}</div><p class="hint2">幾種基本的日子並排；點格子改內容，點名字改名字或刪掉，＋加一種。</p></div>`;}
 function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");if(D.per==="d"){embKey="d";box.innerHTML=dayHTML();return;}const L=EMBS[D.per]||[];const key=D.per;
   if(embKey===key&&box.children.length===L.length)return;embKey=key;
-  box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206g${h}" title="${t}"></iframe>`).join("");
+  box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206h${h}" title="${t}"></iframe>`).join("");
   box.querySelectorAll("iframe").forEach(f=>{
     const fit=()=>{try{const h=f.contentDocument.getElementById("app").scrollHeight;if(h>50)f.style.height=(h+8)+"px";}catch(e){}};
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612061320";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612061330";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

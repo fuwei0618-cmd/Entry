@@ -134,6 +134,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .dx{font-size:11.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
 .bar{padding:4px 0;margin-bottom:6px}
 .wrap{padding-top:6px}
+/* 12/6 六：日縮小 */
+#wkbox{height:520px}
+.day{padding:10px 12px}
+.dtb td,.dtb th{padding:2px 4px}
+.dsl{height:32px;font-size:13.5px;border-radius:8px}
+.dx{line-height:1.35}
+.dtn{padding:4px 8px;font-size:13.5px}
+.hint2{margin-top:6px}
+.mi{height:62px}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -279,9 +288,12 @@ const DSLOT=["起床","早","中","晚","睡前"];
 const DAYT0=[{n:"上班日",s:["Yoga","國泰","國泰","Vocal","Yoga"],lk:["尿尿・早餐 15 分","出門前散步 20 分","⚠️ 午餐要有人幫忙","出門前散步 20 分","晚餐・梳毛・刷牙 20 分"],sp:["","","","",""]},
  {n:"合唱日",s:["Yoga","Chorus","","Vocal","Yoga"],lk:["尿尿・早餐 15 分","散步 20 分","洗澡・剪指甲 1 小時","出門前散步 20 分","晚餐・梳毛・刷牙 20 分"],sp:["","","有氧 40 分","",""]},
  {n:"休息日",s:["Yoga","洗衣貓","","Rest","Yoga"],lk:["尿尿・早餐 15 分","散步 20 分＋洗狗墊 30 分","午餐・尿尿 10 分","散步＋玩 40 分","晚餐・梳毛・刷牙 20 分"],sp:["","","團課 1 小時","",""]}];
+/* 12/6：日的格子照類別上色（跟一週表的顏色接近） */
+const DCOL=[[/國泰|客戶|拜訪/,"#9C8770"],[/Vocal|Chorus|唱|街演|合唱/,"#D9634A"],[/Yoga|HH|重訓|有氧|運動|WG|皮拉|團課|教練/,"#B5546F"],[/妝|保養|洗澡|造型/,"#C98AA0"],[/洗衣|衣|食|家事/,"#6E8B5E"],[/Rest|休/,"#86B3B3"]];
+const dcol=t=>{const c=t&&(DCOL.find(([re])=>re.test(t))||[])[1];return c?`background:${c};border-color:${c};color:#FFFCF6`:"";};
 function dayHTML(){if(!D.dayT){D.dayT=JSON.parse(JSON.stringify(DAYT0));save();}const DT=D.dayT;const S=window.SUM||[];
   const head=`<tr><th></th>${DT.map((t,j)=>`<th><button class="dtn" data-dtn="${j}">${esc(t.n)}</button></th>`).join("")}<th class="dadd"><button data-dadd title="加一種日子">＋</button></th></tr>`;
-  const rows=DSLOT.map((sl,k)=>`<tr><th>${sl}</th>${DT.map((T,j)=>`<td><button class="dsl" data-dsl="${j}-${k}">${esc(T.s[k]||"")||'<span class="dim">＋</span>'}</button><div class="dx${D.luckyOn?"":" hid"}">${T.lk&&T.lk[k]?"🐶 "+esc(T.lk[k]):"&nbsp;"}</div><div class="dx sp${D.sportOn?"":" hid"}">${T.sp&&T.sp[k]?"🏋️ "+esc(T.sp[k]):"&nbsp;"}</div></td>`).join("")}<td></td></tr>`).join("");
+  const rows=DSLOT.map((sl,k)=>`<tr><th>${sl}</th>${DT.map((T,j)=>`<td><button class="dsl" data-dsl="${j}-${k}" style="${dcol(T.s[k])}">${esc(T.s[k]||"")||'<span class="dim">＋</span>'}</button><div class="dx${D.luckyOn?"":" hid"}">${T.lk&&T.lk[k]?"🐶 "+esc(T.lk[k]):"&nbsp;"}</div><div class="dx sp${D.sportOn?"":" hid"}">${T.sp&&T.sp[k]?"🏋️ "+esc(T.sp[k]):"&nbsp;"}</div></td>`).join("")}<td></td></tr>`).join("");
   const TH=S.reduce((a,x)=>a+x.h,0),TM=S.reduce((a,x)=>a+x.m,0);
   const side=`<div class="dsum"><b>平均一天</b>${S.map(x=>`<div><i style="background:${x.col}"></i>${x.n.replace(/^\S+\s/,"")}<span>${fh(x.h)}・${x.m?fm(x.m)+" 元":"—"}</span></div>`).join("")}<div class="dtot">合計<span>${fh(TH)}・${TM?fm(TM)+" 元":"—"}</span></div></div>`;
   return `<div class="day"><div class="dbody"><div class="dscroll"><table class="dtb">${head}${rows}</table></div>${side}</div><p class="hint2">幾種基本的日子並排；點格子改內容，點名字改名字或刪掉，＋加一種。</p></div>`;}
@@ -293,6 +305,6 @@ function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" dat
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612061310";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612061320";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

@@ -176,6 +176,11 @@ html,body{height:100%;overflow:hidden}
 #rows .cv .mi{width:118px;height:40px;padding:2px 6px}#rows .cv .mi .mv,#rows .cv .mi .mo{display:inline;font-size:10px}#rows .cv .mi .mo:before{content:" ｜"}
 #rows .vm tbody th small{display:none}
 #rows .cv .mi{white-space:nowrap;text-overflow:ellipsis;line-height:1.35}#rows .cv .mi .mn{margin-bottom:1px}
+/* 12/6 九：排版重新配比 */
+#wkbox[data-n="2"] iframe:first-child{flex:1 1 0}#wkbox[data-n="2"] iframe:last-child{flex:1.15 1 0}
+#rows{grid-template-columns:1fr 1.15fr 3fr;grid-template-rows:1fr 1fr;grid-template-areas:"t o v" "c o v"}
+#rows .col:nth-child(1){grid-area:t}#rows .col:nth-child(2){grid-area:c}#rows .col:nth-child(3){grid-area:v}#rows .col:nth-child(4){grid-area:o}
+@media (max-width:900px){#rows{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;grid-template-areas:"t c" "o o" "v v"}}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -335,17 +340,17 @@ function dayHTML(){if(!D.dayT){D.dayT=JSON.parse(JSON.stringify(DAYT0));save();}
   const TH=S.reduce((a,x)=>a+x.h,0),TM=S.reduce((a,x)=>a+x.m,0);
   const side=`<div class="dsum"><b>平均一天</b>${S.map(x=>`<div><i style="background:${x.col}"></i>${x.n.replace(/^\S+\s/,"")}<span>${fh(x.h)}・${x.m?fm(x.m)+" 元":"—"}</span></div>`).join("")}<div class="dtot">合計<span>${fh(TH)}・${TM?fm(TM)+" 元":"—"}</span></div></div>`;
   return `<div class="day"><div class="dbody"><div class="dscroll"><table class="dtb">${head}${rows}</table></div>${side}</div><p class="hint2">幾種基本的日子並排；點格子改內容，點名字改名字或刪掉，＋加一種。</p></div>`;}
-function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");if(D.per==="d"){embKey="d";box.innerHTML=dayHTML();requestAnimationFrame(dfit);return;}const L=EMBS[D.per]||[];const key=D.per;
+function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");if(D.per==="d"){embKey="d";box.dataset.n=0;box.innerHTML=dayHTML();requestAnimationFrame(dfit);return;}const L=EMBS[D.per]||[];const key=D.per;
   if(embKey===key&&box.children.length===L.length)return;embKey=key;
-  box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206i${h}" title="${t}"></iframe>`).join("");
+  box.dataset.n=L.length;box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206l${h}" title="${t}"></iframe>`).join("");
   box.querySelectorAll("iframe").forEach(f=>{
     f.addEventListener("load",()=>{zfit(f);setTimeout(()=>zfit(f),600);setTimeout(()=>zfit(f),1500);});});}
 /* 12/6：一頁視圖——上面那塊整個縮到剛好放得下，不用捲 */
-function zfit(f){try{const d=f.contentDocument,h=d.documentElement,a=d.getElementById("app");h.style.zoom=1;h.style.overflow="hidden";const need=a.scrollHeight+6,needW=Math.max(a.scrollWidth,d.body.scrollWidth,...[...d.querySelectorAll(".board,.crow")].map(e=>e.scrollWidth+32));h.style.zoom=Math.min(1,f.clientHeight/need,f.clientWidth/needW);}catch(e){}}
+function zfit(f){try{const d=f.contentDocument,h=d.documentElement,a=d.getElementById("app");h.style.zoom=1;h.style.overflow="hidden";const need=a.scrollHeight+6,needW=Math.max(a.scrollWidth,d.body.scrollWidth,...[...d.querySelectorAll(".board,.crow")].map(e=>e.scrollWidth+32));h.style.zoom=Math.min(1.6,f.clientHeight/need,f.clientWidth/needW);}catch(e){}}
 function dfit(){const box=$("wkbox"),d=box.querySelector(".day");if(!d)return;d.style.zoom=1;const z=Math.min(1,box.clientHeight/(d.scrollHeight+4));d.style.zoom=z;}
 addEventListener("resize",()=>{document.querySelectorAll("#wkbox iframe").forEach(zfit);dfit();});
 const _draw=draw;draw=function(){_draw();week();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612061430";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612061450";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

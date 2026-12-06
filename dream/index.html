@@ -294,7 +294,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 }
 
 /* 12/5：總覽按「週」時，只嵌入這週三件和一週表 */
-.lkh{visibility:hidden}html.embed body{background:transparent}html.embed #app{padding-top:0;padding-bottom:0}html.embed:not(.emb-x) #app>*:not(.wkkeep){display:none!important}html.embed .osync,html.embed .wknav{display:none!important}html.emb-goal .cvh,html.emb-goal .wzt,html.emb-goal .crfoot,html.emb-goal #app>section~*{display:none!important}html.emb-goal .crr{display:none}html.emb-goal .crow.board{margin-left:0;margin-right:0;padding-left:0;padding-right:0}.spc{background:#E3ECEF!important;color:#3F5A66!important}.lkc{font-size:11px;line-height:1.3;color:#6E5A3C;background:#F4EBD9;border-radius:6px;padding:2px 5px;margin-top:3px;text-align:left;white-space:normal}html.embed .wkkeep>h2{display:none}html.embed .wrap{max-width:none;padding-left:4px;padding-right:4px}
+.lkh{visibility:hidden}html.embed body{background:transparent}html.embed #app{padding-top:0;padding-bottom:0}html.embed:not(.emb-x) #app>*:not(.wkkeep){display:none!important}html.embed .osync,html.embed .wknav{display:none!important}html.emb-goal .cvh,html.emb-goal .wzt,html.emb-goal .crfoot,html.emb-goal #app>section~*{display:none!important}html.emb-goal .crr{display:none}html.emb-two #app>section:nth-of-type(n+2){display:none!important}html.emb-goal .crow.board{margin-bottom:0;margin-left:0;margin-right:0;padding-left:0;padding-right:0}.spc{background:#E3ECEF!important;color:#3F5A66!important}.lkc{font-size:11px;line-height:1.3;color:#6E5A3C;background:#F4EBD9;border-radius:6px;padding:2px 5px;margin-top:3px;text-align:left;white-space:normal}html.embed .wkkeep>h2{display:none}html.embed .wrap{max-width:none;padding-left:4px;padding-right:4px}
 </style>
 <script src="../sync/origina-sync.js" data-app="dream" data-folder="Dream" data-keys="origina.dream.v1" data-pos="br" data-offset="18"></script>
 </head><body>
@@ -1064,5 +1064,5 @@ new ResizeObserver(()=>{const f=$("#flip");if(!f)return;const bk=f.querySelector
 render();
 </script>
 <script>/* 10/31：主畫面 App 會暫存舊版，打開時檢查有沒有新版，有就重新整理 */
-const PAGE_V="202612061430";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+const PAGE_V="202612061450";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

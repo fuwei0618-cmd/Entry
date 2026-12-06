@@ -236,6 +236,17 @@ html,body{overflow:auto}
 /* 12/6 十四：平均一天放到表格下面，排成一排 */
 .dbody{display:block!important}
 .dsum{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:6px;padding:6px 10px}.dsum>b{margin:0}.dsum div{padding:0}.dsum span{margin-left:6px}.dsum .dtot{border:0;margin:0 0 0 auto;padding:0}
+/* 12/6 十五：總覽裡直接改 */
+[data-wslot],[data-wfix],[data-wof],[data-goal],[data-plan],[data-star],[data-sea]{cursor:pointer}
+[data-wslot]:hover .chp,[data-wfix]:hover .chp,[data-plan]:hover .st,[data-sea]:hover .tq{outline:2px solid var(--ink);outline-offset:-1px}
+[data-goal]:hover,[data-star]:hover{background:var(--soft);border-radius:6px}
+.nhh{font-size:11.5px;color:var(--muted);margin-left:auto}
+#pp{position:fixed;inset:0;z-index:50;background:rgba(58,47,39,.35);display:flex;align-items:center;justify-content:center;padding:16px}#pp[hidden]{display:none}
+.ppb{background:var(--card);border-radius:14px;padding:14px 16px;width:min(420px,100%);max-height:85vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.2)}.ppb>b{display:block;margin-bottom:10px;font-size:15px}
+.ppo{display:flex;flex-wrap:wrap;gap:6px}.ppo button,.ppa button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.ppa{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}.ppa .ok{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
+.ppl{display:block;font-size:12.5px;color:var(--muted);margin-top:8px}.ppl input,.ppb textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:14px;margin-top:3px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.pph{font-size:11.5px;color:var(--muted);margin:6px 0 0}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -245,7 +256,7 @@ html,body{overflow:auto}
 </div>
 <div class="ov" id="ov"><div class="box" id="box"></div></div>
 <script src="../../Lucky/budget.js"></script>
-<script src="../sync/origina-sync.js" data-app="overview" data-folder="Overview" data-keys="origina.overview" data-pos="br" data-offset="18"></script>
+<script src="../sync/origina-sync.js" data-app="overview" data-folder="Overview" data-keys="origina.overview,origina.dream.v1" data-pos="br" data-offset="18"></script>
 <script>
 if(window.top!==window.self)document.documentElement.classList.add("in-frame");
 const GROUPS=[["t","🎤 媽祖殿・Teresa","#C9705A"],["c","💰 財神殿・Chiara","#A88A5C"],["v","💄 月老殿・維納斯","#B5546F"],["o","🕯️ 跟在你身邊","#8C93A8"]];
@@ -289,7 +300,7 @@ if(!D.pilaMig){[
  {n:"物理治療",desc:"",m:800,mu:"m",h:0,hu:"w",vt:"t",part:"體態",k:"pre"}
 ].forEach((x,i)=>D.items.push(Object.assign({id:"p"+i,g:"v"},x)));D.pilaMig=1;}
 if(!D.yssMig){D.items.push({id:"yss",g:"v",n:"飲食管理",m:0,mu:"m",h:3,hu:"w",note:"週日上午",vt:"n",part:"身材",sp:""});(D.dayT||[]).forEach(t=>t.s=t.s.map(v=>v==="洗衣貓"?"衣食時貓":v));D.yssMig=1;}
-if(location.hash==="#v"){D.og="v";}
+if(location.hash==="#v"){D.og="v";}{const pp=(/[?&]p=([dwmqy])/.exec(location.search)||[])[1];if(pp)D.per=pp;}
 if(!D.foodMig){D.items.forEach(x=>{if(x.id==="yss")x.n="飲食管理";});D.foodMig=1;}
 if(!D.spMig){const G={glam:["妝髮","穿搭","頭髮日常","吹風機","三面鏡腳架","假人頭"],spa:["保養（早晚）","養髮（看診＋藥）","正顎分期","醫美","半永久","保健食品"],gym:["WorldGym 月費","教練課","HH 課程","自主拉筋・放鬆（Yoga）","皮拉提斯團課","物理治療"]};D.items.forEach(x=>{if(x.g!=="v"||x.sp)return;for(const[k,ns]of Object.entries(G))if(ns.includes(x.n))x.sp=k;});D.spMig=1;}
 if(!D.vtMig){const M={"正顎分期":["t","臉"],"養髮（看診＋藥）":["t","頭髮"],"WorldGym 月費":["n","體態"],"教練課":["n","體態"],"HH 課程":["n","體態"],"吹風機":["n","頭髮"],"三面鏡腳架":["n","頭髮"],"假人頭":["n","頭髮"]};D.items.forEach(x=>{const v=M[x.n];if(x.g==="v"){x.vt=x.vt||(v?v[0]:"n");if(v&&!x.part)x.part=v[1];}});D.vtMig=1;}
@@ -342,6 +353,14 @@ document.addEventListener("click",e=>{
   const sh=e.target.closest("[data-show]");if(sh){D.show=sh.dataset.show;save();draw();return;}
   const p=e.target.closest("[data-p]");if(p){D.per=p.dataset.p;save();draw();return;}
   const it=e.target.closest(".ci,.mi,.fc[data-id]");if(it){const x=ALL().find(x=>x.id===it.dataset.id);if(x.sport){D.sportOn=!D.sportOn;save();draw();rewk();return;}x.lucky?editLucky(x):edit(x);return;}
+  const q1=e.target.closest("[data-wslot]");if(q1){editWeek(q1.dataset.wslot);return;}
+  const q2=e.target.closest("[data-wfix]");if(q2){editFix(q2.dataset.wfix);return;}
+  const q3=e.target.closest("[data-wof]");if(q3){editOf(+q3.dataset.wof);return;}
+  const q4=e.target.closest("[data-goal]");if(q4){editGoal(q4.dataset.goal);return;}
+  const q5=e.target.closest("[data-plan]");if(q5){editPlan(q5.dataset.plan);return;}
+  const q6=e.target.closest("[data-star]");if(q6){editStar(q6.dataset.star);return;}
+  const q7=e.target.closest("[data-sea]");if(q7){editSea(q7.dataset.sea);return;}
+  if(e.target.closest("#pp"))return;
   const ds=e.target.closest("[data-dsl]");if(ds){const [j,k]=ds.dataset.dsl.split("-").map(Number),T=D.dayT[j];const v=prompt(T.n+"・"+DSLOT[k],T.s[k]||"");if(v!==null){T.s[k]=v.trim();save();draw();}return;}
   const dn=e.target.closest("[data-dtn]");if(dn){const j=+dn.dataset.dtn,T=D.dayT[j];const v=prompt("改名字（清空就是刪掉這種日子）",T.n);if(v!==null){if(v.trim())T.n=v.trim();else if(D.dayT.length>1)D.dayT.splice(j,1);save();draw();}return;}
   const dd=e.target.closest("[data-dadd]");if(dd){const v=prompt("新的一種日子叫什麼？（例如：重訓日、HH 日）","");if(v&&v.trim()){D.dayT.push({n:v.trim(),s:["Yoga","","","","Yoga"],lk:DAYT0[0].lk.slice(),sp:["","","","",""]});save();draw();}return;}
@@ -404,25 +423,25 @@ const LKW={top:Array(7).fill("尿尿・早餐 15 分"),bot:Array(7).fill("晚餐
 const SPW={top:[],bot:[],0:[],1:["HH 1.5 小時（還沒決定）","","","","","有氧 40 分","團課 1 小時"],2:["","教練課・重訓 1 小時","","","","",""]};
 const xl=(lk,sp)=>`<div class="xl${D.luckyOn?"":" hid"}">${lk?"🐶 "+esc(lk):"&nbsp;"}</div><div class="xl${D.sportOn?"":" hid"}">${sp?"🏋️ "+esc(sp):"&nbsp;"}</div>`;
 const chip=(t,c,sub)=>t?`<span class="chp" style="background:${c}">${esc(t)}${sub?`<small>${esc(sub)}</small>`:""}</span>`:`<span class="chp e"></span>`;
-const head=(t,href)=>`<div class="nh"><b>${t}</b>${href?`<a href="${href}">在行動版改 ›</a>`:""}</div>`;
+const head=(t,href)=>`<div class="nh"><b>${t}</b>${href?`<span class="nhh">點格子就能改</span>`:""}</div>`;
 function nWeek(){const R=DR(),W=R.week;if(!W||!W.slots)return head("一週")+`<p class="nemp">行動版還沒有一週的資料</p>`;
   const IT=Object.fromEntries((W.items||[]).map(i=>[i.id,i]));const yi=(W.items||[]).find(i=>i.name==="Yoga");const fx=W.fix||{top:[1,1,1,1,1,1,1],bot:[1,1,1,1,1,1,1]};const td=(new Date().getDay()+6)%7;
-  const cell=(d,p)=>{const sl=W.slots[d+"-"+p];const it=sl&&IT[sl.item];return `<td${d===td?' class="td"':""}>${it?chip(it.name,icol(it),sl.time||""):chip("")}${xl(LKW[p][d],SPW[p][d])}</td>`;};
-  const fixr=(lab,w,k)=>`<tr><th>${lab}</th>${DAYS7.map((_,d)=>`<td${d===td?' class="td"':""}>${fx[w]&&fx[w][d]===0?chip(""):chip("Yoga",CRC.venus)}${xl(LKW[k][d],"")}</td>`).join("")}</tr>`;
+  const cell=(d,p)=>{let sl=W.slots[d+"-"+p];if(Array.isArray(sl))sl=sl[0];const it=sl&&IT[sl.item];return `<td${d===td?' class="td"':""} data-wslot="${d}-${p}">${it?chip(it.name,icol(it),sl.time||""):chip("")}${xl(LKW[p][d],SPW[p][d])}</td>`;};
+  const fixr=(lab,w,k)=>`<tr><th>${lab}</th>${DAYS7.map((_,d)=>`<td${d===td?' class="td"':""} data-wfix="${w}-${d}">${fx[w]&&fx[w][d]===0?chip(""):chip("Yoga",CRC.venus)}${xl(LKW[k][d],"")}</td>`).join("")}</tr>`;
   const OF={"正裝":"#3A2F27","運動服":"#DCE8DA","休閒":"#F3E6C8"};
-  return head("標準一週","../dream/#week")+`<table class="nwk"><tr><th></th>${DAYS7.map((d,i)=>`<th${i===td?' class="td"':""}>${d}</th>`).join("")}</tr>${yi?fixr("起床","top","top"):""}${["早","中","晚"].map((pt,p)=>`<tr><th>${pt}</th>${DAYS7.map((_,d)=>cell(d,p)).join("")}</tr>`).join("")}${yi?fixr("睡前","bot","bot"):""}<tr><th>服裝</th>${DAYS7.map((_,d)=>{const o=(W.outfit||[])[d]||"";return `<td${d===td?' class="td"':""}><span class="of" style="background:${OF[o]||"transparent"};color:${o==="正裝"?"#FFFCF6":"var(--ink)"}">${esc(o||"—")}</span></td>`;}).join("")}</tr></table>`;}
+  return head("標準一週","../dream/#week")+`<table class="nwk"><tr><th></th>${DAYS7.map((d,i)=>`<th${i===td?' class="td"':""}>${d}</th>`).join("")}</tr>${yi?fixr("起床","top","top"):""}${["早","中","晚"].map((pt,p)=>`<tr><th>${pt}</th>${DAYS7.map((_,d)=>cell(d,p)).join("")}</tr>`).join("")}${yi?fixr("睡前","bot","bot"):""}<tr><th>服裝</th>${DAYS7.map((_,d)=>{const o=(W.outfit||[])[d]||"";return `<td${d===td?' class="td"':""} data-wof="${d}"><span class="of" style="background:${OF[o]||"transparent"};color:${o==="正裝"?"#FFFCF6":"var(--ink)"}">${esc(o||"—")}</span></td>`;}).join("")}</tr></table>`;}
 const GP=[["teresa","🎤","Teresa"],["sales","💰","Chiara"],["venus","💄","維納斯"],["healer","🕯️","褓姆"],["leader","🧭","導遊"],["butler","🧑‍✈️","機長"]];
 function nGoals(idx){const R=DR(),G=R.crewGoals||{};const lab={0:"五年",4:"兩年",1:"這一季",2:"這個月"};
-  return `<div class="ngl">${GP.map(([k,ic,n])=>`<div class="ngc" style="--c:${CRC[k]}"><b>${ic} ${n}</b>${idx.map(i=>`${idx.length>1?`<i>${lab[i]}</i>`:""}<p class="${(G[k]||[])[i]?"":"dim"}">${esc((G[k]||[])[i]||"還沒寫")}</p>`).join("")}</div>`).join("")}</div>`;}
+  return `<div class="ngl">${GP.map(([k,ic,n])=>`<div class="ngc" style="--c:${CRC[k]}"><b>${ic} ${n}</b>${idx.map(i=>`${idx.length>1?`<i>${lab[i]}</i>`:""}<p class="${(G[k]||[])[i]?"":"dim"}" data-goal="${k}-${i}">${esc((G[k]||[])[i]||"還沒寫")}</p>`).join("")}</div>`).join("")}</div>`;}
 const SN={1:"冬",2:"春",3:"夏",4:"秋"};const curQ=()=>{const d=new Date();return {y:d.getFullYear(),q:Math.ceil((d.getMonth()+1)/3)};};
 const qList=n=>{let {y,q}=curQ();const L=[];for(let i=0;i<n;i++){L.push({id:y+"Q"+q,y,q});q++;if(q>4){q=1;y++;}}return L;};
 const ST={main:["主力","#3A2F27","#FFFCF6"],keep:["維持","#E6DCCD","var(--ink)"],rest:["休息","#FFFCF6","var(--muted)"],heal:["修復期","repeating-linear-gradient(45deg,#EFE6D8 0 4px,#FFFCF6 4px 8px)","var(--muted)"]};
 function nTwo(){const R=DR(),L=R.lanes||[],P=R.plan||{};const Q=qList(9);
-  return head("每季力氣","../dream/#two")+`<table class="ntw"><tr><th></th>${Q.map((x,i)=>`<th${i?"":' class="td"'}>${String(x.y).slice(2)} ${SN[x.q]}</th>`).join("")}</tr>${L.map(l=>`<tr><th>${esc(l.name)}</th>${Q.map(x=>{const s=ST[(P[x.id]||{})[l.id]||"rest"];return `<td><span class="st" style="background:${s[1]};color:${s[2]}">${s[0]}</span></td>`;}).join("")}</tr>`).join("")}</table>`;}
+  return head("每季力氣","../dream/#two")+`<table class="ntw"><tr><th></th>${Q.map((x,i)=>`<th${i?"":' class="td"'}>${String(x.y).slice(2)} ${SN[x.q]}</th>`).join("")}</tr>${L.map(l=>`<tr><th>${esc(l.name)}</th>${Q.map(x=>{const s=ST[(P[x.id]||{})[l.id]||"rest"];return `<td data-plan="${x.id}|${l.id}"><span class="st" style="background:${s[1]};color:${s[2]}">${s[0]}</span></td>`;}).join("")}</tr>`).join("")}</table>`;}
 function nFive(){const R=DR(),NS=R.northStars||[],SE=R.seasons||{},F=Object.fromEntries((R.fish||[]).map(f=>[f.id,f]));const now=Date.now(),{y:cy,q:cq}=curQ();
-  const stars=`<div class="nst">${NS.map(s=>`<div class="nsc"><small>${esc(s.date||"")}</small><b>${esc(s.title)}</b><i>${esc(s.sub||"")}</i><em>${s.date?Math.max(0,Math.ceil((new Date(s.date)-now)/864e5)):"—"} 天</em></div>`).join("")}</div>`;
+  const stars=`<div class="nst">${NS.map(s=>`<div class="nsc" data-star="${s.id}"><small>${esc(s.date||"")}</small><b>${esc(s.title)}</b><i>${esc(s.sub||"")}</i><em>${s.date?Math.max(0,Math.ceil((new Date(s.date)-now)/864e5)):"—"} 天</em></div>`).join("")}</div>`;
   const ys=[];for(let y=cy;y<=Math.max(cy+5,...NS.map(s=>+s.year||0));y++)ys.push(y);
-  const tl=`<table class="ntl"><tr><th></th>${[1,2,3,4].map(q=>`<th>${SN[q]}</th>`).join("")}</tr>${ys.map(y=>`<tr><th>${y}</th>${[1,2,3,4].map(q=>{const f=SE[y+"Q"+q]&&F[SE[y+"Q"+q].fishId];const past=y<cy||(y===cy&&q<cq),now2=y===cy&&q===cq;return `<td><span class="tq${now2?" now":past?" past":""}">${f?esc(f.name):""}</span></td>`;}).join("")}</tr>`).join("")}</table>`;
+  const tl=`<table class="ntl"><tr><th></th>${[1,2,3,4].map(q=>`<th>${SN[q]}</th>`).join("")}</tr>${ys.map(y=>`<tr><th>${y}</th>${[1,2,3,4].map(q=>{const f=SE[y+"Q"+q]&&F[SE[y+"Q"+q].fishId];const past=y<cy||(y===cy&&q<cq),now2=y===cy&&q===cq;return `<td data-sea="${y}Q${q}"><span class="tq${now2?" now":past?" past":""}">${f?esc(f.name):""}</span></td>`;}).join("")}</tr>`).join("")}</table>`;
   return head("北極星和時間軸","../dream/#five")+stars+tl;}
 function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");box.dataset.n=0;
   const P=D.per;let h="";
@@ -433,8 +452,28 @@ function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" dat
   else h=`<div class="np">${head("兩年、五年的目標","../dream/#crew")}${nGoals([4,0])}</div><div class="np">${nFive()}</div>`;
   box.innerHTML=h;}
 function rewk(){}
+/* 12/6：直接在總覽改（寫回行動版的資料，一起同步） */
+function DSAVE(R){try{localStorage.setItem("origina.dream.v1",JSON.stringify(R));const mk="origina-sync-meta:dream",m=JSON.parse(localStorage.getItem(mk)||"{}");m.dirty=true;m.localAt=Date.now();localStorage.setItem(mk,JSON.stringify(m));}catch(e){}draw();}
+function pop(title,body,ok){let o=$("pp");if(!o){o=document.createElement("div");o.id="pp";document.body.appendChild(o);}
+  o.innerHTML=`<div class="ppb"><b>${title}</b>${body}<div class="ppa"><button data-ppx>取消</button>${ok?`<button class="ok" data-ppok>好</button>`:""}</div></div>`;o.hidden=false;
+  o.onclick=e=>{if(e.target===o||e.target.closest("[data-ppx]")){o.hidden=true;return;}if(e.target.closest("[data-ppok]")){ok&&ok(o);o.hidden=true;}const c=e.target.closest("[data-ppc]");if(c){o.hidden=true;c._f&&c._f();}};
+  const f=o.querySelector("input,textarea");f&&setTimeout(()=>f.focus(),30);return o;}
+function choose(title,opts,extra){const o=pop(title,`<div class="ppo">${opts.map((x,i)=>`<button data-ppc="${i}" style="${x.c?`background:${x.c};color:#FFFCF6;border-color:${x.c}`:""}">${esc(x.n)}</button>`).join("")}</div>${extra||""}`,null);o.querySelectorAll("[data-ppc]").forEach((b,i)=>b._f=()=>opts[i].f());return o;}
+function editWeek(key){const R=DR(),W=R.week;const [d,p]=key.split("-").map(Number);let sl=W.slots[key];if(Array.isArray(sl))sl=sl[0];const tm=sl&&sl.time||"";
+  const set=v=>{if(v)W.slots[key]=v;else delete W.slots[key];DSAVE(R);};
+  const o=choose(`週${DAYS7[d]}・${["早","中","晚"][p]}`,[...(W.items||[]).map(it=>({n:it.name,c:icol(it),f:()=>set({item:it.id,time:o.querySelector("#ppt").value.trim()})})),{n:"清空",f:()=>set(null)}],`<label class="ppl">時間（可空白）<input id="ppt" value="${esc(tm)}" placeholder="例如 1030"></label><p class="pph">先填時間，再點要放的事。</p>`);}
+function editFix(key){const R=DR(),W=R.week;const [w,d]=key.split("-");W.fix=W.fix||{top:[1,1,1,1,1,1,1],bot:[1,1,1,1,1,1,1]};W.fix[w]=W.fix[w]||[1,1,1,1,1,1,1];W.fix[w][+d]=W.fix[w][+d]===0?1:0;DSAVE(R);}
+function editOf(d){const R=DR(),W=R.week;W.outfit=W.outfit||[];const L=["正裝","運動服","休閒",""];W.outfit[d]=L[(L.indexOf(W.outfit[d]||"")+1)%L.length];DSAVE(R);}
+function editGoal(key){const R=DR();const [k,i]=key.split("-");R.crewGoals=R.crewGoals||{};R.crewGoals[k]=R.crewGoals[k]||[];const g=GP.find(x=>x[0]===k);
+  pop(`${g[1]} ${g[2]}・${{0:"五年",4:"兩年",1:"這一季",2:"這個月"}[i]}`,`<textarea id="ppg" rows="3">${esc(R.crewGoals[k][+i]||"")}</textarea>`,o=>{R.crewGoals[k][+i]=o.querySelector("#ppg").value.trim();DSAVE(R);});}
+function editPlan(key){const R=DR();const [q,l]=key.split("|");R.plan=R.plan||{};R.plan[q]=R.plan[q]||{};const L=["main","keep","rest","heal"];R.plan[q][l]=L[(L.indexOf(R.plan[q][l]||"rest")+1)%L.length];DSAVE(R);}
+function editStar(id){const R=DR(),s=(R.northStars||[]).find(x=>x.id===id);if(!s)return;
+  pop("北極星",`<label class="ppl">名字<input id="ps1" value="${esc(s.title||"")}"></label><label class="ppl">小字<input id="ps2" value="${esc(s.sub||"")}"></label><label class="ppl">日期<input id="ps3" type="date" value="${esc(s.date||"")}"></label>`,o=>{s.title=o.querySelector("#ps1").value.trim()||s.title;s.sub=o.querySelector("#ps2").value.trim();const dt=o.querySelector("#ps3").value;if(dt){s.date=dt;s.year=+dt.slice(0,4);}DSAVE(R);});}
+function editSea(id){const R=DR();R.seasons=R.seasons||{};R.fish=R.fish||[];const set=fid=>{if(fid)R.seasons[id]=Object.assign(R.seasons[id]||{},{fishId:fid});else if(R.seasons[id])delete R.seasons[id].fishId;DSAVE(R);};
+  const o=choose(id.replace("Q"," ").replace(/ (\d)/,(m,q)=>" "+SN[q]),[...R.fish.map(f=>({n:f.name,f:()=>set(f.id)})),{n:"清空",f:()=>set(null)}],`<label class="ppl">或新增一件<input id="ppn" placeholder="例如 北歐"></label><div class="ppa"><button class="ok" id="ppadd">加進這一季</button></div>`);
+  o.querySelector("#ppadd").onclick=()=>{const n=o.querySelector("#ppn").value.trim();if(!n)return;const f={id:"f"+Date.now().toString(36),name:n,kind:"trip",status:"pool"};R.fish.push(f);o.hidden=true;set(f.id);};}
 const _draw=draw;draw=function(){_draw();week();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612061520";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612061940";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

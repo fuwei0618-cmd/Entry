@@ -101,6 +101,27 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .mi.off{background:var(--soft);border-style:dashed}
 .vm td{padding:6px}
 .mi{width:150px;height:68px}.mi .mo{display:block;font-size:10.5px;color:#B0A291;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mi.off .mo{text-decoration:none}
+/* 12/6 四：不跳動、同類同尺寸 */
+#wkbox{height:620px;overflow:auto;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:12px;-webkit-overflow-scrolling:touch}
+#wkbox iframe{margin-bottom:0}
+.cols{align-items:stretch}
+.cl2{padding:4px 12px 6px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.col .add{margin-top:auto}
+.per button,.show button,.lsw,.vsp button,.dt button{height:34px;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:10px;font-size:14px;line-height:1;white-space:nowrap}
+.lsw,.lsw.on{border-radius:10px}
+.vsp button small{display:inline;font-size:11.5px;margin-left:2px}
+.day{padding:14px 16px}
+.dt{display:flex;gap:6px;margin-bottom:10px}.dt button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}.dt button[aria-pressed="true"]{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
+.dbody{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
+@media (max-width:760px){.dbody{grid-template-columns:1fr}}
+.dtb{width:100%;border-collapse:collapse;table-layout:fixed}.dtb th{width:56px;text-align:left;font-size:13px;color:var(--muted);font-weight:500}
+.dtb th,.dtb td{border-top:1px solid var(--line);padding:0 6px;height:58px;vertical-align:middle}.dtb tr:first-child th,.dtb tr:first-child td{border-top:0}
+.dsl{width:100%;height:44px;font:inherit;font-size:15px;font-weight:600;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 12px;cursor:pointer;color:var(--ink)}
+.dx{font-size:12.5px;color:var(--muted)}.dx.hid{visibility:hidden}
+.dsum{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13.5px}.dsum>b{display:block;margin-bottom:6px}
+.dsum div{display:flex;align-items:center;gap:6px;padding:4px 0}.dsum i{width:9px;height:9px;border-radius:50%}.dsum span{margin-left:auto;font-variant-numeric:tabular-nums}
+.dsum .dtot{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:700}
+.hint2{font-size:12px;color:var(--muted);margin:10px 0 0}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -182,13 +203,13 @@ function draw(){
   const TM=sum.reduce((a,s)=>a+s.m,0),TH=sum.reduce((a,s)=>a+s.h,0);const pn=PER.find(p=>p[0]===D.per)[1];
   $("pies").innerHTML=mpie(sum.map(s=>[s.col,s.h]),"時間",TH?fh(TH):"—")+mpie(sum.map(s=>[s.col,s.m]),"錢",TM?fm(TM)+" 元":"—");
   $("rows").innerHTML=sum.map(s=>`<div class="col${s.k==="v"?" cv":""}"><div class="ch" style="border-top-color:${s.col}"><div class="n">${s.n}</div><div class="tt"><span>時間 <b>${fh(s.h)}</b></span><span>錢 <b>${s.m?fm(s.m):"—"}</b></span></div></div>
-   ${s.k==="v"?VMAT(s.L):`<div class="cl">${s.L.map(IT).join("")}</div>`}<button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
-  __tot(TH,TM,pn);}
+   ${s.k==="v"?VMAT(s.L):`<div class="mw cl2">${s.L.map(IT2).join("")}</div>`}<button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
+  window.SUM=sum;__tot(TH,TM,pn);}
 /* 12/6：維納斯＝縱向部位 × 橫向自然／科技（跟維納斯的桌子一樣），上面可以只看梳化、保養或健身 */
 const SPACE={glam:"💄 梳化",spa:"🧴 保養",gym:"🏋️ 健身"};
 const tot=L=>{const C=L.filter(counted);return [C.reduce((a,x)=>a+conv(x.h,x.hu),0),C.reduce((a,x)=>a+conv(x.m,x.mu),0)];};
 const tt=([h,m])=>`${fh(h)}・${m?fm(m)+" 元":"—"}`;
-const IT2=x=>`<button class="mi${counted(x)?"":" off"}" data-id="${x.id}"><span class="mn">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}</span><span class="mv">${[x.h?fh(conv(x.h,x.hu)):"",x.m?fm(conv(x.m,x.mu))+" 元":""].filter(Boolean).join("・")||"—"}</span><span class="mo">${[x.m?UNIT[x.mu][0]+" "+fm(+x.m)+" 元":"",x.h?UNIT[x.hu][0]+" "+x.h+" 小時":""].filter(Boolean).join("・")||"&nbsp;"}</span></button>`;
+const IT2=x=>`<button class="mi${counted(x)?"":" off"}" data-id="${x.id}" title="${esc(x.desc||"")}"><span class="mn">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}</span><span class="mv">${[x.h?fh(conv(x.h,x.hu)):"",x.m?fm(conv(x.m,x.mu))+" 元":""].filter(Boolean).join("・")||"—"}</span><span class="mo">${[x.m?UNIT[x.mu][0]+" "+fm(+x.m)+" 元":"",x.h?UNIT[x.hu][0]+" "+x.h+" 小時":""].filter(Boolean).join("・")||"&nbsp;"}</span></button>`;
 function VMAT(L0){const sp=D.vsp||"all";const L=sp==="all"?L0:L0.filter(x=>x.sp===sp);
   const btn=`<div class="vsp">${[["all","全部"],...Object.entries(SPACE)].map(([k,n])=>`<button data-vsp="${k}" aria-pressed="${sp===k}">${n}<small>${tt(tot(k==="all"?L0:L0.filter(x=>x.sp===k)))}</small></button>`).join("")}</div>`;
   const rows=[...PARTS,""].filter(pt=>pt||L0.some(x=>!x.part));const ON=x=>sp==="all"||x.sp===sp;
@@ -202,6 +223,8 @@ document.addEventListener("click",e=>{
   const sh=e.target.closest("[data-show]");if(sh){D.show=sh.dataset.show;save();draw();return;}
   const p=e.target.closest("[data-p]");if(p){D.per=p.dataset.p;save();draw();return;}
   const it=e.target.closest(".ci,.mi");if(it){const x=ALL().find(x=>x.id===it.dataset.id);if(x.sport){D.sportOn=!D.sportOn;save();draw();rewk();return;}x.lucky?editLucky(x):edit(x);return;}
+  const dt=e.target.closest("[data-dt]");if(dt){D.dayI=+dt.dataset.dt;save();draw();return;}
+  const ds=e.target.closest("[data-dsl]");if(ds){const T=D.dayT[D.dayI||0],k=+ds.dataset.dsl;const v=prompt(T.n+"・"+DSLOT[k],T.s[k]);if(v!==null){T.s[k]=v.trim();save();draw();}return;}
   const a=e.target.closest("[data-add]");if(a){edit({id:"i"+Date.now(),g:a.dataset.add,n:"",m:0,mu:"m",h:0,hu:"w",_new:1});return;}
   if(e.target.id==="ov")$("ov").classList.remove("on");});
 const usel=(id,v)=>`<select id="${id}">${Object.entries(UNIT).map(([k,u])=>`<option value="${k}"${k===v?" selected":""}>${u[0]}</option>`).join("")}</select>`;
@@ -236,9 +259,20 @@ function edit(x){
   $("eok").onclick=()=>{const y={id:x.id,g:$("eg").value,n:$("en").value.trim()||"（沒有名字）",m:+$("em").value||0,mu:$("emu").value,h:+$("eh").value||0,hu:$("ehu").value,note:$("eno").value.trim(),k:kk,vt,part:pt,sp:spv};
     const i=D.items.findIndex(z=>z.id===x.id);if(i<0)D.items.push(y);else D.items[i]=y;D.open[y.g]=true;save();draw();$("ov").classList.remove("on");};}
 /* 切到哪個時間，就嵌入行動版對應的那幾塊（同一份資料，在這裡改等於在行動版改） */
-const EMBS={d:[["vg","日程總表",""]],w:[["week","一週","#week"]],m:[["goal&f=2","這個月的目標",""]],q:[["goal&f=1","這一季的目標",""],["two","每季力氣",""]],y:[["goal&f=4,0","兩年、五年的目標",""],["five","北極星和時間軸",""]]};
+const EMBS={d:[],w:[["week","一週","#week"]],m:[["goal&f=2","這個月的目標",""]],q:[["goal&f=1","這一季的目標",""],["two","每季力氣",""]],y:[["goal&f=4,0","兩年、五年的目標",""],["five","北極星和時間軸",""]]};
 let embKey=null;
-function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");const L=EMBS[D.per]||[];const key=D.per;
+/* 12/6：「日」不跟著哪一天跳，放三個基本模板：五個時段＋這一天的時間和錢 */
+const DSLOT=["起床","早","中","晚","睡前"];
+const DAYT0=[{n:"上班日",s:["Yoga","國泰","國泰","Vocal","Yoga"],lk:["尿尿・早餐 15 分","出門前散步 20 分","⚠️ 午餐要有人幫忙","出門前散步 20 分","晚餐・梳毛・刷牙 20 分"],sp:["","","","",""]},
+ {n:"合唱日",s:["Yoga","Chorus","","Vocal","Yoga"],lk:["尿尿・早餐 15 分","散步 20 分","洗澡・剪指甲 1 小時","出門前散步 20 分","晚餐・梳毛・刷牙 20 分"],sp:["","","有氧 40 分","",""]},
+ {n:"休息日",s:["Yoga","洗衣貓","","Rest","Yoga"],lk:["尿尿・早餐 15 分","散步 20 分＋洗狗墊 30 分","午餐・尿尿 10 分","散步＋玩 40 分","晚餐・梳毛・刷牙 20 分"],sp:["","","團課 1 小時","",""]}];
+function dayHTML(){if(!D.dayT){D.dayT=JSON.parse(JSON.stringify(DAYT0));save();}const i=Math.min(D.dayI||0,D.dayT.length-1),T=D.dayT[i];const S=window.SUM||[];
+  const tabs=`<div class="dt">${D.dayT.map((t,j)=>`<button data-dt="${j}" aria-pressed="${j===i}">${esc(t.n)}</button>`).join("")}</div>`;
+  const rows=DSLOT.map((sl,k)=>`<tr><th>${sl}</th><td><button class="dsl" data-dsl="${k}">${esc(T.s[k])||'<span class="dim">＋</span>'}</button></td><td class="dx${D.luckyOn?"":" hid"}">${T.lk[k]?"🐶 "+esc(T.lk[k]):""}</td><td class="dx sp${D.sportOn?"":" hid"}">${T.sp[k]?"🏋️ "+esc(T.sp[k]):""}</td></tr>`).join("");
+  const TH=S.reduce((a,x)=>a+x.h,0),TM=S.reduce((a,x)=>a+x.m,0);
+  const side=`<div class="dsum"><b>這一天</b>${S.map(x=>`<div><i style="background:${x.col}"></i>${x.n.replace(/^\S+\s/,"")}<span>${fh(x.h)}・${x.m?fm(x.m)+" 元":"—"}</span></div>`).join("")}<div class="dtot">合計<span>${fh(TH)}・${TM?fm(TM)+" 元":"—"}</span></div></div>`;
+  return `<div class="day">${tabs}<div class="dbody"><table class="dtb">${rows}</table>${side}</div><p class="hint2">三個模板不跟著星期幾跳；點時段可以改。</p></div>`;}
+function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");if(D.per==="d"){embKey="d";box.innerHTML=dayHTML();return;}const L=EMBS[D.per]||[];const key=D.per;
   if(embKey===key&&box.children.length===L.length)return;embKey=key;
   box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206g${h}" title="${t}"></iframe>`).join("");
   box.querySelectorAll("iframe").forEach(f=>{
@@ -246,6 +280,6 @@ function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" dat
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612061230";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612061300";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

@@ -34,15 +34,19 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(
 .box .x{float:right;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--muted)}
 .vel{font-size:17px;line-height:1.8}
 @media (max-width:560px){.big button{padding:7px 10px;font-size:14px}.big small{display:none}.home{display:none}}
+/* 12/6：大分頁和小分頁放同一排，省一行 */
+header{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
+.mid{flex:1;display:flex;align-items:center;justify-content:center;gap:6px 14px;flex-wrap:wrap}
+.mid .big{flex:none}.mid .sub{margin:0;padding-left:14px;border-left:1px solid var(--line)}
+@media (max-width:760px){.mid .sub{border-left:0;padding-left:0;width:100%}}
 </style></head><body>
 <header>
   <div class="row1">
     <a class="home" href="../">← Origina</a>
-    <div class="big" id="big"></div>
+    <div class="mid"><div class="big" id="big"></div><div class="sub" id="sub"></div></div>
     <button class="ic" id="vbtn" title="Velvet">👑</button><button class="ic" id="qbtn" title="迪爾茨和馬斯洛是什麼">？</button>
   </div>
   <div class="cap" id="cap"></div>
-  <div class="sub" id="sub"></div>
 </header>
 <main><iframe id="fr" title="內容"></iframe></main>
 <div class="ov" id="ov"><div class="box" id="box"></div></div>
@@ -109,6 +113,6 @@ $("qbtn").onclick=()=>modal(`<h3>這四頁怎麼讀</h3>
 <p>地基不穩，就先補地基，不要硬往上爬。</p>
 <table><tr><th>分頁</th><th>迪爾茨</th><th>馬斯洛</th></tr><tr><td>身份</td><td>使命・身份</td><td>自我實現</td></tr><tr><td>信念</td><td>信念與價值</td><td>尊重・愛與歸屬</td></tr><tr><td>行動</td><td>能力・行為</td><td>每天照顧好自己</td></tr><tr><td>地基</td><td>環境</td><td>生理・安全</td></tr></table>`);
 draw();go();
-const PAGE_V="202612060210";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612061250";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

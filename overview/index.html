@@ -122,6 +122,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .dsum div{display:flex;align-items:center;gap:6px;padding:4px 0}.dsum i{width:9px;height:9px;border-radius:50%}.dsum span{margin-left:auto;font-variant-numeric:tabular-nums}
 .dsum .dtot{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:700}
 .hint2{font-size:12px;color:var(--muted);margin:10px 0 0}
+/* 12/6 五：日＝幾種日子並排 */
+.dbody{grid-template-columns:minmax(0,1fr) 240px}
+.dscroll{overflow-x:auto}
+.dtb{table-layout:auto}.dtb th{width:auto}.dtb tr>th:first-child{width:44px}
+.dtb td,.dtb th{height:auto;padding:5px 4px;vertical-align:top}.dtb tr:first-child th{border-top:0;padding-bottom:6px}
+.dtb td{min-width:150px}
+.dtn{width:100%;font:inherit;font-size:14px;font-weight:700;border:0;background:var(--soft);border-radius:8px;padding:6px 8px;cursor:pointer;color:var(--ink)}
+.dadd{width:40px}.dadd button{width:34px;height:34px;border:1px dashed var(--line);background:#fff;border-radius:10px;cursor:pointer;font-size:16px;color:var(--muted)}
+.dsl{height:38px;font-size:14px}
+.dx{font-size:11.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.bar{padding:4px 0;margin-bottom:6px}
+.wrap{padding-top:6px}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -223,8 +235,9 @@ document.addEventListener("click",e=>{
   const sh=e.target.closest("[data-show]");if(sh){D.show=sh.dataset.show;save();draw();return;}
   const p=e.target.closest("[data-p]");if(p){D.per=p.dataset.p;save();draw();return;}
   const it=e.target.closest(".ci,.mi");if(it){const x=ALL().find(x=>x.id===it.dataset.id);if(x.sport){D.sportOn=!D.sportOn;save();draw();rewk();return;}x.lucky?editLucky(x):edit(x);return;}
-  const dt=e.target.closest("[data-dt]");if(dt){D.dayI=+dt.dataset.dt;save();draw();return;}
-  const ds=e.target.closest("[data-dsl]");if(ds){const T=D.dayT[D.dayI||0],k=+ds.dataset.dsl;const v=prompt(T.n+"・"+DSLOT[k],T.s[k]);if(v!==null){T.s[k]=v.trim();save();draw();}return;}
+  const ds=e.target.closest("[data-dsl]");if(ds){const [j,k]=ds.dataset.dsl.split("-").map(Number),T=D.dayT[j];const v=prompt(T.n+"・"+DSLOT[k],T.s[k]||"");if(v!==null){T.s[k]=v.trim();save();draw();}return;}
+  const dn=e.target.closest("[data-dtn]");if(dn){const j=+dn.dataset.dtn,T=D.dayT[j];const v=prompt("改名字（清空就是刪掉這種日子）",T.n);if(v!==null){if(v.trim())T.n=v.trim();else if(D.dayT.length>1)D.dayT.splice(j,1);save();draw();}return;}
+  const dd=e.target.closest("[data-dadd]");if(dd){const v=prompt("新的一種日子叫什麼？（例如：重訓日、HH 日）","");if(v&&v.trim()){D.dayT.push({n:v.trim(),s:["Yoga","","","","Yoga"],lk:DAYT0[0].lk.slice(),sp:["","","","",""]});save();draw();}return;}
   const a=e.target.closest("[data-add]");if(a){edit({id:"i"+Date.now(),g:a.dataset.add,n:"",m:0,mu:"m",h:0,hu:"w",_new:1});return;}
   if(e.target.id==="ov")$("ov").classList.remove("on");});
 const usel=(id,v)=>`<select id="${id}">${Object.entries(UNIT).map(([k,u])=>`<option value="${k}"${k===v?" selected":""}>${u[0]}</option>`).join("")}</select>`;
@@ -266,12 +279,12 @@ const DSLOT=["起床","早","中","晚","睡前"];
 const DAYT0=[{n:"上班日",s:["Yoga","國泰","國泰","Vocal","Yoga"],lk:["尿尿・早餐 15 分","出門前散步 20 分","⚠️ 午餐要有人幫忙","出門前散步 20 分","晚餐・梳毛・刷牙 20 分"],sp:["","","","",""]},
  {n:"合唱日",s:["Yoga","Chorus","","Vocal","Yoga"],lk:["尿尿・早餐 15 分","散步 20 分","洗澡・剪指甲 1 小時","出門前散步 20 分","晚餐・梳毛・刷牙 20 分"],sp:["","","有氧 40 分","",""]},
  {n:"休息日",s:["Yoga","洗衣貓","","Rest","Yoga"],lk:["尿尿・早餐 15 分","散步 20 分＋洗狗墊 30 分","午餐・尿尿 10 分","散步＋玩 40 分","晚餐・梳毛・刷牙 20 分"],sp:["","","團課 1 小時","",""]}];
-function dayHTML(){if(!D.dayT){D.dayT=JSON.parse(JSON.stringify(DAYT0));save();}const i=Math.min(D.dayI||0,D.dayT.length-1),T=D.dayT[i];const S=window.SUM||[];
-  const tabs=`<div class="dt">${D.dayT.map((t,j)=>`<button data-dt="${j}" aria-pressed="${j===i}">${esc(t.n)}</button>`).join("")}</div>`;
-  const rows=DSLOT.map((sl,k)=>`<tr><th>${sl}</th><td><button class="dsl" data-dsl="${k}">${esc(T.s[k])||'<span class="dim">＋</span>'}</button></td><td class="dx${D.luckyOn?"":" hid"}">${T.lk[k]?"🐶 "+esc(T.lk[k]):""}</td><td class="dx sp${D.sportOn?"":" hid"}">${T.sp[k]?"🏋️ "+esc(T.sp[k]):""}</td></tr>`).join("");
+function dayHTML(){if(!D.dayT){D.dayT=JSON.parse(JSON.stringify(DAYT0));save();}const DT=D.dayT;const S=window.SUM||[];
+  const head=`<tr><th></th>${DT.map((t,j)=>`<th><button class="dtn" data-dtn="${j}">${esc(t.n)}</button></th>`).join("")}<th class="dadd"><button data-dadd title="加一種日子">＋</button></th></tr>`;
+  const rows=DSLOT.map((sl,k)=>`<tr><th>${sl}</th>${DT.map((T,j)=>`<td><button class="dsl" data-dsl="${j}-${k}">${esc(T.s[k]||"")||'<span class="dim">＋</span>'}</button><div class="dx${D.luckyOn?"":" hid"}">${T.lk&&T.lk[k]?"🐶 "+esc(T.lk[k]):"&nbsp;"}</div><div class="dx sp${D.sportOn?"":" hid"}">${T.sp&&T.sp[k]?"🏋️ "+esc(T.sp[k]):"&nbsp;"}</div></td>`).join("")}<td></td></tr>`).join("");
   const TH=S.reduce((a,x)=>a+x.h,0),TM=S.reduce((a,x)=>a+x.m,0);
-  const side=`<div class="dsum"><b>這一天</b>${S.map(x=>`<div><i style="background:${x.col}"></i>${x.n.replace(/^\S+\s/,"")}<span>${fh(x.h)}・${x.m?fm(x.m)+" 元":"—"}</span></div>`).join("")}<div class="dtot">合計<span>${fh(TH)}・${TM?fm(TM)+" 元":"—"}</span></div></div>`;
-  return `<div class="day">${tabs}<div class="dbody"><table class="dtb">${rows}</table>${side}</div><p class="hint2">三個模板不跟著星期幾跳；點時段可以改。</p></div>`;}
+  const side=`<div class="dsum"><b>平均一天</b>${S.map(x=>`<div><i style="background:${x.col}"></i>${x.n.replace(/^\S+\s/,"")}<span>${fh(x.h)}・${x.m?fm(x.m)+" 元":"—"}</span></div>`).join("")}<div class="dtot">合計<span>${fh(TH)}・${TM?fm(TM)+" 元":"—"}</span></div></div>`;
+  return `<div class="day"><div class="dbody"><div class="dscroll"><table class="dtb">${head}${rows}</table></div>${side}</div><p class="hint2">幾種基本的日子並排；點格子改內容，點名字改名字或刪掉，＋加一種。</p></div>`;}
 function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");if(D.per==="d"){embKey="d";box.innerHTML=dayHTML();return;}const L=EMBS[D.per]||[];const key=D.per;
   if(embKey===key&&box.children.length===L.length)return;embKey=key;
   box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206g${h}" title="${t}"></iframe>`).join("");
@@ -280,6 +293,6 @@ function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" dat
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612061300";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612061310";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

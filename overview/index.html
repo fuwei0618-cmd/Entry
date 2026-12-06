@@ -207,6 +207,7 @@ if(!D.pilaMig){[
  {n:"物理治療",desc:"",m:800,mu:"m",h:0,hu:"w",vt:"t",part:"體態",k:"pre"}
 ].forEach((x,i)=>D.items.push(Object.assign({id:"p"+i,g:"v"},x)));D.pilaMig=1;}
 if(!D.yssMig){D.items.push({id:"yss",g:"v",n:"飲食管理",m:0,mu:"m",h:3,hu:"w",note:"週日上午",vt:"n",part:"身材",sp:""});(D.dayT||[]).forEach(t=>t.s=t.s.map(v=>v==="洗衣貓"?"衣食時貓":v));D.yssMig=1;}
+if(location.hash==="#v"){D.og="v";}
 if(!D.foodMig){D.items.forEach(x=>{if(x.id==="yss")x.n="飲食管理";});D.foodMig=1;}
 if(!D.spMig){const G={glam:["妝髮","穿搭","頭髮日常","吹風機","三面鏡腳架","假人頭"],spa:["保養（早晚）","養髮（看診＋藥）","正顎分期","醫美","半永久","保健食品"],gym:["WorldGym 月費","教練課","HH 課程","自主拉筋・放鬆（Yoga）","皮拉提斯團課","物理治療"]};D.items.forEach(x=>{if(x.g!=="v"||x.sp)return;for(const[k,ns]of Object.entries(G))if(ns.includes(x.n))x.sp=k;});D.spMig=1;}
 if(!D.vtMig){const M={"正顎分期":["t","臉"],"養髮（看診＋藥）":["t","頭髮"],"WorldGym 月費":["n","體態"],"教練課":["n","體態"],"HH 課程":["n","體態"],"吹風機":["n","頭髮"],"三面鏡腳架":["n","頭髮"],"假人頭":["n","頭髮"]};D.items.forEach(x=>{const v=M[x.n];if(x.g==="v"){x.vt=x.vt||(v?v[0]:"n");if(v&&!x.part)x.part=v[1];}});D.vtMig=1;}
@@ -319,7 +320,7 @@ function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" dat
     const fit=()=>{try{const h=f.contentDocument.getElementById("app").scrollHeight;if(h>50)f.style.height=(h+8)+"px";}catch(e){}};
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
-draw();
-const PAGE_V="202612061345";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
+const PAGE_V="202612061355";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

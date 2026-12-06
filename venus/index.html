@@ -168,6 +168,10 @@ textarea{font:inherit;font-size:15px;min-height:70px;border-radius:12px;border:1
 .beat{transform-box:fill-box;transform-origin:center;animation:beat 3.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.beat{animation:none}}
 .tb2{display:flex;gap:8px;position:absolute;right:0;top:26px}.tb2 a{text-decoration:none;color:#3A2F27;background:#FFFCF6;border:1px solid #E6DCCD;border-radius:999px;padding:5px 14px;font-size:13.5px;font-weight:600}
+.doors{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.doors button{height:40px;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;border:1px solid #E6DCCD;background:#FFFCF6;color:#3A2F27;border-radius:10px;padding:0 12px;cursor:pointer}.doors button small{font-size:11px;color:#8A7B6C}.doors button[aria-pressed="true"]{background:#3A2F27;color:#FFFCF6;border-color:#3A2F27}.doors button[aria-pressed="true"] small{color:#E6DCCD}
+.dleg{font-size:12px;color:#8A7B6C;margin-left:6px;display:inline-flex;align-items:center;gap:4px}
+.hasd{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6E8B5E;margin-left:3px;vertical-align:3px}
+.it.dd{opacity:.2}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><filter id="mw" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale=".9"/></filter></svg>
 <button class="back" id="back">← Venus</button>
@@ -335,7 +339,7 @@ function render(){
     if(!TM)u+=`<button class="hot R lay${on?" on":""}" data-sel="${k}" style="left:${x}px;top:${y}px;--c:${c}"><span class="b" style="background:${c};border-color:#fff;width:46px;height:46px">${ii>=0?ic(ii,"#fff",24):mi("體態","#fff",26)}</span><span class="w" style="font-size:20px;background:${c};color:#fff">${n}</span></button>`;});
   PARTS.forEach((p,i)=>{const [bx,by]=bpos(i);
     if(!TM)u+=`<button class="hot R pt${sel===p.k?" on":""}${sel&&sel!==p.k&&isP?" dim":""}" data-sel="${p.k}" style="left:${bx}px;top:${by}px"><span class="b pb">${pimg(p.k,50)}</span><span class="w">${p.n}</span></button>`;});
-  u+=`<header class="hd"><div class="kick">維納斯的桌子</div><h1>身<i>・</i>心<i>・</i>靈</h1><p>身上每個部位，可以<b>養</b>，讓它本身變好；也可以<b>修</b>，讓它看起來不同。<br>兩種都分<b>自然</b>和<b>科技</b>。身和心顧好了，靈會自己散出來。</p><div class="tb2"><a href="${E}dream/?vg=1#week">🗓 日程 ›</a><a href="${E}overview/">💰 預算 ›</a></div></header>`;
+  u+=`<header class="hd"><div class="kick">維納斯的桌子</div><h1>身<i>・</i>心<i>・</i>靈</h1><p>身上每個部位，可以<b>養</b>，讓它本身變好；也可以<b>修</b>，讓它看起來不同。<br>兩種都分<b>自然</b>和<b>科技</b>。身和心顧好了，靈會自己散出來。</p><div class="tb2"><a href="${E}dream/?vg=1#week">🗓 日程 ›</a><a href="${E}overview/#v">💰 預算 ›</a></div></header>`;
   u+=`<div class="panel">${table()}</div>`;
   const fn=S.focus==="heart"?"心":S.focus==="style"||S.focus==="soul"?"靈":PI[S.focus]||"還沒選";
   u+=`<div class="strip"><span>本月重點：<b style="color:#FFE7C2">${fn}</b></span><a href="${E}overview/" style="opacity:.85;color:inherit">預算 ›</a></div>`;
@@ -350,13 +354,24 @@ function render(){
   document.querySelectorAll("[data-food]").forEach(b=>b.onclick=e=>{e.stopPropagation();openFood();});
   document.querySelectorAll("[data-quad]").forEach(b=>b.onclick=e=>{e.stopPropagation();openQ();});
   document.querySelectorAll("[data-tech]").forEach(b=>b.onclick=e=>{e.stopPropagation();openT(b.dataset.tech);});
+  document.querySelectorAll("[data-door]").forEach(b=>b.onclick=e=>{e.stopPropagation();S.door=b.dataset.door;save();render();});
   document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.pick;if(S.pick[k])delete S.pick[k];else S.pick[k]=1;save();render();});
 }
 function irk(p,w){return "";const L=partItems(p.k),i=L.findIndex(t=>t.n===w||(t.names||[]).includes(w)||tShort(t)===w);if(i<0)return "";const t=L[i];return `<b class="ir" style="background:${isNat(t)?"#7E8E5E":"#8E2B2B"}">${i+1}</b>`;}
+/* 12/6：三個門＋哪些已經有工具。門：梳化間 glam、保養廠 spa、健身房 gym */
+const DOORS=[["all","全部"],["glam","💄 梳化間"],["spa","🧴 保養廠"],["gym","🏋️ 健身房"]];
+const GLAM=["髮型","編髮","彩妝","底妝","香氛","穿搭","美甲","燙髮","接髮","修身衣"],GYM=["運動","伸展","皮拉提斯","高跟鞋"];
+const doorOf=w=>GLAM.includes(w)?"glam":GYM.includes(w)?"gym":"spa";
+const HAS={"髮型":"妝台","編髮":"妝台","彩妝":"妝台","底妝":"底妝筆記","香氛":"香氛筆記","穿搭":"衣櫥","飲食":"想吃對照表","運動":"健身房","伸展":"健身房","高跟鞋":"HH","正顎":"正顎手冊"};
+const dim=w=>{const d=S.door||"all";return d!=="all"&&doorOf(w)!==d?" dd":"";};
+const hasT=w=>HAS[w]?`<i class="hasd" title="已經有：${HAS[w]}"></i>`:"";
+function doorBar(){const all=[];PARTS.forEach(p=>["yn","xn","yt","xt"].forEach(q=>(p[q]||"").split("、").filter(Boolean).forEach(w=>all.push(w.replace("*","")))));
+  const st=k=>{const L=k==="all"?all:all.filter(w=>doorOf(w)===k),h=L.filter(w=>HAS[w]).length;return `已有 ${h}・待整理 ${L.length-h}`;};
+  return `<div class="doors">${DOORS.map(([k,n])=>`<button data-door="${k}" aria-pressed="${(S.door||"all")===k}">${n}<small>${st(k)}</small></button>`).join("")}<span class="dleg"><i class="hasd"></i>已經有工具</span></div>`;}
 function items(p,q){if(!p[q])return `<span style="color:#C0B0A0">—</span>`;return p[q].split("、").map(w=>{const lt=w.endsWith("*");w=w.replace("*","");const k=p.k+":"+q+":"+w;
   let t=(q==="yt"||q==="xt")?tByName(w):null;if(t&&t.part!==p.k)t=null;
-  if(t){const st=TS[t.id]||0;return `<span class="it tk${lt?" lt":""}${st>=3?" on":""}${TM&&(TM==="value"?tier(t)==="best":t.when===TM)?" hl":""}" data-tech="${t.id}" title="${STAT[st]}">${irk(p,w)}${w}${lt?"<sup>後</sup>":""}</span>`;}
-  return `<span class="it${lt?" lt":""}${S.pick[k]?" on":""}" data-pick="${k}"${lt?' title="正顎後"':""}>${irk(p,w)}${w}${lt?"<sup>後</sup>":""}</span>`}).join("、");}
+  if(t){const st=TS[t.id]||0;return `<span class="it tk${dim(w)}${lt?" lt":""}${st>=3?" on":""}${TM&&(TM==="value"?tier(t)==="best":t.when===TM)?" hl":""}" data-tech="${t.id}" title="${STAT[st]}">${irk(p,w)}${w}${hasT(w)}${lt?"<sup>後</sup>":""}</span>`;}
+  return `<span class="it${dim(w)}${lt?" lt":""}${S.pick[k]?" on":""}" data-pick="${k}"${lt?' title="正顎後"':""}>${irk(p,w)}${w}${hasT(w)}${lt?"<sup>後</sup>":""}</span>`}).join("、");}
 const FOOD=[["想吃甜的","缺覺","先去睡 20 分鐘"],["想吃鹹的、炸的","壓力大","喝點淡鹽水，散步 5 分鐘"],["想喝冰的","缺水","喝一杯溫水",'如果是很常想<b>嚼冰塊</b>，比較常見的原因是<b>缺鐵</b>。缺鐵也會掉髮，看皮膚科時可以問要不要驗鐵蛋白。'],["想吃撐、想吃澱粉","心裡空","找人聊聊天"],["想喝奶茶","缺獎勵","換一種不是吃的方式犒賞自己"],["半夜想吃宵夜","白天缺蛋白質","晚餐多加一顆蛋或一份肉"]];
 function openFood(){$("dbox").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="serif" style="font-size:30px">想吃東西＝身體在報警</div><div style="font-size:13.5px;color:#8A6E4B;margin-top:4px">身材・自然養・飲食　先看懂身體在說什麼，再決定要不要吃</div></div><button id="x" aria-label="關閉" style="width:44px;height:44px;border-radius:50%;border:1px solid #D8C6B4;background:#fff;font-size:18px;flex:none">✕</button></div>
   <div class="fd">${FOOD.map(([a,b,c,n],i)=>`<div class="fr"><b class="fn">${i+1}</b><div><div class="fa">${a}<span>→ ${b}</span></div><div class="fc">${c}</div>${n?`<div class="fx">${n}</div>`:""}</div></div>`).join("")}</div>
@@ -384,7 +399,7 @@ function table(){
     return `<div class="cd${sel===k?" on":""}" data-sel="${k}" role="button" tabindex="0"><span class="ch"><span class="big" style="background:${c}">${ic(ii,"#fff",22)}</span><span><b>${r.n}</b><small>${cap}${k==="heart"?"・禱告、信念":""}</small></span><span class="nt">${nt?"今天寫了 ✓":"今天一句 ›"}</span></span>${k==="soul"?`<span class="six">${SIX.map(([g,se,fe,wh],j)=>`<span class="sx${j===5?" yi":""}"><b>${g}</b><i>${se}</i><em>${fe}</em><span>${wh}</span></span>`).join("")}</span>`:`<span class="tgs">${sub(r)}</span>`}<span class="how">${r.how}</span>${k==="heart"?`<span class="cl"><a class="ln" href="${E}temple/">禱告房 ›</a><a class="ln" href="${E}bedside/#all">Addiction ›</a></span>`:""}</div>`;};
   return `<section class="sb">
     
-    <div class="mx">
+    ${doorBar()}<div class="mx">
       <div class="sh2"><span class="big" style="background:#AE7552">${mi("體態","#fff",22)}</span><span><b>身</b><small>摸得到的你</small></span></div><div class="mh n" style="grid-column:span 2">${qi("yn","#7A5A40",16)}自然</div><div class="mh t" style="grid-column:span 2">${qi("yt","#7A5A40",16)}科技<button class="ln hd2" data-tm style="cursor:pointer">${TM?"收起":"畫在身上"}</button><a class="ln" href="tech.html">筆記 ›</a></div>
       <div class="ms n">養</div><div class="ms n">修</div><div class="ms t">養</div><div class="ms t">修</div>
       ${PARTS.map(p=>`<div class="pr${sel===p.k?" on":""}" data-sel="${p.k}"><b class="prk" title="性價比第 ${PRANK.findIndex(x=>x[0]===p.k)+1} 名">${PRANK.findIndex(x=>x[0]===p.k)+1}</b>${pimg(p.k,46)}<span><b>${p.n}</b><small class="cap${p.k==="shape"||p.k==="pose"?" nv":""}">${p.cap}</small></span></div><div class="c n${sel===p.k?" on":""}">${items(p,"yn")}${lk(p.k+":yn")}</div><div class="c n${sel===p.k?" on":""}">${items(p,"xn")}${lk(p.k+":xn")}</div><div class="c t${sel===p.k?" on":""}">${items(p,"yt")}</div><div class="c t${sel===p.k?" on":""}">${items(p,"xt")}</div>`).join("")}
@@ -409,5 +424,6 @@ function fit(){const s=Math.min(innerWidth/1680,innerHeight/944);$("stage").styl
 addEventListener("resize",fit);render();fit();
 if(QS.get("item"))openT(QS.get("item"));
 $("back").onclick=()=>{location.href="../scenes/?s=beauty";};
+const PAGE_V="202612061355";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

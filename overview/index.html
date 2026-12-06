@@ -154,6 +154,28 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .sg.on{background:var(--soft)}
 .det{margin-top:10px;scroll-margin-top:56px}.det .col{border-radius:14px}
 @media (max-width:1100px){.sg i{display:none}}
+/* 12/6 八：全部壓進一個畫面——上半是週期內容（自動縮放），下半四欄全開（各自捲） */
+html,body{height:100%;overflow:hidden}
+.wrap{max-width:none;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:4px 10px 8px}
+.back,.note,#tot{display:none!important}
+.bar{flex:none;position:static;box-shadow:none;margin:0 0 4px;padding:2px 0}
+#wkbox{flex:1 1 46%;min-height:0;height:auto;display:flex;gap:6px;overflow:hidden;margin:0;padding:0;border-radius:12px}
+#wkbox iframe{flex:1 1 0;min-width:0;height:100%!important;margin:0;border-radius:0}
+#rows{flex:1 1 54%;min-height:0;display:grid;grid-template-columns:1fr 1fr 1fr 2.4fr;gap:6px;margin-top:6px}
+#rows .col{min-height:0;overflow:auto;border-radius:12px}#rows .col.cv{grid-column:auto;order:1}
+@media (max-width:900px){#rows{grid-template-columns:1fr 1fr 1fr}#rows .col.cv{grid-column:1/-1}}
+.ch{padding:6px 8px 4px;border-top-width:4px}.ch .n{font-size:13px}.ch .tt{margin-top:2px;font-size:12px}.ch .tt b{font-size:13px}
+.cl2{padding:2px 6px 4px;gap:4px}
+.mi{width:112px;height:50px;padding:3px 6px;border-radius:8px}.mi .mn{font-size:12px}.mi .mv{font-size:10.5px}.mi .mo{font-size:9.5px}
+.col .add{padding:2px 8px 6px;font-size:12px}
+.vsp{padding:0 8px 4px;gap:4px}.vsp button{height:28px;font-size:12px;padding:0 8px}.vsp button small{font-size:10px}
+.vm{width:calc(100% - 12px);margin:0 6px 4px}.vm th,.vm td{padding:3px 2px}.vm thead th{font-size:12px}.vm thead th:first-child{width:62px}.vm tbody th{font-size:12px}.vm th small{font-size:9.5px}
+.vm td>.mw{gap:4px}
+.day{padding:6px 8px}
+#rows{grid-template-columns:.8fr .8fr 1.25fr 3fr}
+#rows .cv .mi{width:118px;height:40px;padding:2px 6px}#rows .cv .mi .mv,#rows .cv .mi .mo{display:inline;font-size:10px}#rows .cv .mi .mo:before{content:" ｜"}
+#rows .vm tbody th small{display:none}
+#rows .cv .mi{white-space:nowrap;text-overflow:ellipsis;line-height:1.35}#rows .cv .mi .mn{margin-bottom:1px}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -239,7 +261,7 @@ function draw(){
   $("pies").innerHTML=mpie(sum.map(s=>[s.col,s.h]),"時間",TH?fh(TH):"—")+mpie(sum.map(s=>[s.col,s.m]),"錢",TM?fm(TM)+" 元":"—");
   const og=D.og||"";const COLH=s=>`<div class="col${s.k==="v"?" cv":""}"><div class="ch" style="border-top-color:${s.col}"><div class="n">${s.n}</div><div class="tt"><span>時間 <b>${fh(s.h)}</b></span><span>錢 <b>${s.m?fm(s.m):"—"}</b></span></div></div>
    ${s.k==="v"?VMAT(s.L):`<div class="mw cl2">${s.L.map(IT2).join("")}</div>`}<button class="add" data-add="${s.k}">＋ 加一項</button></div>`;
-  $("rows").innerHTML=`<div class="strip">${sum.map(s=>`<button class="sg${og===s.k?" on":""}" data-og="${s.k}" style="--c:${s.col}"><b>${s.n.replace(/\s\S+殿・/," ")}</b><span>時間 <em>${fh(s.h)}</em></span><span>錢 <em>${s.m?fm(s.m)+" 元":"—"}</em></span><i>${og===s.k?"收起 ▴":"細項 ▾"}</i></button>`).join("")}</div>`+(og?`<div class="det">${COLH(sum.find(s=>s.k===og))}</div>`:"");document.querySelector(".note").style.display=og?"":"none";
+  $("rows").innerHTML=sum.map(COLH).join("");
   window.SUM=sum;__tot(TH,TM,pn);}
 /* 12/6：維納斯＝縱向部位 × 橫向自然／科技（跟維納斯的桌子一樣），上面可以只看梳化、保養或健身 */
 const SPACE={glam:"💄 梳化",spa:"🧴 保養",gym:"🏋️ 健身"};
@@ -274,7 +296,7 @@ function editLucky(x){
   $("ek").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kk=b.dataset.k;$("ek").querySelectorAll("[data-k]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ecan").onclick=()=>$("ov").classList.remove("on");
   $("eok").onclick=()=>{D.luckyOn=kk==="on";save();draw();rewk();$("ov").classList.remove("on");};}
-function rewk(){document.querySelectorAll("#wkbox iframe").forEach(f=>{try{f.contentWindow.render();}catch(e){}});}
+function rewk(){document.querySelectorAll("#wkbox iframe").forEach(f=>{try{f.contentWindow.render();}catch(e){}setTimeout(()=>zfit(f),100);});}
 function edit(x){
   $("box").innerHTML=`<h3>${x._new?"加一項":"改這一項"}</h3>
    <label>名稱</label><input class="full" id="en" value="${esc(x.n)}">
@@ -313,14 +335,17 @@ function dayHTML(){if(!D.dayT){D.dayT=JSON.parse(JSON.stringify(DAYT0));save();}
   const TH=S.reduce((a,x)=>a+x.h,0),TM=S.reduce((a,x)=>a+x.m,0);
   const side=`<div class="dsum"><b>平均一天</b>${S.map(x=>`<div><i style="background:${x.col}"></i>${x.n.replace(/^\S+\s/,"")}<span>${fh(x.h)}・${x.m?fm(x.m)+" 元":"—"}</span></div>`).join("")}<div class="dtot">合計<span>${fh(TH)}・${TM?fm(TM)+" 元":"—"}</span></div></div>`;
   return `<div class="day"><div class="dbody"><div class="dscroll"><table class="dtb">${head}${rows}</table></div>${side}</div><p class="hint2">幾種基本的日子並排；點格子改內容，點名字改名字或刪掉，＋加一種。</p></div>`;}
-function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");if(D.per==="d"){embKey="d";box.innerHTML=dayHTML();return;}const L=EMBS[D.per]||[];const key=D.per;
+function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");if(D.per==="d"){embKey="d";box.innerHTML=dayHTML();requestAnimationFrame(dfit);return;}const L=EMBS[D.per]||[];const key=D.per;
   if(embKey===key&&box.children.length===L.length)return;embKey=key;
-  box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206h${h}" title="${t}"></iframe>`).join("");
+  box.innerHTML=L.map(([m,t,h])=>`<iframe src="../dream/?embed=${m}&v=1206i${h}" title="${t}"></iframe>`).join("");
   box.querySelectorAll("iframe").forEach(f=>{
-    const fit=()=>{try{const h=f.contentDocument.getElementById("app").scrollHeight;if(h>50)f.style.height=(h+8)+"px";}catch(e){}};
-    f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
+    f.addEventListener("load",()=>{zfit(f);setTimeout(()=>zfit(f),600);setTimeout(()=>zfit(f),1500);});});}
+/* 12/6：一頁視圖——上面那塊整個縮到剛好放得下，不用捲 */
+function zfit(f){try{const d=f.contentDocument,h=d.documentElement,a=d.getElementById("app");h.style.zoom=1;h.style.overflow="hidden";const need=a.scrollHeight+6,needW=Math.max(a.scrollWidth,d.body.scrollWidth,...[...d.querySelectorAll(".board,.crow")].map(e=>e.scrollWidth+32));h.style.zoom=Math.min(1,f.clientHeight/need,f.clientWidth/needW);}catch(e){}}
+function dfit(){const box=$("wkbox"),d=box.querySelector(".day");if(!d)return;d.style.zoom=1;const z=Math.min(1,box.clientHeight/(d.scrollHeight+4));d.style.zoom=z;}
+addEventListener("resize",()=>{document.querySelectorAll("#wkbox iframe").forEach(zfit);dfit();});
 const _draw=draw;draw=function(){_draw();week();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612061355";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612061430";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

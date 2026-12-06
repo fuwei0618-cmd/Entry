@@ -347,7 +347,7 @@ function render(){
     if(!TM)u+=`<button class="hot R lay${on?" on":""}" data-sel="${k}" style="left:${x}px;top:${y}px;--c:${c}"><span class="b" style="background:${c};border-color:#fff;width:46px;height:46px">${ii>=0?ic(ii,"#fff",24):mi("體態","#fff",26)}</span><span class="w" style="font-size:20px;background:${c};color:#fff">${n}</span></button>`;});
   PARTS.forEach((p,i)=>{const [bx,by]=bpos(i);
     if(!TM)u+=`<button class="hot R pt${sel===p.k?" on":""}${sel&&sel!==p.k&&isP?" dim":""}" data-sel="${p.k}" style="left:${bx}px;top:${by}px"><span class="b pb">${pimg(p.k,50)}</span><span class="w">${p.n}</span></button>`;});
-  u+=`<header class="hd"><div class="kick">維納斯的桌子</div><h1>身<i>・</i>心<i>・</i>靈</h1><p>身上每個部位，可以<b>養</b>，讓它本身變好；也可以<b>修</b>，讓它看起來不同。<br>兩種都分<b>自然</b>和<b>科技</b>。身和心顧好了，靈會自己散出來。</p><div class="tb2"><a href="${E}overview/?p=w">🗓 日程 ›</a><a href="${E}overview/#v">💰 預算 ›</a></div></header>`;
+  u+=`<header class="hd"><div class="kick">維納斯的桌子</div><h1>身<i>・</i>心<i>・</i>靈</h1><p>身上每個部位，可以<b>養</b>，讓它本身變好；也可以<b>修</b>，讓它看起來不同。<br>兩種都分<b>自然</b>和<b>科技</b>。身和心顧好了，靈會自己散出來。</p><div class="tb2"><a href="${E}me/?p=w">🗓 日程 ›</a><a href="${E}me/?p=w">💰 預算 ›</a></div></header>`;
   u+=`<div class="panel">${table()}</div>`;
   const fn=S.focus==="heart"?"心":S.focus==="style"||S.focus==="soul"?"靈":PI[S.focus]||"還沒選";
   u+=`<div class="strip"><span>本月重點：<b style="color:#FFE7C2">${fn}</b></span><a href="${E}overview/" style="opacity:.85;color:inherit">預算 ›</a></div>`;
@@ -434,6 +434,6 @@ function fit(){const s=Math.min(innerWidth/1680,innerHeight/944);$("stage").styl
 addEventListener("resize",fit);render();fit();
 if(QS.get("item"))openT(QS.get("item"));
 $("back").onclick=()=>{location.href="../scenes/?s=beauty";};
-const PAGE_V="202612061940";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612062015";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

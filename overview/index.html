@@ -261,6 +261,19 @@ html,body{overflow:auto}
 .nwk tr:first-child,.nwk tr.ofr,.dtb tr:first-child{height:1px}
 .nwk .chs{height:calc(100% - 30px);min-height:24px}.nwk .chp{flex:1 1 auto;height:auto;min-height:24px}
 .dtb td>.dsl{height:calc(100% - 30px);min-height:26px;max-height:64px}
+/* 12/6 十七：週改成格線排版（比例一致、服裝不會被擠出去）；日＝從週選一天來看和改 */
+.np>table{flex:none;height:auto}
+.wg{flex:1 1 auto;display:grid;gap:4px 5px;min-height:0}
+.wh{text-align:center;font-size:12px;color:var(--muted);padding:2px 0;border-radius:6px}
+.wl{font-size:12px;color:var(--muted);display:flex;align-items:center}
+.wc{display:flex;flex-direction:column;min-height:0;cursor:pointer;border-radius:6px}
+.wc .chs{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;height:auto;min-height:24px}
+.wc .chp{flex:1 1 auto;height:auto;min-height:24px;max-height:none}
+.wc.td,.wh.td{background:rgba(201,162,74,.10)}
+.wc.wo{justify-content:center}
+.wg.big .chp{font-size:14px}.wg.big .xl{font-size:12px}
+.wdp{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.wdp button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer;color:var(--ink)}.wdp button[aria-pressed="true"]{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
+.np .dsum{margin-top:6px}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -367,6 +380,7 @@ document.addEventListener("click",e=>{
   const sh=e.target.closest("[data-show]");if(sh){D.show=sh.dataset.show;save();draw();return;}
   const p=e.target.closest("[data-p]");if(p){D.per=p.dataset.p;save();draw();return;}
   const it=e.target.closest(".ci,.mi,.fc[data-id]");if(it){const x=ALL().find(x=>x.id===it.dataset.id);if(x.sport){D.sportOn=!D.sportOn;save();draw();rewk();return;}x.lucky?editLucky(x):edit(x);return;}
+  const wdb=e.target.closest("[data-wd]");if(wdb){D.wd=+wdb.dataset.wd;save();draw();return;}
   const q1=e.target.closest("[data-wslot]");if(q1){editWeek(q1.dataset.wslot);return;}
   const q2=e.target.closest("[data-wfix]");if(q2){editFix(q2.dataset.wfix);return;}
   const q3=e.target.closest("[data-wof]");if(q3){editOf(+q3.dataset.wof);return;}
@@ -438,12 +452,20 @@ const SPW={top:[],bot:[],0:[],1:["HH 1.5 小時（還沒決定）","","","","","
 const xl=(lk,sp)=>`<div class="xl${D.luckyOn?"":" hid"}">${lk?"🐶 "+esc(lk):"&nbsp;"}</div><div class="xl${D.sportOn?"":" hid"}">${sp?"🏋️ "+esc(sp):"&nbsp;"}</div>`;
 const chip=(t,c,sub)=>t?`<span class="chp" style="background:${c}">${esc(t)}${sub?`<small>${esc(sub)}</small>`:""}</span>`:`<span class="chp e"></span>`;
 const head=(t,href)=>`<div class="nh"><b>${t}</b>${href?`<span class="nhh">點格子就能改</span>`:""}</div>`;
-function nWeek(){const R=DR(),W=R.week;if(!W||!W.slots)return head("一週")+`<p class="nemp">行動版還沒有一週的資料</p>`;
-  const IT=Object.fromEntries((W.items||[]).map(i=>[i.id,i]));const yi=(W.items||[]).find(i=>i.name==="Yoga");const fx=W.fix||{top:[1,1,1,1,1,1,1],bot:[1,1,1,1,1,1,1]};const td=(new Date().getDay()+6)%7;
-  const cell=(d,p)=>{const raw=W.slots[d+"-"+p];const L=(Array.isArray(raw)?raw:raw?[raw]:[]).filter(v=>v.item&&IT[v.item]);return `<td${d===td?' class="td"':""} data-wslot="${d}-${p}"><div class="chs">${L.length?L.map(v=>chip(IT[v.item].name,icol(IT[v.item]),v.time||"")).join(""):chip("")}</div>${xl(LKW[p][d],SPW[p][d])}</td>`;};
-  const fixr=(lab,w,k)=>`<tr><th>${lab}</th>${DAYS7.map((_,d)=>`<td${d===td?' class="td"':""} data-wfix="${w}-${d}">${fx[w]&&fx[w][d]===0?chip(""):chip("Yoga",CRC.venus)}${xl(LKW[k][d],"")}</td>`).join("")}</tr>`;
+function wkGrid(days,big){const R=DR(),W=R.week;if(!W||!W.slots)return `<p class="nemp">行動版還沒有一週的資料</p>`;
+  const IT=Object.fromEntries((W.items||[]).map(i=>[i.id,i]));const yi=(W.items||[]).find(i=>i.name==="Yoga");const fx=W.fix||{};const td=(new Date().getDay()+6)%7;
+  const T=d=>d===td?" td":"";
+  const cell=(d,p)=>{const raw=W.slots[d+"-"+p];const L=(Array.isArray(raw)?raw:raw?[raw]:[]).filter(v=>v.item&&IT[v.item]);return `<div class="wc${T(d)}" data-wslot="${d}-${p}"><div class="chs">${L.length?L.map(v=>chip(IT[v.item].name,icol(IT[v.item]),v.time||"")).join(""):chip("")}</div>${xl(LKW[p][d],SPW[p][d])}</div>`;};
+  const fixc=(w,d)=>`<div class="wc${T(d)}" data-wfix="${w}-${d}"><div class="chs">${fx[w]&&fx[w][d]===0?chip(""):chip("Yoga",CRC.venus)}</div>${xl(LKW[w][d],"")}</div>`;
   const OF={"正裝":"#3A2F27","運動服":"#DCE8DA","休閒":"#F3E6C8"};
-  return head("標準一週","../dream/#week")+`<table class="nwk"><tr><th></th>${DAYS7.map((d,i)=>`<th${i===td?' class="td"':""}>${d}</th>`).join("")}</tr>${yi?fixr("起床","top","top"):""}${["早","中","晚"].map((pt,p)=>`<tr><th>${pt}</th>${DAYS7.map((_,d)=>cell(d,p)).join("")}</tr>`).join("")}${yi?fixr("睡前","bot","bot"):""}<tr class="ofr"><th>服裝</th>${DAYS7.map((_,d)=>{const o=(W.outfit||[])[d]||"";return `<td${d===td?' class="td"':""} data-wof="${d}"><span class="of" style="background:${OF[o]||"transparent"};color:${o==="正裝"?"#FFFCF6":"var(--ink)"}">${esc(o||"—")}</span></td>`;}).join("")}</tr></table>`;}
+  const rows=[];if(yi)rows.push(["起床",d=>fixc("top",d),".7fr"]);["早","中","晚"].forEach((n,p)=>rows.push([n,d=>cell(d,p),"1fr"]));if(yi)rows.push(["睡前",d=>fixc("bot",d),".7fr"]);
+  const cols=`46px repeat(${days.length},minmax(0,1fr))`,rws=`auto ${rows.map(r=>`minmax(min-content,${r[2]})`).join(" ")} auto`;
+  return `<div class="wg${big?" big":""}" style="grid-template-columns:${cols};grid-template-rows:${rws}"><div></div>${days.map(d=>`<div class="wh${T(d)}">${DAYS7[d]}</div>`).join("")}${rows.map(r=>`<div class="wl">${r[0]}</div>${days.map(d=>r[1](d)).join("")}`).join("")}<div class="wl">服裝</div>${days.map(d=>{const o=(W.outfit||[])[d]||"";return `<div class="wc wo${T(d)}" data-wof="${d}"><span class="of" style="background:${OF[o]||"transparent"};color:${o==="正裝"?"#FFFCF6":"var(--ink)"}">${esc(o||"—")}</span></div>`;}).join("")}</div>`;}
+function nWeek(){return head("標準一週",1)+wkGrid([0,1,2,3,4,5,6]);}
+function nDay(){const td=(new Date().getDay()+6)%7;const d=D.wd==null?td:D.wd;const S=window.SUM||[];const TH=S.reduce((a,x)=>a+x.h,0),TM=S.reduce((a,x)=>a+x.m,0);
+  const pick=`<div class="wdp">${DAYS7.map((n,i)=>`<button data-wd="${i}" aria-pressed="${i===d}">週${n}${i===td?"・今天":""}</button>`).join("")}</div>`;
+  const sum=`<div class="dsum"><b>平均一天</b>${S.map(x=>`<div><i style="background:${x.col}"></i>${x.n.replace(/^\S+\s/,"")}<span>${fh(x.h)}・${x.m?fm(x.m)+" 元":"—"}</span></div>`).join("")}<div class="dtot">合計<span>${fh(TH)}・${TM?fm(TM)+" 元":"—"}</span></div></div>`;
+  return head("這一天",1)+pick+wkGrid([d],1)+sum;}
 const GP=[["teresa","🎤","Teresa"],["sales","💰","Chiara"],["venus","💄","維納斯"],["healer","🕯️","褓姆"],["leader","🧭","導遊"],["butler","🧑‍✈️","機長"]];
 function nGoals(idx){const R=DR(),G=R.crewGoals||{};const lab={0:"五年",4:"兩年",1:"這一季",2:"這個月"};
   return `<div class="ngl">${GP.map(([k,ic,n])=>`<div class="ngc" style="--c:${CRC[k]}"><b>${ic} ${n}</b>${idx.map(i=>`${idx.length>1?`<i>${lab[i]}</i>`:""}<p class="${(G[k]||[])[i]?"":"dim"}" data-goal="${k}-${i}">${esc((G[k]||[])[i]||"還沒寫")}</p>`).join("")}</div>`).join("")}</div>`;}
@@ -459,7 +481,7 @@ function nFive(){const R=DR(),NS=R.northStars||[],SE=R.seasons||{},F=Object.from
   return head("北極星和時間軸","../dream/#five")+stars+tl;}
 function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");box.dataset.n=0;
   const P=D.per;let h="";
-  if(P==="d")h=dayHTML();
+  if(P==="d")h=`<div class="np">${nDay()}</div>`;
   else if(P==="w")h=`<div class="np">${nWeek()}</div>`;
   else if(P==="m")h=`<div class="np">${head("這個月的目標","../dream/#crew")}${nGoals([2])}</div>`;
   else if(P==="q")h=`<div class="np">${head("這一季的目標","../dream/#crew")}${nGoals([1])}</div><div class="np">${nTwo()}</div>`;
@@ -491,6 +513,6 @@ function editSea(id){const R=DR();R.seasons=R.seasons||{};R.fish=R.fish||[];cons
   o.querySelector("#ppadd").onclick=()=>{const n=o.querySelector("#ppn").value.trim();if(!n)return;const f={id:"f"+Date.now().toString(36),name:n,kind:"trip",status:"pool"};R.fish.push(f);o.hidden=true;set(f.id);};}
 const _draw=draw;draw=function(){_draw();week();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612061955";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612062010";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

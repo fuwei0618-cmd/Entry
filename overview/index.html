@@ -110,6 +110,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 </div>
 <div class="ov" id="ov"><div class="box" id="box"></div></div>
 <script src="../../Lucky/budget.js"></script>
+<script src="../sync/origina-sync.js" data-app="overview" data-folder="Overview" data-keys="origina.overview" data-pos="br" data-offset="18"></script>
 <script>
 if(window.top!==window.self)document.documentElement.classList.add("in-frame");
 const GROUPS=[["t","🎤 媽祖殿・Teresa","#C9705A"],["c","💰 財神殿・Chiara","#A88A5C"],["v","💄 月老殿・維納斯","#B5546F"],["o","🕯️ 跟在你身邊","#8C93A8"]];
@@ -245,6 +246,6 @@ function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" dat
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612060235";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612061230";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

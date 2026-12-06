@@ -219,6 +219,15 @@ html,body{height:100%;overflow:hidden}
 .fc.off{background:var(--soft);color:#A89A8A;border-style:dashed}.fc.off small{text-decoration:line-through}.fc.add{color:var(--muted);border-style:dashed;align-self:stretch}
 @media (max-width:900px){.m2{grid-template-columns:1fr}#rows{grid-template-columns:1fr}}
 .ngl{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 12/6 十二：兩大格一樣高（以比較高的那格為準，通常是維納斯，所以切換時幾乎不跳）；下面三條緊接在下面 */
+html,body{overflow:auto}
+.wrap{height:auto;min-height:100vh;display:block}
+.m2{display:grid;align-items:stretch}
+#wkbox{height:auto;overflow:visible;display:flex;flex-direction:column}
+#wkbox>.np,#wkbox>.day{margin-bottom:6px}#wkbox>:last-child{flex:1 1 auto;margin-bottom:0}
+#vbox{overflow:visible}#vbox .col{height:100%;overflow:visible}
+#rows{margin-top:6px}
+.fl{min-height:56px}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -418,6 +427,6 @@ function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" dat
 function rewk(){}
 const _draw=draw;draw=function(){_draw();week();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612061455";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612061500";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

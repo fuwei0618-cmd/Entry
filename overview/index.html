@@ -513,13 +513,18 @@ function editDT(j){const DT=dayT(),T=DT[j],W=DR().week||{};
    o=>{const v=o.querySelector("#ppn").value.trim();if(v)T.n=v;save();draw();});
   o.querySelectorAll("[data-cp]").forEach(b=>b.onclick=e=>{e.stopPropagation();const d=+b.dataset.cp,fx=W.fix||{};const c={};[0,1,2].forEach(p=>{const raw=(W.slots||{})[d+"-"+p];const L=(Array.isArray(raw)?raw:raw?[raw]:[]).filter(v=>v.item).map(v=>({item:v.item,time:v.time}));if(L.length)c[p+1]=L;});const yi=(W.items||[]).find(i=>i.name==="Yoga");if(yi){if(!(fx.top&&fx.top[d]===0))c[0]=[{item:yi.id}];if(!(fx.bot&&fx.bot[d]===0))c[4]=[{item:yi.id}];}T.c=c;T.of=(W.outfit||[])[d]||"";T.lk=[LKW.top[d],LKW[0][d],LKW[1][d],LKW[2][d],LKW.bot[d]];T.sp=["",SPW[0][d]||"",SPW[1][d]||"",SPW[2][d]||"",""];const v=o.querySelector("#ppn").value.trim();if(v)T.n=v;o.hidden=true;save();draw();undoToast(`已從週${DAYS7[d]}複製`,()=>{});});
   const del=o.querySelector("[data-del]");if(del)del.onclick=e=>{e.stopPropagation();DT.splice(j,1);o.hidden=true;save();draw();};}
+/* 12/6：維納斯五年計畫（穿搭・飲食・運動）。這裡只看五年，排法在 venus/plan.html */
+function nVenus5(){const G=DR().crewGoals||{};let P={};try{P=JSON.parse(localStorage.getItem("origina.venus.plan.v1")||"null")||{};}catch(e){}
+  const v=(a,i,d)=>(a&&a[i])||d;
+  const L=[["💄 穿搭",v(G.venus,0,"自己的風格：軟軟的性感、100 組寫真")],["🍚 飲食",v(P.eat,0,"吃得穩：身體輕、頭髮多、皮膚亮")],["🏋️ 運動",v(G.fox,0,"皮拉提斯上到老")]];
+  return `<div class="nh"><b>維納斯五年：穿搭・飲食・運動</b><a class="nhh" href="../venus/plan.html" style="color:#8E2B2B;font-weight:600;text-decoration:none">打開五年計畫 ›</a></div><div class="ngl">${L.map(([n,t])=>`<div class="ngc" style="--c:${CRC.venus}"><b>${n}</b><p>${esc(t)}</p></div>`).join("")}</div>`;}
 function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");box.dataset.n=0;
   const P=D.per;let h="";
   if(P==="d")h=`<div class="np">${nDays()}</div>`;
   else if(P==="w")h=`<div class="np">${nWeek()}</div>`;
   else if(P==="m")h=`<div class="np">${head("這個月的目標","../dream/#crew")}${nGoals([2])}</div>`;
   else if(P==="q")h=`<div class="np">${head("這一季的目標","../dream/#crew")}${nGoals([1])}</div><div class="np">${nTwo()}</div>`;
-  else h=`<div class="np">${head("兩年、五年的目標","../dream/#crew")}${nGoals([4,0])}</div><div class="np">${nFive()}</div>`;
+  else h=`<div class="np">${head("兩年、五年的目標","../dream/#crew")}${nGoals([4,0])}</div><div class="np">${nVenus5()}</div><div class="np">${nFive()}</div>`;
   box.innerHTML=h;}
 function rewk(){}
 /* 12/6：直接在總覽改（寫回行動版的資料，一起同步） */
@@ -547,6 +552,6 @@ function editSea(id){const R=DR();R.seasons=R.seasons||{};R.fish=R.fish||[];cons
   o.querySelector("#ppadd").onclick=()=>{const n=o.querySelector("#ppn").value.trim();if(!n)return;const f={id:"f"+Date.now().toString(36),name:n,kind:"trip",status:"pool"};R.fish.push(f);o.hidden=true;set(f.id);};}
 const _draw=draw;draw=function(){_draw();week();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612062120";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612062140";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

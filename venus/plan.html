@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F0E6">
+<title>維納斯五年計畫</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+/* 12/6：穿搭・飲食・運動的五年總整理。目標跟日晷（行動版 origina.dream.v1 的 crewGoals）同一份；階段格子是這頁自己的資料。做法在三個管理頁 */
+:root{--bg:#F6F0E6;--card:#FFFCF6;--ink:#3A2F27;--muted:#8A7B6C;--line:#E6DCCD;--soft:#EFE6D8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+.back{display:inline-block;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px}
+.in-frame .back{display:none}
+.wrap{max-width:1500px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 50px}
+.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:8px 0 4px}
+.top h1{margin:0;font:700 30px "Songti TC","Noto Serif TC",serif;letter-spacing:.05em}
+.top span{color:var(--muted);font-size:14px}
+.cd{margin-left:auto;background:#3A2A24;color:#FFE7C2;border-radius:999px;padding:6px 14px;font-size:14px}
+.lead{color:var(--muted);font-size:13.5px;line-height:1.7;margin:4px 0 14px}
+.grid{display:grid;gap:6px;overflow-x:auto;padding-bottom:6px}
+.gh{font-size:12.5px;color:var(--muted);text-align:center;padding:6px 4px;line-height:1.35;border-radius:10px}
+.gh b{display:block;color:var(--ink);font-size:13.5px}
+.gh.now{background:#3A2A24;color:#E8CFA0}.gh.now b{color:#FFFCF6}
+.lane{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;border-left:5px solid}
+.lane b{font:700 19px "Songti TC",serif;display:block}
+.lane .g{font-size:13px;line-height:1.5;margin-top:4px;cursor:pointer;border-radius:6px}.lane .g:hover{background:var(--soft)}
+.lane .g small{display:block;color:var(--muted);font-size:11px}
+.lane a{display:inline-block;margin-top:8px;font-size:13px;color:#8E2B2B;font-weight:600;text-decoration:none;border:1px solid #EBD3C0;background:#FFF4E8;border-radius:999px;padding:3px 10px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 9px;font-size:13px;line-height:1.55;text-align:left;cursor:pointer;min-height:84px;white-space:pre-line}
+.cell.now{border:2px solid #3A2A24;background:#FFFBF2}
+.cell.past{opacity:.55}
+.cell:hover{background:#FFF8EE}
+.sec{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:820px){.sec{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;border-top:5px solid}
+.box h3{margin:0 0 6px;font:700 17px "Songti TC",serif}
+.box p{margin:4px 0;font-size:13.5px;line-height:1.6}.box p i{font-style:normal;color:var(--muted);font-size:12px;display:inline-block;width:46px}
+.box p.e{cursor:pointer;border-radius:6px}.box p.e:hover{background:var(--soft)}
+.note{color:var(--muted);font-size:12px;text-align:center;margin-top:16px;line-height:1.7}
+#pp{position:fixed;inset:0;background:rgba(40,30,20,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}#pp[hidden]{display:none}
+.ppb{background:var(--card);border-radius:16px;width:100%;max-width:440px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.ppb b{font-size:16px}.ppb small{color:var(--muted);font-size:12.5px}
+.ppb textarea{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);width:100%}
+.ppa{display:flex;gap:8px;justify-content:flex-end}.ppa button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px}.ppa .ok{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}.ppa .rs{margin-right:auto;color:var(--muted)}
+#ut{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3A2A24;color:#FFF6EC;border-radius:999px;padding:8px 10px 8px 16px;display:flex;gap:10px;align-items:center;font-size:14px;z-index:30}#ut[hidden]{display:none}#ut button{border:0;background:#FFF6EC;color:#3A2A24;border-radius:999px;padding:4px 12px}
+</style></head><body>
+<div class="wrap">
+  <a class="back" href="./">← 維納斯的桌子</a>
+  <div class="top"><h1>維納斯五年計畫</h1><span>穿搭・飲食・運動　2026 冬 → 2031</span><span class="cd" id="cd"></span></div>
+  <div class="lead">日晷放總帳（目標、時間、錢），這頁把三條線排在同一條時間軸上；每一條要怎麼做，點左邊的管理頁。格子都能點來改，深色那一欄是現在。</div>
+  <div class="grid" id="grid"></div>
+  <div class="sec" id="sec"></div>
+  <div class="note">手術前後的吃、動、擦，一律以醫院和正顎手冊為準；這頁只排生活的節奏。<br>目標格（五年、兩年、這一季、這個月）跟日晷同一份資料，改一邊另一邊也會變。</div>
+</div>
+<script>
+const KEY="origina.venus.plan.v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SURG=new Date("2026-12-17T00:00:00+08:00");
+/* 階段：起訖日（含起不含訖） */
+const PH=[
+ {k:"pre",n:"術前",d:"到 12/16",a:"2026-01-01",b:"2026-12-17"},
+ {k:"heal",n:"恢復期",d:"12/17～明年 2 月",a:"2026-12-17",b:"2027-03-01"},
+ {k:"y27a",n:"重新開始",d:"2027 春夏",a:"2027-03-01",b:"2027-09-01"},
+ {k:"y27b",n:"穩下來",d:"2027 秋冬",a:"2027-09-01",b:"2028-01-01"},
+ {k:"y28",n:"兩年",d:"2028",a:"2028-01-01",b:"2029-01-01"},
+ {k:"y30",n:"長出來",d:"2029～2030",a:"2029-01-01",b:"2031-01-01"},
+ {k:"y31",n:"五年",d:"2031",a:"2031-01-01",b:"2032-01-01"}];
+/* 三條線：crew＝日晷裡對應的工具人（目標存那裡）；飲食沒有工具人，目標存在這頁 */
+const LANES=[
+ {k:"wear",n:"穿搭",ic:"💄",c:"#B5546F",crew:"venus",link:["穿搭管理 ›","style.html"]},
+ {k:"eat",n:"飲食",ic:"🍚",c:"#6E8B5E",crew:null,link:["保養管理・吃的 ›","care.html"]},
+ {k:"move",n:"運動",ic:"🏋️",c:"#8E6C3A",crew:"fox",link:["運動管理 ›","https://fuwei0618-cmd.github.io/Gym/"]}];
+const DEF={
+ wear:{pre:"衣櫥照四季×場合分好\n選好這個月要練的編髮",heal:"在家練編髮、整理組合庫\n不買新衣服",y27a:"四季標準週定案\n打扮五分鐘每天做\n第一組寫真",y27b:"換季只補缺的\n寫真累計 10 組",y28:"軟軟的性感穩下來\n寫真累計 30 組",y30:"夢幻清單的髮型（浪漫大波浪）\n寫真累計 75 組",y31:"自己的風格\n100 組寫真"},
+ eat:{pre:"照醫院的術前指示\n先備好術後能吃的",heal:"流質 → 軟食，照正顎手冊\n保健食品先問醫師",y27a:"回到每餐公式\n週日衣食時貓採買",y27b:"想吃對照表變成反射\n養髮的吃法固定",y28:"不用記也會吃對\n小腹變平",y30:"頭髮、皮膚從裡面養好",y31:"吃得穩：身體輕、頭髮多、皮膚亮"},
+ move:{pre:"晨晚瑜伽照常\n術前不加新的",heal:"醫師說可以才動\n先散步、睡前呼吸",y27a:"皮拉提斯開課\n晨晚瑜伽回來\n肩頸＋腰不痛",y27b:"HH 開始\n一字馬第一課",y28:"皮拉提斯一週固定\n側一字馬",y30:"前一字馬\n身體預設是鬆的",y31:"皮拉提斯上到老\n不痛、靈活、有線條"}};
+const DEFG={venus:["自己的風格：軟軟的性感、100 組寫真","盡簡衣櫥、打扮五分鐘（含五分鐘編髮）","學會一款編髮"],fox:["皮拉提斯上到老","晨晚瑜伽、HH","一字馬第一課"],eat:["吃得穩：身體輕、頭髮多、皮膚亮","術後照正顎手冊吃，恢復後回到每餐公式","術前備好軟食"]};
+let S={cells:{},eat:[]};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"null")||{});}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const DR=()=>{try{return JSON.parse(localStorage.getItem("origina.dream.v1")||"null")||{};}catch(e){return {};}};
+function DSAVE(R){try{const prev=localStorage.getItem("origina.dream.v1");localStorage.setItem("origina.dream.v1",JSON.stringify(R));const mk="origina-sync-meta:dream",m=JSON.parse(localStorage.getItem(mk)||"{}");m.dirty=true;m.localAt=Date.now();localStorage.setItem(mk,JSON.stringify(m));toast("改好了，日晷也一起改了",()=>{localStorage.setItem("origina.dream.v1",prev);draw();});}catch(e){}draw();}
+/* 目標索引跟行動版一樣：0 五年、4 兩年、1 這一季、2 這個月 */
+const GI=[[0,"五年"],[4,"兩年"],[1,"這一季"],[2,"這個月"]];
+function gGet(L,i){if(!L.crew){const v=S.eat[i];return v!==undefined&&v!==""?v:(DEFG.eat[[0,1,2].indexOf(i)]||"");}const g=((DR().crewGoals||{})[L.crew])||[];const v=g[i];return v!==undefined&&v!==""?v:(DEFG[L.crew][[0,1,2].indexOf(i)]||"");}
+function gSet(L,i,v){if(!L.crew){while(S.eat.length<=i)S.eat.push("");S.eat[i]=v;save();draw();toast("改好了");return;}const R=DR();R.crewGoals=R.crewGoals||{};const g=R.crewGoals[L.crew]=R.crewGoals[L.crew]||[];while(g.length<=i)g.push("");g[i]=v;DSAVE(R);}
+const now=new Date();const nowK=(PH.find(p=>now>=new Date(p.a)&&now<new Date(p.b))||PH[0]).k;const nowI=PH.findIndex(p=>p.k===nowK);
+const cellGet=(l,p)=>{const v=S.cells[l+"|"+p];return v!==undefined?v:DEF[l][p];};
+function draw(){
+  const d=Math.ceil((SURG-now)/864e5);$("cd").textContent=d>0?`12/17 正顎手術・還有 ${d} 天`:d===0?"今天正顎手術，加油":`正顎術後第 ${-d} 天`;
+  const g=$("grid");g.style.gridTemplateColumns=`190px repeat(${PH.length},minmax(118px,1fr))`;
+  g.innerHTML=`<div></div>`+PH.map((p,i)=>`<div class="gh${i===nowI?" now":""}"><b>${p.n}</b>${p.d}</div>`).join("")+
+   LANES.map(L=>`<div class="lane" style="border-left-color:${L.c}"><b>${L.ic} ${L.n}</b><div class="g" data-g="${L.k}|0"><small>五年</small>${esc(gGet(L,0))}</div><a href="${L.link[1]}">${L.link[0]}</a></div>`+
+     PH.map((p,i)=>`<button class="cell${i===nowI?" now":i<nowI?" past":""}" data-c="${L.k}|${p.k}">${esc(cellGet(L.k,p.k))}</button>`).join("")).join("");
+  $("sec").innerHTML=LANES.map(L=>`<div class="box" style="border-top-color:${L.c}"><h3>${L.ic} ${L.n}</h3>${GI.map(([i,n])=>`<p class="e" data-g="${L.k}|${i}"><i>${n}</i>${esc(gGet(L,i))||'<span style="color:#C2B5A5">還沒寫</span>'}</p>`).join("")}</div>`).join("");
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const [l,p]=b.dataset.c.split("|");const L=LANES.find(x=>x.k===l),P=PH.find(x=>x.k===p);
+    pop(`${L.n}・${P.n}（${P.d}）`,"一行一件事",cellGet(l,p),v=>{S.cells[l+"|"+p]=v;save();draw();},()=>{delete S.cells[l+"|"+p];save();draw();});});
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const [l,i]=b.dataset.g.split("|");const L=LANES.find(x=>x.k===l);const n=GI.find(x=>x[0]===+i)[1];
+    pop(`${L.n}・${n}`,L.crew?"跟日晷同一份目標":"飲食的目標存在這頁",gGet(L,+i),v=>gSet(L,+i,v));});}
+function pop(title,hint,val,ok,reset){let o=$("pp");if(!o){o=document.createElement("div");o.id="pp";document.body.appendChild(o);}
+  o.innerHTML=`<div class="ppb"><b>${esc(title)}</b><small>${esc(hint)}</small><textarea id="pv" rows="4">${esc(val)}</textarea><div class="ppa">${reset?`<button class="rs" data-r>回到原本的</button>`:""}<button data-x>取消</button><button class="ok" data-ok>好</button></div></div>`;o.hidden=false;
+  o.onclick=e=>{if(e.target===o||e.target.closest("[data-x]")){o.hidden=true;return;}if(e.target.closest("[data-r]")){reset();o.hidden=true;return;}if(e.target.closest("[data-ok]")){ok(o.querySelector("#pv").value.trim());o.hidden=true;}};
+  setTimeout(()=>o.querySelector("#pv").focus(),30);}
+function toast(msg,undo){let t=$("ut");if(!t){t=document.createElement("div");t.id="ut";document.body.appendChild(t);}t.innerHTML=`<span>${esc(msg)}</span>${undo?"<button>復原</button>":""}`;t.hidden=false;const b=t.querySelector("button");if(b)b.onclick=()=>{undo();t.hidden=true;};clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,7000);}
+if(window.top!==window.self)document.documentElement.classList.add("in-frame");
+draw();
+addEventListener("storage",e=>{if(e.key===KEY){try{S=Object.assign(S,JSON.parse(e.newValue||"{}"));}catch(x){}}if(e.key===KEY||e.key==="origina.dream.v1")draw();});
+</script>
+<script src="../sync/origina-sync.js" data-app="vplan" data-folder="VenusPlan" data-keys="origina.venus.plan.v1,origina.dream.v1" data-pos="br" data-offset="18"></script>
+</body></html>

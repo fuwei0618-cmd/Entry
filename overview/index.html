@@ -274,6 +274,13 @@ html,body{overflow:auto}
 .wg.big .chp{font-size:14px}.wg.big .xl{font-size:12px}
 .wdp{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.wdp button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer;color:var(--ink)}.wdp button[aria-pressed="true"]{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
 .np .dsum{margin-top:6px}
+/* 12/6 十八：季、年的表格平均拉高對齊；日的模板並排 */
+.tg{flex:1 1 auto;display:grid;gap:4px 5px;min-height:0;max-height:calc(30px + var(--tgn,6) * 84px)}
+.tgh{text-align:center;font-size:12px;color:var(--muted);padding:2px 0;border-radius:6px}.tgh.td{background:rgba(201,162,74,.12);color:var(--ink)}
+.tgl{font-size:12px;color:var(--muted);display:flex;align-items:center}
+.tgc{display:flex;cursor:pointer}.tgc>span{flex:1;height:auto!important;min-height:22px;display:flex!important;align-items:center;justify-content:center;line-height:1.2!important}
+.dtn{width:100%}
+.dadd2{font:inherit;font-size:12px;border:1px dashed var(--line);background:#fff;border-radius:8px;padding:2px 8px;cursor:pointer;color:var(--muted)}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -389,9 +396,9 @@ document.addEventListener("click",e=>{
   const q6=e.target.closest("[data-star]");if(q6){editStar(q6.dataset.star);return;}
   const q7=e.target.closest("[data-sea]");if(q7){editSea(q7.dataset.sea);return;}
   if(e.target.closest("#pp"))return;
-  const ds=e.target.closest("[data-dsl]");if(ds){const [j,k]=ds.dataset.dsl.split("-").map(Number),T=D.dayT[j];const v=prompt(T.n+"・"+DSLOT[k],T.s[k]||"");if(v!==null){T.s[k]=v.trim();save();draw();}return;}
-  const dn=e.target.closest("[data-dtn]");if(dn){const j=+dn.dataset.dtn,T=D.dayT[j];const v=prompt("改名字（清空就是刪掉這種日子）",T.n);if(v!==null){if(v.trim())T.n=v.trim();else if(D.dayT.length>1)D.dayT.splice(j,1);save();draw();}return;}
-  const dd=e.target.closest("[data-dadd]");if(dd){const v=prompt("新的一種日子叫什麼？（例如：重訓日、HH 日）","");if(v&&v.trim()){D.dayT.push({n:v.trim(),s:["Yoga","","","","Yoga"],lk:DAYT0[0].lk.slice(),sp:["","","","",""]});save();draw();}return;}
+  const dc=e.target.closest("[data-dc]");if(dc){editDC(dc.dataset.dc);return;}
+  const dn=e.target.closest("[data-dtn]");if(dn){editDT(+dn.dataset.dtn);return;}
+  const dd=e.target.closest("[data-dadd]");if(dd){const o=pop("加一種日子",`<label class="ppl">名字<input id="ppn" placeholder="例如 重訓日、HH 日"></label>`,o=>{const v=o.querySelector("#ppn").value.trim();if(!v)return;dayT().push({n:v,c:{},lk:DAYT0[0].lk.slice(),sp:["","","","",""]});save();draw();});return;}
   const ogb=e.target.closest("[data-og]");if(ogb){D.og=D.og===ogb.dataset.og?"":ogb.dataset.og;save();draw();if(D.og)setTimeout(()=>document.querySelector(".det").scrollIntoView({behavior:"smooth",block:"start"}),50);return;}
   const a=e.target.closest("[data-add]");if(a){edit({id:"i"+Date.now(),g:a.dataset.add,n:"",m:0,mu:"m",h:0,hu:"w",_new:1});return;}
   if(e.target.id==="ov")$("ov").classList.remove("on");});
@@ -472,16 +479,35 @@ function nGoals(idx){const R=DR(),G=R.crewGoals||{};const lab={0:"五年",4:"兩
 const SN={1:"冬",2:"春",3:"夏",4:"秋"};const curQ=()=>{const d=new Date();return {y:d.getFullYear(),q:Math.ceil((d.getMonth()+1)/3)};};
 const qList=n=>{let {y,q}=curQ();const L=[];for(let i=0;i<n;i++){L.push({id:y+"Q"+q,y,q});q++;if(q>4){q=1;y++;}}return L;};
 const ST={main:["主力","#3A2F27","#FFFCF6"],keep:["維持","#E6DCCD","var(--ink)"],rest:["休息","#FFFCF6","var(--muted)"],heal:["修復期","repeating-linear-gradient(45deg,#EFE6D8 0 4px,#FFFCF6 4px 8px)","var(--muted)"]};
+const tgrid=(cols,rows,cls)=>`<div class="tg ${cls||""}" style="--tgn:${rows.length};grid-template-columns:56px repeat(${cols.length},minmax(0,1fr));grid-template-rows:auto repeat(${rows.length},minmax(22px,1fr))"><div></div>${cols.map(c=>`<div class="tgh${c[1]?" td":""}">${c[0]}</div>`).join("")}${rows.map(r=>`<div class="tgl">${r[0]}</div>${r[1].join("")}`).join("")}</div>`;
 function nTwo(){const R=DR(),L=R.lanes||[],P=R.plan||{};const Q=qList(9);
-  return head("每季力氣","../dream/#two")+`<table class="ntw"><tr><th></th>${Q.map((x,i)=>`<th${i?"":' class="td"'}>${String(x.y).slice(2)} ${SN[x.q]}</th>`).join("")}</tr>${L.map(l=>`<tr><th>${esc(l.name)}</th>${Q.map(x=>{const s=ST[(P[x.id]||{})[l.id]||"rest"];return `<td data-plan="${x.id}|${l.id}"><span class="st" style="background:${s[1]};color:${s[2]}">${s[0]}</span></td>`;}).join("")}</tr>`).join("")}</table>`;}
+  return head("每季力氣",1)+tgrid(Q.map((x,i)=>[`${String(x.y).slice(2)} ${SN[x.q]}`,!i]),L.map(l=>[esc(l.name),Q.map(x=>{const s=ST[(P[x.id]||{})[l.id]||"rest"];return `<div class="tgc" data-plan="${x.id}|${l.id}"><span class="st" style="background:${s[1]};color:${s[2]}">${s[0]}</span></div>`;})]));}
 function nFive(){const R=DR(),NS=R.northStars||[],SE=R.seasons||{},F=Object.fromEntries((R.fish||[]).map(f=>[f.id,f]));const now=Date.now(),{y:cy,q:cq}=curQ();
   const stars=`<div class="nst">${NS.map(s=>`<div class="nsc" data-star="${s.id}"><small>${esc(s.date||"")}</small><b>${esc(s.title)}</b><i>${esc(s.sub||"")}</i><em>${s.date?Math.max(0,Math.ceil((new Date(s.date)-now)/864e5)):"—"} 天</em></div>`).join("")}</div>`;
   const ys=[];for(let y=cy;y<=Math.max(cy+5,...NS.map(s=>+s.year||0));y++)ys.push(y);
-  const tl=`<table class="ntl"><tr><th></th>${[1,2,3,4].map(q=>`<th>${SN[q]}</th>`).join("")}</tr>${ys.map(y=>`<tr><th>${y}</th>${[1,2,3,4].map(q=>{const f=SE[y+"Q"+q]&&F[SE[y+"Q"+q].fishId];const past=y<cy||(y===cy&&q<cq),now2=y===cy&&q===cq;return `<td data-sea="${y}Q${q}"><span class="tq${now2?" now":past?" past":""}">${f?esc(f.name):""}</span></td>`;}).join("")}</tr>`).join("")}</table>`;
-  return head("北極星和時間軸","../dream/#five")+stars+tl;}
+  return head("北極星和時間軸",1)+stars+tgrid([1,2,3,4].map(q=>[SN[q]]),ys.map(y=>[y,[1,2,3,4].map(q=>{const f=SE[y+"Q"+q]&&F[SE[y+"Q"+q].fishId];const past=y<cy||(y===cy&&q<cq),now2=y===cy&&q===cq;return `<div class="tgc" data-sea="${y}Q${q}"><span class="tq${now2?" now":past?" past":""}">${f?esc(f.name):""}</span></div>`;})]));}
+/* 12/6：日＝幾種日子的模板並排（自己的資料，不會動到標準一週）；格子跟週一樣可放好幾件；點名字可改名、從週幾複製、刪掉 */
+function dayT(){if(!D.dayT){D.dayT=JSON.parse(JSON.stringify(DAYT0));}const W=(DR().week||{}),IT=W.items||[];
+  D.dayT.forEach(T=>{if(!T.c){T.c={};(T.s||[]).forEach((v,k)=>{if(!v)return;const it=IT.find(i=>i.name.toLowerCase()===v.toLowerCase());T.c[k]=[it?{item:it.id}:{t:v}];});}});
+  if(!D.dayMig2){D.dayT.forEach(T=>{if(T.n==="合唱日")T.n="街演日";});D.dayMig2=1;save();}return D.dayT;}
+function nDays(){const DT=dayT(),W=DR().week||{},IT=Object.fromEntries((W.items||[]).map(i=>[i.id,i]));const S=window.SUM||[];const TH=S.reduce((a,x)=>a+x.h,0),TM=S.reduce((a,x)=>a+x.m,0);
+  const ch=v=>v.item&&IT[v.item]?chip(IT[v.item].name,icol(IT[v.item]),v.time||""):v.t?`<span class="chp" style="${dcol(v.t)||"background:#8A7B6C"}">${esc(v.t)}</span>`:"";
+  const rows=DSLOT.map((n,k)=>[n,k===0||k===4?".7fr":"1fr",DT.map((T,j)=>{const L=(T.c[k]||[]);return `<div class="wc" data-dc="${j}-${k}"><div class="chs">${L.length?L.map(ch).join(""):chip("")}</div>${xl((T.lk||[])[k],(T.sp||[])[k])}</div>`;})]);
+  const g=`<div class="wg big" style="grid-template-columns:46px repeat(${DT.length},minmax(0,1fr));grid-template-rows:auto ${rows.map(r=>`minmax(min-content,${r[1]})`).join(" ")}"><div></div>${DT.map((T,j)=>`<button class="dtn" data-dtn="${j}">${esc(T.n)}</button>`).join("")}${rows.map(r=>`<div class="wl">${r[0]}</div>${r[2].join("")}`).join("")}</div>`;
+  const sum=`<div class="dsum"><b>平均一天</b>${S.map(x=>`<div><i style="background:${x.col}"></i>${x.n.replace(/^\S+\s/,"")}<span>${fh(x.h)}・${x.m?fm(x.m)+" 元":"—"}</span></div>`).join("")}<div class="dtot">合計<span>${fh(TH)}・${TM?fm(TM)+" 元":"—"}</span></div></div>`;
+  return `<div class="nh"><b>幾種日子</b><button class="dadd2" data-dadd>＋ 加一種</button><span class="nhh">點格子改內容，點名字改名字</span></div>`+g+sum;}
+function editDC(key){const [j,k]=key.split("-").map(Number),T=dayT()[j],W=DR().week||{};const L=T.c[k]||[];const sel=L.filter(v=>v.item).map(v=>v.item),txt=(L.find(v=>v.t)||{}).t||"";
+  const o=pop(`${esc(T.n)}・${DSLOT[k]}`,`<p class="pph" style="margin:0 0 8px">可以選好幾件（最多三件），也可以自己打字。</p><div class="ppo">${(W.items||[]).map(it=>`<button data-tg="${it.id}" class="${sel.includes(it.id)?"on":""}" style="background:${icol(it)};color:#FFFCF6;border-color:${icol(it)}">${esc(it.name)}</button>`).join("")}</div><label class="ppl">自己打字（可空白）<input id="ppx" value="${esc(txt)}"></label>`,
+   o=>{const ids=[...o.querySelectorAll("[data-tg].on")].map(b=>b.dataset.tg),t=o.querySelector("#ppx").value.trim();T.c[k]=[...ids.map(id=>({item:id})),...(t?[{t}]:[])].slice(0,3);save();draw();});
+  o.querySelectorAll("[data-tg]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(!b.classList.contains("on")&&o.querySelectorAll("[data-tg].on").length>=3)return;b.classList.toggle("on");});}
+function editDT(j){const DT=dayT(),T=DT[j],W=DR().week||{};
+  const o=pop("這種日子",`<label class="ppl">名字<input id="ppn" value="${esc(T.n)}"></label><p class="pph" style="margin:10px 0 4px">從標準一週複製某一天進來（會蓋掉這一欄）：</p><div class="ppo">${DAYS7.map((n,d)=>`<button data-cp="${d}">週${n}</button>`).join("")}</div>${DT.length>1?`<div class="ppa" style="justify-content:flex-start"><button data-del style="color:#B5546F">刪掉這種日子</button></div>`:""}`,
+   o=>{const v=o.querySelector("#ppn").value.trim();if(v)T.n=v;save();draw();});
+  o.querySelectorAll("[data-cp]").forEach(b=>b.onclick=e=>{e.stopPropagation();const d=+b.dataset.cp,fx=W.fix||{};const c={};[0,1,2].forEach(p=>{const raw=(W.slots||{})[d+"-"+p];const L=(Array.isArray(raw)?raw:raw?[raw]:[]).filter(v=>v.item).map(v=>({item:v.item,time:v.time}));if(L.length)c[p+1]=L;});const yi=(W.items||[]).find(i=>i.name==="Yoga");if(yi){if(!(fx.top&&fx.top[d]===0))c[0]=[{item:yi.id}];if(!(fx.bot&&fx.bot[d]===0))c[4]=[{item:yi.id}];}T.c=c;T.lk=[LKW.top[d],LKW[0][d],LKW[1][d],LKW[2][d],LKW.bot[d]];T.sp=["",SPW[0][d]||"",SPW[1][d]||"",SPW[2][d]||"",""];const v=o.querySelector("#ppn").value.trim();if(v)T.n=v;o.hidden=true;save();draw();undoToast(`已從週${DAYS7[d]}複製`,()=>{});});
+  const del=o.querySelector("[data-del]");if(del)del.onclick=e=>{e.stopPropagation();DT.splice(j,1);o.hidden=true;save();draw();};}
 function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");box.dataset.n=0;
   const P=D.per;let h="";
-  if(P==="d")h=`<div class="np">${nDay()}</div>`;
+  if(P==="d")h=`<div class="np">${nDays()}</div>`;
   else if(P==="w")h=`<div class="np">${nWeek()}</div>`;
   else if(P==="m")h=`<div class="np">${head("這個月的目標","../dream/#crew")}${nGoals([2])}</div>`;
   else if(P==="q")h=`<div class="np">${head("這一季的目標","../dream/#crew")}${nGoals([1])}</div><div class="np">${nTwo()}</div>`;
@@ -513,6 +539,6 @@ function editSea(id){const R=DR();R.seasons=R.seasons||{};R.fish=R.fish||[];cons
   o.querySelector("#ppadd").onclick=()=>{const n=o.querySelector("#ppn").value.trim();if(!n)return;const f={id:"f"+Date.now().toString(36),name:n,kind:"trip",status:"pool"};R.fish.push(f);o.hidden=true;set(f.id);};}
 const _draw=draw;draw=function(){_draw();week();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612062010";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612062030";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

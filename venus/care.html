@@ -44,6 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 td{padding:6px 4px;border-bottom:1px solid #F0E5D8;vertical-align:top;line-height:1.5}
 td:first-child{font-weight:700;white-space:nowrap;padding-right:10px}
 tr:last-child td{border-bottom:0}
+.ogs{display:flex;align-items:center;gap:12px;background:#3A2A24;color:#FFE7C2;border-radius:16px;padding:12px 18px;margin:0 0 18px;text-decoration:none}.ogs[hidden]{display:none}.ogs b{font:700 17px "Songti TC",serif}.ogs span{font-size:14px;color:#E8CFA0;flex:1}.ogs u{text-decoration:none;font-size:20px}
 .foot{margin-top:22px;font-size:12.5px;color:#A0907F;text-align:center}
 </style></head><body>
 <a class="back" href="./?door=spa">← 維納斯的桌子</a>
@@ -51,12 +52,13 @@ tr:last-child td{border-bottom:0}
   <div class="hd"><h1>保養管理</h1><span>🧴 保養廠・吃的＋擦的</span></div>
   <div class="lead">保養＝<b>養</b>，讓身體和皮膚本身變好；彩妝和穿搭是<b>修</b>，放在梳化間。妝前保濕用的是這裡的保養品，所以化妝流程的第一步就是「先做完早上保養」。</div>
 
+  <a class="ogs" id="ogs" href="https://fuwei0618-cmd.github.io/OGS/" hidden><b>🩹 正顎恢復期</b><span>這段時間吃的和擦的，先看正顎手冊</span><u>›</u></a>
   <div class="cols">
     <!-- 吃的 -->
     <div class="side">
       <div class="sh"><i>🍚</i><b>吃的</b><small>從裡面養：頭髮、皮膚、肌肉、恢復</small></div>
 
-      <div class="note" style="margin:0">術後怎麼吃，看正顎手冊的專區；這裡放恢復後的日常版。</div>
+      <div class="note" style="margin:0">術後怎麼吃、怎麼擦，看<a href="https://fuwei0618-cmd.github.io/OGS/" style="color:#8E2B2B;font-weight:700">正顎手冊的專區 ›</a>；這裡放恢復後的日常版。</div>
 
       <div class="card">
         <h2>每餐公式</h2>
@@ -81,7 +83,7 @@ tr:last-child td{border-bottom:0}
       </div>
 
       <div class="card">
-        <h2>保健食品<em>術後問醫師再開始</em></h2>
+        <h2>保健食品<em>手術前後先問醫師</em></h2>
         <table>
           <tr><td>甘胺酸鎂</td><td>晚上吃，放鬆肌肉、睡得好</td></tr>
           <tr><td>養髮配方</td><td>早餐或午餐後吃，跟晚上的鎂隔開</td></tr>
@@ -95,17 +97,6 @@ tr:last-child td{border-bottom:0}
     <!-- 擦的 -->
     <div class="side">
       <div class="sh"><i>🧴</i><b>擦的</b><small>從外面養：目標是水煮蛋肌</small></div>
-
-      <div class="card hot">
-        <h2>術後恢復期<em class="now">12/17 起</em><em>依醫院指示</em></h2>
-        <div class="sub">臉在腫、在恢復，先簡化</div>
-        <div class="steps">
-          <div class="step"><b>1</b><div>溫和清潔<small>傷口附近照醫師說的方式處理</small></div></div>
-          <div class="step"><b>2</b><div>保濕</div></div>
-          <div class="step"><b>3</b><div>防曬<small>出門才需要</small></div></div>
-        </div>
-        <div class="note">A醇、去角質、醫美都先停，等醫師同意再開始。</div>
-      </div>
 
       <div class="card">
         <h2>早上<em>也是妝前</em></h2>
@@ -134,6 +125,10 @@ tr:last-child td{border-bottom:0}
       </div>
     </div>
   </div>
-  <div class="foot">這是生活整理，不是醫囑；術後的吃和擦，一律以醫院給的指示為準。</div>
+  <div class="foot">這是生活整理，不是醫囑；手術前後的吃和擦，一律以醫院給的指示為準。</div>
 </div>
+<script>
+// 彈性顯示：正顎恢復期（術前一週到術後兩個月）才出現
+(function(){const t=Date.now(),a=new Date("2026-12-10T00:00:00+08:00").getTime(),b=new Date("2027-02-17T00:00:00+08:00").getTime();if(t>=a&&t<b)document.getElementById("ogs").hidden=false;})();
+</script>
 </body></html>

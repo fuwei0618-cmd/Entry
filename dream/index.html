@@ -432,7 +432,7 @@ function finishDay(f){
 
 /* ---------- 畫面 ---------- */
 let flipped=false,tab="todo";try{tab=localStorage.getItem("dream-tab2")||"todo";}catch(e){}
-if(["todo","week","two","five"].includes(location.hash.slice(1)))tab=location.hash.slice(1);
+if(["todo","week","two","five"].includes(location.hash.slice(1)))tab=location.hash.slice(1);if(location.hash==="#crew"){tab="todo";try{localStorage.setItem("dream-crewview","goal")}catch(e){}setTimeout(()=>{const e=document.querySelector(".cvh");e&&e.scrollIntoView({block:"start"});},300);}
 if(/[?&]vg=1/.test(location.search)){try{localStorage.setItem("dream-vg","1");}catch(e){}setTimeout(()=>{const t=document.getElementById("vgtbl");if(t){t.open=true;t.scrollIntoView({block:"start"});}},600);}   // 從維納斯的桌子「日程 ›」直接打開 Venus＋Gym 日程總表   // #week：從信念頁直接打開一週
 function at80HTML(){const A=D.at80||{};let open=false;try{open=localStorage.getItem("dream-80open")==="1";}catch(e){}
   return `<details class="at80" id="at80" ${open?"open":""}><summary><span aria-hidden="true">${open?"▾":"▸"}</span><b>80 歲的我</b><span class="muted">${open?"點這裡收起":"平常收起來，只有你點開才看得到"}</span></summary>
@@ -1064,5 +1064,5 @@ new ResizeObserver(()=>{const f=$("#flip");if(!f)return;const bk=f.querySelector
 render();
 </script>
 <script>/* 10/31：主畫面 App 會暫存舊版，打開時檢查有沒有新版，有就重新整理 */
-const PAGE_V="202612061450";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+const PAGE_V="202612061925";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

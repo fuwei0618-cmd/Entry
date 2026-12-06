@@ -375,7 +375,7 @@ const dim=w=>{const d=S.door||"all";return d!=="all"&&doorOf(w)!==d?" dd":"";};
 const hasT=w=>HAS[w]?`<i class="hasd" title="已經有：${HAS[w]}"></i>`:"";
 function doorBar(){const all=[];PARTS.forEach(p=>["yn","xn","yt","xt"].forEach(q=>(p[q]||"").split("、").filter(Boolean).forEach(w=>all.push(w.replace("*","")))));
   const st=k=>{const L=k==="all"?all:all.filter(w=>doorOf(w)===k),h=L.filter(w=>HAS[w]).length;return `已有 ${h}・待整理 ${L.length-h}`;};
-  const MG={glam:["穿搭",E+"wardrobe/"],spa:["飲食","#food"],gym:["運動",GH+"Gym/"]};
+  const MG={glam:["穿搭",E+"wardrobe/"],spa:["保養","care.html"],gym:["運動",GH+"Gym/"]};
   const chip=k=>{const m=MG[k];if(!m)return `<span class="mgc ph"></span>`;return m[1]==="#food"?`<button class="mgc" data-food>${m[0]}管理 ›</button>`:`<a class="mgc" href="${m[1]}">${m[0]}管理 ›</a>`;};
   return `<div class="doors">${DOORS.map(([k,n])=>`<div class="dcol">${chip(k)}<button data-door="${k}" aria-pressed="${(S.door||"all")===k}">${n}<small>${st(k)}</small></button></div>`).join("")}<span class="dleg"><i class="hasd"></i>已經有工具</span></div>`;}
 function items(p,q){if(!p[q])return `<span style="color:#C0B0A0">—</span>`;return p[q].split("、").map(w=>{const lt=w.endsWith("*");w=w.replace("*","");const k=p.k+":"+q+":"+w;
@@ -433,6 +433,8 @@ $("detail").addEventListener("click",e=>{if(e.target.id==="detail")closeD();});
 function fit(){const s=Math.min(innerWidth/1680,innerHeight/944);$("stage").style.transform=`scale(${s})`;$("sizer").style.width=1680*s+"px";$("sizer").style.height=944*s+"px";}
 addEventListener("resize",fit);render();fit();
 if(QS.get("item"))openT(QS.get("item"));
+if(QS.get("food"))openFood();
+if(QS.get("door")){try{S.door=QS.get("door");render();}catch(e){}}
 $("back").onclick=()=>{location.href="../scenes/?s=beauty";};
 const PAGE_V="202612062015";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>

@@ -143,6 +143,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .dtn{padding:4px 8px;font-size:13.5px}
 .hint2{margin-top:6px}
 .mi{height:62px}
+/* 12/6 七：一頁視圖——上面是那個週期的內容（剛好填滿畫面），下面一條四格摘要，點了才打開細項 */
+#wkbox{height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:320px}
+#rows{display:block}
+#tot{display:none}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:700px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sg{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;font:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;cursor:pointer;color:var(--ink);overflow:hidden;white-space:nowrap}
+.sg b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}.sg span{font-size:12px;color:var(--muted)}.sg em{font-style:normal;color:var(--ink);font-weight:700;font-size:13px}.sg i{font-style:normal;font-size:11px;color:var(--muted)}
+.sg.on{background:var(--soft)}
+.det{margin-top:10px;scroll-margin-top:56px}.det .col{border-radius:14px}
+@media (max-width:1100px){.sg i{display:none}}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
@@ -195,7 +206,8 @@ if(!D.pilaMig){[
  {n:"皮拉提斯團課",desc:"大約 3～4 堂",m:4000,mu:"m",h:1,hu:"w",vt:"n",part:"體態",k:"pre"},
  {n:"物理治療",desc:"",m:800,mu:"m",h:0,hu:"w",vt:"t",part:"體態",k:"pre"}
 ].forEach((x,i)=>D.items.push(Object.assign({id:"p"+i,g:"v"},x)));D.pilaMig=1;}
-if(!D.yssMig){D.items.push({id:"yss",g:"v",n:"衣食時貓（飲食管理）",m:0,mu:"m",h:3,hu:"w",note:"週日上午",vt:"n",part:"身材",sp:""});(D.dayT||[]).forEach(t=>t.s=t.s.map(v=>v==="洗衣貓"?"衣食時貓":v));D.yssMig=1;}
+if(!D.yssMig){D.items.push({id:"yss",g:"v",n:"飲食管理",m:0,mu:"m",h:3,hu:"w",note:"週日上午",vt:"n",part:"身材",sp:""});(D.dayT||[]).forEach(t=>t.s=t.s.map(v=>v==="洗衣貓"?"衣食時貓":v));D.yssMig=1;}
+if(!D.foodMig){D.items.forEach(x=>{if(x.id==="yss")x.n="飲食管理";});D.foodMig=1;}
 if(!D.spMig){const G={glam:["妝髮","穿搭","頭髮日常","吹風機","三面鏡腳架","假人頭"],spa:["保養（早晚）","養髮（看診＋藥）","正顎分期","醫美","半永久","保健食品"],gym:["WorldGym 月費","教練課","HH 課程","自主拉筋・放鬆（Yoga）","皮拉提斯團課","物理治療"]};D.items.forEach(x=>{if(x.g!=="v"||x.sp)return;for(const[k,ns]of Object.entries(G))if(ns.includes(x.n))x.sp=k;});D.spMig=1;}
 if(!D.vtMig){const M={"正顎分期":["t","臉"],"養髮（看診＋藥）":["t","頭髮"],"WorldGym 月費":["n","體態"],"教練課":["n","體態"],"HH 課程":["n","體態"],"吹風機":["n","頭髮"],"三面鏡腳架":["n","頭髮"],"假人頭":["n","頭髮"]};D.items.forEach(x=>{const v=M[x.n];if(x.g==="v"){x.vt=x.vt||(v?v[0]:"n");if(v&&!x.part)x.part=v[1];}});D.vtMig=1;}
 if(!D.luckyMig){D.items=D.items.filter(x=>!["養 Lucky","買 Lucky"].includes(x.n));D.luckyMig=1;}
@@ -224,8 +236,9 @@ function draw(){
   const sum=GROUPS.map(([k,n,col])=>{const A=ALL().filter(x=>x.g===k),C=A.filter(counted);const L=D.show==="all"?A:D.show==="in"?C:A.filter(x=>!counted(x));return {k,n,col,L,m:C.reduce((a,x)=>a+conv(x.m,x.mu),0),h:C.reduce((a,x)=>a+conv(x.h,x.hu),0)};});
   const TM=sum.reduce((a,s)=>a+s.m,0),TH=sum.reduce((a,s)=>a+s.h,0);const pn=PER.find(p=>p[0]===D.per)[1];
   $("pies").innerHTML=mpie(sum.map(s=>[s.col,s.h]),"時間",TH?fh(TH):"—")+mpie(sum.map(s=>[s.col,s.m]),"錢",TM?fm(TM)+" 元":"—");
-  $("rows").innerHTML=sum.map(s=>`<div class="col${s.k==="v"?" cv":""}"><div class="ch" style="border-top-color:${s.col}"><div class="n">${s.n}</div><div class="tt"><span>時間 <b>${fh(s.h)}</b></span><span>錢 <b>${s.m?fm(s.m):"—"}</b></span></div></div>
-   ${s.k==="v"?VMAT(s.L):`<div class="mw cl2">${s.L.map(IT2).join("")}</div>`}<button class="add" data-add="${s.k}">＋ 加一項</button></div>`).join("");
+  const og=D.og||"";const COLH=s=>`<div class="col${s.k==="v"?" cv":""}"><div class="ch" style="border-top-color:${s.col}"><div class="n">${s.n}</div><div class="tt"><span>時間 <b>${fh(s.h)}</b></span><span>錢 <b>${s.m?fm(s.m):"—"}</b></span></div></div>
+   ${s.k==="v"?VMAT(s.L):`<div class="mw cl2">${s.L.map(IT2).join("")}</div>`}<button class="add" data-add="${s.k}">＋ 加一項</button></div>`;
+  $("rows").innerHTML=`<div class="strip">${sum.map(s=>`<button class="sg${og===s.k?" on":""}" data-og="${s.k}" style="--c:${s.col}"><b>${s.n.replace(/\s\S+殿・/," ")}</b><span>時間 <em>${fh(s.h)}</em></span><span>錢 <em>${s.m?fm(s.m)+" 元":"—"}</em></span><i>${og===s.k?"收起 ▴":"細項 ▾"}</i></button>`).join("")}</div>`+(og?`<div class="det">${COLH(sum.find(s=>s.k===og))}</div>`:"");document.querySelector(".note").style.display=og?"":"none";
   window.SUM=sum;__tot(TH,TM,pn);}
 /* 12/6：維納斯＝縱向部位 × 橫向自然／科技（跟維納斯的桌子一樣），上面可以只看梳化、保養或健身 */
 const SPACE={glam:"💄 梳化",spa:"🧴 保養",gym:"🏋️ 健身"};
@@ -248,6 +261,7 @@ document.addEventListener("click",e=>{
   const ds=e.target.closest("[data-dsl]");if(ds){const [j,k]=ds.dataset.dsl.split("-").map(Number),T=D.dayT[j];const v=prompt(T.n+"・"+DSLOT[k],T.s[k]||"");if(v!==null){T.s[k]=v.trim();save();draw();}return;}
   const dn=e.target.closest("[data-dtn]");if(dn){const j=+dn.dataset.dtn,T=D.dayT[j];const v=prompt("改名字（清空就是刪掉這種日子）",T.n);if(v!==null){if(v.trim())T.n=v.trim();else if(D.dayT.length>1)D.dayT.splice(j,1);save();draw();}return;}
   const dd=e.target.closest("[data-dadd]");if(dd){const v=prompt("新的一種日子叫什麼？（例如：重訓日、HH 日）","");if(v&&v.trim()){D.dayT.push({n:v.trim(),s:["Yoga","","","","Yoga"],lk:DAYT0[0].lk.slice(),sp:["","","","",""]});save();draw();}return;}
+  const ogb=e.target.closest("[data-og]");if(ogb){D.og=D.og===ogb.dataset.og?"":ogb.dataset.og;save();draw();if(D.og)setTimeout(()=>document.querySelector(".det").scrollIntoView({behavior:"smooth",block:"start"}),50);return;}
   const a=e.target.closest("[data-add]");if(a){edit({id:"i"+Date.now(),g:a.dataset.add,n:"",m:0,mu:"m",h:0,hu:"w",_new:1});return;}
   if(e.target.id==="ov")$("ov").classList.remove("on");});
 const usel=(id,v)=>`<select id="${id}">${Object.entries(UNIT).map(([k,u])=>`<option value="${k}"${k===v?" selected":""}>${u[0]}</option>`).join("")}</select>`;
@@ -306,6 +320,6 @@ function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" dat
     f.addEventListener("load",()=>{fit();try{new f.contentWindow.ResizeObserver(fit).observe(f.contentDocument.getElementById("app"));}catch(e){}setTimeout(fit,800);});});}
 const _draw=draw;draw=function(){_draw();week();};
 draw();
-const PAGE_V="202612061330";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612061345";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

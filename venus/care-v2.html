@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F3EADF">
+<title>保養管理</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#F3EADF;color:#3A2A24;font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+.back{position:fixed;left:14px;top:calc(env(safe-area-inset-top) + 12px);z-index:5;border:1px solid rgba(244,238,230,.3);background:rgba(28,24,20,.72);color:#F4EEE6;border-radius:999px;padding:8px 14px;font-size:13px;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 64px) 24px 40px}
+h1,h2,h3,.serif{font-family:"Songti TC","Noto Serif TC",serif;font-weight:700}
+.hd{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.hd h1{margin:0;font-size:38px;letter-spacing:.06em}
+.hd span{font-size:14px;color:#8A6E4B}
+.lead{margin:8px 0 20px;font-size:15px;color:#6A5246;line-height:1.7}
+.lead b{color:#8E2B2B}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media (max-width:820px){.cols{grid-template-columns:1fr}.hd h1{font-size:32px}}
+.side{display:flex;flex-direction:column;gap:16px}
+.sh{display:flex;align-items:center;gap:10px;margin:0 0 2px 4px}
+.sh b{font:700 24px "Songti TC",serif}.sh small{font-size:13px;color:#8A6E4B}
+.sh i{font-style:normal;font-size:24px}
+.card{background:#FFFBF6;border-radius:20px;padding:16px 20px;box-shadow:0 5px 18px rgba(60,40,20,.07)}
+.card h2{margin:0 0 4px;font-size:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 em{font:600 12px "PingFang TC",sans-serif;font-style:normal;color:#8A5A20;background:#FFF1DC;border-radius:999px;padding:3px 10px}
+.card h2 em.now{background:#8E2B2B;color:#fff}
+.card .sub{font-size:13px;color:#8A6E4B;margin-bottom:10px}
+.card.hot{box-shadow:0 0 0 3px #E2B867,0 5px 18px rgba(60,40,20,.1)}
+.steps{display:flex;flex-direction:column;gap:7px}
+.step{display:flex;gap:10px;align-items:flex-start;background:#F8EFE3;border-radius:12px;padding:8px 12px}
+.step b{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#7E8E5E;color:#fff;font:700 13px "Songti TC",serif;margin-top:1px}
+.step div{font-size:14.5px;line-height:1.55}.step div small{display:block;color:#8A6E4B;font-size:12.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:#F6EBDC;border-radius:999px;padding:4px 11px;font-size:14px}
+.tag i{font-style:normal;font-size:11.5px;color:#A0805A;margin-left:4px}
+.formula{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px}
+.formula span{background:#F6EBDC;border-radius:12px;padding:6px 10px;text-align:center;line-height:1.3}
+.formula span small{display:block;font-size:11.5px;color:#8A6E4B}
+.formula u{text-decoration:none;color:#B98F66;font-weight:700}
+.note{margin-top:10px;font-size:13px;color:#8A5A20;background:#FFF1DC;border-radius:12px;padding:8px 12px;line-height:1.6}
+.ln{display:inline-block;margin-top:10px;color:#8E2B2B;font-weight:600;font-size:14px;text-decoration:none;border:1px solid #EBD3C0;background:#FFF4E8;border-radius:999px;padding:4px 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 4px;border-bottom:1px solid #F0E5D8;vertical-align:top;line-height:1.5}
+td:first-child{font-weight:700;white-space:nowrap;padding-right:10px}
+tr:last-child td{border-bottom:0}
+.ogs{display:flex;align-items:center;gap:12px;background:#3A2A24;color:#FFE7C2;border-radius:16px;padding:12px 18px;margin:0 0 18px;text-decoration:none}.ogs[hidden]{display:none}.ogs b{font:700 17px "Songti TC",serif}.ogs span{font-size:14px;color:#E8CFA0;flex:1}.ogs u{text-decoration:none;font-size:20px}
+.foot{margin-top:22px;font-size:12.5px;color:#A0907F;text-align:center}
+</style></head><body>
+<a class="back" href="./?door=spa">← 維納斯的桌子</a>
+<div class="wrap">
+  <div class="hd"><h1>保養管理</h1><span>🧴 保養廠・吃的＋擦的</span></div>
+  <div class="lead">保養＝<b>養</b>，讓身體和皮膚本身變好；彩妝和穿搭是<b>修</b>，放在梳化間。妝前保濕用的是這裡的保養品，所以化妝流程的第一步就是「先做完早上保養」。</div>
+
+  <a class="ogs" id="ogs" href="https://fuwei0618-cmd.github.io/OGS/" hidden><b>🩹 正顎恢復期</b><span>這段時間吃的和擦的，先看正顎手冊</span><u>›</u></a>
+  <div class="cols">
+    <!-- 吃的 -->
+    <div class="side">
+      <div class="sh"><i>🍚</i><b>吃的</b><small>從裡面養：頭髮、皮膚、肌肉、恢復</small></div>
+
+      <div class="note" style="margin:0">術後怎麼吃、怎麼擦，看<a href="https://fuwei0618-cmd.github.io/OGS/" style="color:#8E2B2B;font-weight:700">正顎手冊的專區 ›</a>；這裡放恢復後的日常版。</div>
+
+      <div class="card">
+        <h2>每餐公式</h2>
+        <div class="sub">不用記清單，每一餐照這個拼就好</div>
+        <div class="formula">
+          <span>一掌<small>蛋白質</small></span><u>＋</u><span>一拳<small>蔬菜</small></span><u>＋</u><span>一拳<small>澱粉</small></span><u>＋</u><span>一杯<small>水</small></span>
+        </div>
+        <table style="margin-top:12px">
+          <tr><td>蛋白質</td><td>雞蛋、無糖豆漿、希臘優格、雞肉、魚、紅肉</td></tr>
+          <tr><td>蔬菜</td><td>深綠色蔬菜、冷凍綜合蔬菜（最懶）</td></tr>
+          <tr><td>澱粉</td><td>地瓜、燕麥</td></tr>
+          <tr><td>加一點</td><td>黑芝麻、南瓜籽（養髮、補鋅）</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>緩解炎症<em>關節卡卡、痠痛、容易腫</em></h2>
+        <div class="sub">不用另外一套菜單，照每餐公式吃，只是把食材換成這些</div>
+        <table>
+          <tr><td>多吃</td><td>鮭魚、鯖魚、秋刀魚（一週兩次）、深綠色蔬菜、莓果、豆類、燕麥地瓜這類原型澱粉</td></tr>
+          <tr><td>好油</td><td>橄欖油、核桃、亞麻籽、南瓜籽</td></tr>
+          <tr><td>入菜</td><td>薑、薑黃（配一點黑胡椒）、蒜、綠茶</td></tr>
+          <tr><td>少吃</td><td>含糖飲料和甜點、油炸、香腸火腿這類加工肉、白麵包白飯吃太多、酒</td></tr>
+          <tr><td>生活</td><td>睡飽、壓力小，對炎症的影響不比吃的少</td></tr>
+        </table>
+        <div class="note">薑黃、魚油<b>當食物吃</b>沒問題；做成<b>保健食品</b>會影響凝血，手術前要停，術後問醫師再吃。關節一直痛或腫，還是要給醫師看。</div>
+      </div>
+
+      <div class="card">
+        <h2>每週採買<em>衣食時貓的週日</em></h2>
+        <div class="tags">
+          <span class="tag">雞蛋</span><span class="tag">無糖豆漿</span><span class="tag">希臘優格</span><span class="tag">燕麥</span>
+          <span class="tag">地瓜</span><span class="tag">冷凍綜合蔬菜</span><span class="tag">紅肉</span><span class="tag">南瓜籽</span><span class="tag">黑芝麻</span><span class="tag">鮭魚、鯖魚</span><span class="tag">莓果</span><span class="tag">橄欖油</span><span class="tag">薑</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>保健食品<em>手術前後先問醫師</em></h2>
+        <table>
+          <tr><td>甘胺酸鎂</td><td>晚上吃，放鬆肌肉、睡得好</td></tr>
+          <tr><td>養髮配方</td><td>早餐或午餐後吃，跟晚上的鎂隔開</td></tr>
+          <tr><td>魚油、維他命D</td><td>問醫師</td></tr>
+          <tr><td>鐵</td><td>先抽血驗鐵蛋白，缺了才補；平常吃紅肉就好</td></tr>
+        </table>
+        <a class="ln" href="./?food=1">想吃東西時：想吃對照表 ›</a>
+      </div>
+    </div>
+
+    <!-- 擦的 -->
+    <div class="side">
+      <div class="sh"><i>🧴</i><b>擦的</b><small>從外面養：目標是水煮蛋肌</small></div>
+
+      <div class="card">
+        <h2>早上<em>也是妝前</em></h2>
+        <div class="steps">
+          <div class="step"><b>1</b><div>洗臉</div></div>
+          <div class="step"><b>2</b><div>保濕＋護唇膏<small>等三分鐘再上妝，不要急</small></div></div>
+          <div class="step"><b>3</b><div>防曬<small>每天都要，最便宜的基本功</small></div></div>
+        </div>
+        <a class="ln" href="../vanity/base.html">接著上底妝：底妝筆記 ›</a>
+      </div>
+
+      <div class="card">
+        <h2>晚上<em>洗澡後的黃金時間</em></h2>
+        <div class="sub">洗完澡直接在浴室擦完，最不容易偷懶</div>
+        <div class="steps">
+          <div class="step"><b>1</b><div>卸妝、洗臉</div></div>
+          <div class="step"><b>2</b><div>A醇<small>從低濃度、隔天擦開始；恢復後再加</small></div></div>
+          <div class="step"><b>3</b><div>保濕</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>想更進一步：醫美、半永久</h2>
+        <div class="sub">皮秒、飛梭、水光、電波、霧眉、霧唇、種睫毛</div>
+        <a class="ln" href="tech.html">科技美筆記 ›</a>
+      </div>
+    </div>
+  </div>
+  <div class="foot">這是生活整理，不是醫囑；手術前後的吃和擦，一律以醫院給的指示為準。</div>
+</div>
+<script>
+// 彈性顯示：正顎恢復期（術前一週到術後兩個月）才出現
+(function(){const t=Date.now(),a=new Date("2026-12-10T00:00:00+08:00").getTime(),b=new Date("2027-02-17T00:00:00+08:00").getTime();if(t>=a&&t<b)document.getElementById("ogs").hidden=false;})();
+</script>
+</body></html>

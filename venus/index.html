@@ -182,6 +182,7 @@ textarea{font:inherit;font-size:15px;min-height:70px;border-radius:12px;border:1
 .doors .tg2 a,.doors .tg2 button{all:unset;height:auto;cursor:pointer;color:#3A2A24;background:#fff;border:1px solid #E6D6C4;border-radius:999px;padding:2px 9px;font-size:12.5px}
 .doors .tg2 a:hover,.doors .tg2 button:hover{border-color:#8E2B2B}
 .doors .mgc.tvm{background:#3A2A24;color:#FFE7C2;border-color:#3A2A24;font-weight:600}
+.room{display:block;text-align:center;font-size:12px;color:#8A6E4B;text-decoration:none;padding:1px 0}.room:hover{color:#8E2B2B}.room.ph{visibility:hidden}
 .dcol{display:flex;flex-direction:column;align-items:stretch;gap:4px;align-self:stretch}
 .mgc{display:block;text-align:center;font:600 12.5px "PingFang TC",sans-serif;color:#8E2B2B;background:#FFF4E8;border:1px solid #EBD3C0;border-radius:999px;padding:3px 10px;text-decoration:none;cursor:pointer;white-space:nowrap}.mgc:hover{border-color:#8E2B2B}.mgc.ph{visibility:hidden}
 .doors button.mgc{height:auto;display:block;font:600 12.5px "PingFang TC",sans-serif;color:#8E2B2B;background:#FFF4E8;border:1px solid #EBD3C0;border-radius:999px;padding:3px 10px;gap:0}
@@ -386,11 +387,12 @@ const TOOLU={"髮型":E+"vanity/","編髮":E+"vanity/","彩妝":E+"vanity/","底
 const hasT=w=>HAS[w]?`<i class="hasd" title="已經有：${HAS[w]}"></i>`:"";
 function doorBar(){const all=[];PARTS.forEach(p=>["yn","xn","yt","xt"].forEach(q=>(p[q]||"").split("、").filter(Boolean).forEach(w=>all.push(w.replace("*","")))));
   const st=k=>{const L=k==="all"?all:all.filter(w=>doorOf(w)===k),h=L.filter(w=>HAS[w]).length;return `已有 ${h}・待整理 ${L.length-h}`;};
+  const ROOM={glam:E+"scenes/?s=glam",spa:E+"scenes/?s=spa",gym:E+"scenes/?s=gym"};
   const MG={glam:["穿搭","style.html"],spa:["保養","care.html"],gym:["運動",GH+"Gym/"]};
   const TL={all:[["五年計畫","plan.html"]],glam:[["妝台",E+"vanity/"],["底妝筆記",E+"vanity/base.html"],["香氛筆記","scent.html"],["衣櫥",E+"wardrobe/"]],spa:[["想吃對照表","#food"],["科技美筆記","tech.html"],["正顎手冊","https://fuwei0618-cmd.github.io/OGS/"]],gym:[["健身房",GH+"Gym/"],["HH",GH+"Gym/hh/"]]};
   const tl=k=>TL[k]?`<span class="tg2">${TL[k].map(([n,u])=>u==="#food"?`<button data-food>${n}</button>`:`<a href="${u}">${n}</a>`).join("")}</span>`:`<span class="tg2"></span>`;
   const chip=k=>{const m=MG[k];if(!m)return `<button class="mgc tvm" data-tm>${TM?"收起 ✕":"性價比・畫在身上 ›"}</button>`;return m[1]==="#food"?`<button class="mgc" data-food>${m[0]}管理 ›</button>`:`<a class="mgc" href="${m[1]}">${m[0]}管理 ›</a>`;};
-  return `<div class="doors">${DOORS.map(([k,n])=>`<div class="dcol">${chip(k)}<button data-door="${k}" aria-pressed="${(S.door||"all")===k}">${n}<small>${st(k)}</small></button></div>`).join("")}<span class="dleg"><i class="hasd"></i>已經有工具</span></div>`;}
+  return `<div class="doors">${DOORS.map(([k,n])=>`<div class="dcol">${ROOM[k]?`<a class="room" href="${ROOM[k]}">🚪 走進${n.replace(/^\S+\s/,"")} ›</a>`:`<span class="room ph">　</span>`}${chip(k)}<button data-door="${k}" aria-pressed="${(S.door||"all")===k}">${n}<small>${st(k)}</small></button></div>`).join("")}<span class="dleg"><i class="hasd"></i>已經有工具</span></div>`;}
 function items(p,q){if(!p[q])return `<span style="color:#C0B0A0">—</span>`;const ALL=p[q].split("、"),LATE=ALL.filter(w=>w.endsWith("*"));const LIST=LATE.length>2?ALL.filter(w=>!w.endsWith("*")):ALL;return LIST.map(w=>{const lt=w.endsWith("*");w=w.replace("*","");const k=p.k+":"+q+":"+w;
   let t=(q==="yt"||q==="xt")?tByName(w):null;if(t&&t.part!==p.k)t=null;
   if(t){const st=TS[t.id]||0;return `<span class="it tk${dim(w)}${lt?" lt":""}${st>=3?" on":""}${TM&&(TM==="value"?tier(t)==="best":t.when===TM)?" hl":""}" data-tech="${t.id}" title="${STAT[st]}">${irk(p,w)}${w}${hasT(w)}${lt?"<sup>後</sup>":""}</span>`;}

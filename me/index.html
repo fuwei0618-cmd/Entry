@@ -74,6 +74,7 @@ const TABS=[
    {n:"七個人",src:"../dream/#todo",go:w=>{ev(w,'tab="todo";crewView="main";try{localStorage.setItem("dream-crewview","main")}catch(e){};render()');scrollTo(w,".cvh");}},]},
  {k:"base",n:"地基",d:"迪爾茨：環境　｜　馬斯洛：生理・安全",subs:[
    {n:"金庫",src:"../money/"},
+   {n:"購物車",src:"../cart/"},
    {n:"地圖",src:"../map/"},
    {n:"總表",src:"../sheet/"}]}];
 let st={t:"act",s:0};try{st=Object.assign(st,JSON.parse(localStorage.getItem("origina.me")||"{}"));}catch(e){}
@@ -112,6 +113,6 @@ $("qbtn").onclick=()=>modal(`<h3>這四頁怎麼讀</h3>
 <p>地基不穩，就先補地基，不要硬往上爬。</p>
 <table><tr><th>分頁</th><th>迪爾茨</th><th>馬斯洛</th></tr><tr><td>身份</td><td>使命・身份</td><td>自我實現</td></tr><tr><td>信念</td><td>信念與價值</td><td>尊重・愛與歸屬</td></tr><tr><td>行動</td><td>能力・行為</td><td>每天照顧好自己</td></tr><tr><td>地基</td><td>環境</td><td>生理・安全</td></tr></table>`);
 draw();go();
-const PAGE_V="202612062140";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612080750";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

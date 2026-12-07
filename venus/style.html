@@ -5,234 +5,154 @@
 <title>穿搭管理</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <style>
-/* 12/7：一頁視圖——一個畫面放完，不往下捲；組合庫、編輯都在同頁的小視窗裡 */
+/* 12/7 第二版：只管穿搭。上面這一週、下面公式表（四季＋雨天 × 騎車・工作・運動裝・休閒・表演・約會）。打扮五分鐘、編髮、底妝的計時練習在 practice.html */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#F3EADF;color:#3A2A24;font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif}
 button{font:inherit;cursor:pointer;color:inherit}
-h1,h2,.serif{font-family:"Songti TC","Noto Serif TC",serif;font-weight:700}
+h1,h2{font-family:"Songti TC","Noto Serif TC",serif;font-weight:700}
 .pg{height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px 12px;gap:10px;max-width:1400px;margin:0 auto}
-.top{display:flex;align-items:center;gap:10px;flex:none}
-.back{flex:none;border:1px solid #E6D6C4;background:#FFFBF6;color:#3A2A24;border-radius:999px;padding:6px 12px;font-size:13px;text-decoration:none}
+.top{display:flex;align-items:center;gap:10px;flex:none;flex-wrap:wrap}
+.back{border:1px solid #E6D6C4;background:#FFFBF6;color:#3A2A24;border-radius:999px;padding:6px 12px;font-size:13px;text-decoration:none}
 .in-frame .back{display:none}
-.top h1{margin:0;font-size:26px;letter-spacing:.05em;white-space:nowrap}
-.soul{font:700 15px "Songti TC",serif;color:#8E2B2B;background:#FBE9E6;border-radius:999px;padding:4px 12px;white-space:nowrap}
-.goals{display:flex;gap:6px;flex:1;min-width:0}
-.goal{flex:1;min-width:0;border:1px solid #EADBC8;background:#FFFBF6;border-radius:12px;padding:4px 10px;text-align:left}
-.goal small{display:block;font-size:10.5px;color:#8A6E4B;letter-spacing:.08em}
-.goal b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.goal.now{border-color:#E2B867;box-shadow:0 0 0 1px #E2B867}
-.lk{flex:none;font-size:13px;color:#8E2B2B;font-weight:600;text-decoration:none;border:1px solid #EBD3C0;background:#FFF4E8;border-radius:999px;padding:5px 12px;white-space:nowrap}
-.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:10px}
-.card{background:#FFFBF6;border-radius:18px;padding:12px 14px;box-shadow:0 4px 14px rgba(60,40,20,.06);min-height:0}
-.left{display:flex;flex-direction:column;gap:8px}
-.bar1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.bar1 h2{margin:0 8px 0 2px;font-size:19px}
-.seas{display:flex;gap:4px}
-.seas button{border:1px solid #E6D6C4;background:#fff;border-radius:999px;padding:4px 12px;font-size:13.5px}
-.seas button[aria-pressed="true"]{background:#3A2A24;color:#FFF6EC;border-color:#3A2A24}
-.bar1 .lk{margin-left:auto}
-.week{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.day{border:0;border-radius:12px;padding:8px 7px;display:flex;flex-direction:column;gap:4px;text-align:left;background:#F8EFE3;min-height:0;overflow:hidden}
+.top h1{margin:0;font-size:26px;letter-spacing:.05em}
+.soul{font:700 15px "Songti TC",serif;color:#8E2B2B;background:#FBE9E6;border-radius:999px;padding:4px 12px}
+.sp{flex:1}
+.lk{font-size:13px;color:#8E2B2B;font-weight:600;text-decoration:none;border:1px solid #EBD3C0;background:#FFF4E8;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.card{background:#FFFBF6;border-radius:18px;padding:10px 12px;box-shadow:0 4px 14px rgba(60,40,20,.06)}
+.ch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.ch h2{margin:0;font-size:18px}.ch small{font-size:12px;color:#8A6E4B}
+.wk{flex:none}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{border:0;border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;text-align:left;background:#F8EFE3;min-width:0}
 .day.td{box-shadow:inset 0 0 0 2px #8E2B2B;background:#FFF5EE}
-.day .w{display:flex;justify-content:space-between;align-items:center;gap:2px;font-size:13px;font-weight:600;color:#7A5A48;white-space:nowrap}
+.day .w{display:flex;justify-content:space-between;gap:2px;font-size:12.5px;font-weight:600;color:#7A5A48;white-space:nowrap}
 .day .o{font-size:10px;font-weight:400;border-radius:999px;padding:1px 5px;background:#fff;color:#8A6E4B}
-.occ{display:inline-block;align-self:flex-start;font-size:10.5px;border-radius:999px;padding:1px 7px;color:#fff;white-space:nowrap}
-.day .n{font:700 15px/1.3 "Songti TC",serif}
-.day .p{font-size:11.5px;line-height:1.45;color:#5A4238}
-.day .p i{font-style:normal;font-weight:700;color:#A0805A;margin-right:2px}
-.day .x{margin-top:auto;font-size:10.5px;color:#B5546F;line-height:1.3}
-.day.empty .n{color:#C0AE9A;font-weight:400}
-.hint{font-size:11.5px;color:#9A8670;margin:0 2px}
-.right{display:flex;flex-direction:column;gap:10px;min-height:0}
-.right .card{display:flex;flex-direction:column;gap:6px}
-.ch{display:flex;align-items:center;gap:8px}.ch h2{margin:0;font-size:17px}
-.badge{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:#FFF1DC;color:#8A5A20;margin-left:auto;white-space:nowrap}.badge.done{background:#7E8E5E;color:#fff}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-.step{background:#F8EFE3;border-radius:10px;padding:5px 7px;font-size:12.5px;line-height:1.35}
-.step b{display:block;font-size:13px}.step small{color:#8A6E4B;font-size:11px}
-.step.on{background:#3A2A24;color:#FFF6EC}.step.on small{color:#E8CFA0}
-.pre{font-size:11.5px;color:#8A6E4B}
-.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.go{border:0;background:#8E2B2B;color:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
-.go.alt{background:#fff;color:#8E2B2B;border:1px solid #EBD3C0}
-.clock{font:700 22px "Songti TC",serif;font-variant-numeric:tabular-nums}
-.sm{font-size:12px;color:#8E2B2B;text-decoration:none;border:1px solid #EBD3C0;background:#FFF4E8;border-radius:999px;padding:2px 9px;white-space:nowrap}
-.row .sm:first-of-type{margin-left:auto}
-.bp{display:flex;gap:4px;flex-wrap:wrap}
-.bp button{border:1px solid #E6D6C4;background:#fff;border-radius:999px;padding:3px 10px;font-size:13px}
-.bp button[aria-pressed="true"]{background:#7E8E5E;color:#fff;border-color:#7E8E5E}
-.logs{display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden}
-.logs span{font-size:11.5px;background:#F6EBDC;border-radius:999px;padding:2px 8px;white-space:nowrap}.logs span.ok{background:#DCE8DA}
-.pbar{height:10px;border-radius:999px;background:#F1E4D3;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#C98AA0,#8E2B2B);border-radius:999px}
-.nums{display:flex;justify-content:space-between;font-size:12px;color:#8A6E4B}
-.last{font-size:12.5px;color:#5A4238;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.add{border:1px dashed #D8C3AC;background:transparent;border-radius:10px;padding:6px;color:#8A6E4B;font-size:13px}
-/* 手機或很矮的螢幕：退回可以捲 */
-@media (max-width:860px),(max-height:600px){.pg{height:auto}.main{grid-template-columns:1fr}.week{grid-template-columns:repeat(4,minmax(0,1fr))}.day{min-height:150px}.goals{display:none}}
-/* 小視窗 */
+.day .n{font:700 14.5px/1.3 "Songti TC",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day .x{font-size:10.5px;color:#B5546F}
+.occ{display:inline-block;font-size:10.5px;border-radius:999px;padding:1px 7px;color:#fff;white-space:nowrap;align-self:flex-start}
+.tb{flex:1;min-height:0;display:flex;flex-direction:column}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:62px minmax(0,.85fr) minmax(0,1.35fr) repeat(4,minmax(0,1fr));grid-template-rows:auto repeat(4,minmax(0,1fr));gap:5px}
+.gh{font-size:13px;font-weight:700;text-align:center;padding:4px 2px;border-radius:8px;color:#fff}
+.rh{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;background:#EFE3D3;font:700 16px "Songti TC",serif;gap:2px;text-align:center}
+.rh small{font:400 10.5px "PingFang TC",sans-serif;color:#8A6E4B}
+.rh.now{background:#3A2A24;color:#FFF6EC}.rh.now small{color:#E8CFA0}
+.cell{position:relative;background:#F8EFE3;border-radius:10px;padding:5px 5px 5px;display:flex;flex-direction:column;gap:4px;min-height:0;overflow:auto}
+.cell.now{background:#FFF7EE;box-shadow:inset 0 0 0 1px #E2C9A8}
+.ride{border:0;text-align:left;background:transparent;padding:2px 3px;font-size:13px;line-height:1.5}
+.cmb{border:0;text-align:left;background:#fff;border-radius:8px;padding:4px 6px;font-size:11.5px;line-height:1.4;color:#5A4238;box-shadow:0 1px 3px rgba(60,40,20,.06)}
+.cmb b{display:block;font:700 13.5px "Songti TC",serif;color:#3A2A24;padding-right:18px}
+.cell.many .cmb span{-webkit-line-clamp:1}
+.cmb span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cmb.use{box-shadow:inset 3px 0 0 var(--c),0 1px 3px rgba(60,40,20,.06)}
+.plus{border:1px dashed #D8C3AC;background:#FFFBF6;border-radius:8px;color:#B9A58C;font-size:13px;padding:2px}
+.cell .plus.mini{position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0;border-radius:50%;line-height:1;z-index:1}
+.hint{font-size:11.5px;color:#9A8670;margin:6px 2px 0}
+@media (max-width:860px),(max-height:600px){.pg{height:auto}.week{grid-template-columns:repeat(4,minmax(0,1fr))}.tb{overflow-x:auto}.grid{grid-template-columns:52px repeat(6,minmax(130px,1fr));grid-template-rows:auto;min-width:860px}.cell{min-height:120px}}
 #pp{position:fixed;inset:0;background:rgba(40,30,20,.38);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}#pp[hidden]{display:none}
-.ppb{background:#FFFBF6;border-radius:18px;width:100%;max-width:460px;max-height:88dvh;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
-.ppb.wide{max-width:760px}
+.ppb{background:#FFFBF6;border-radius:18px;width:100%;max-width:440px;max-height:88dvh;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
 .ppb b.t{font:700 20px "Songti TC",serif}
 .ppb label{font-size:13px;color:#8A6E4B;display:flex;flex-direction:column;gap:3px}
 .ppb input,.ppb select,.ppb textarea{font:inherit;font-size:15px;border:1px solid #E6D6C4;border-radius:10px;padding:7px 10px;background:#fff;color:#3A2A24}
 .ppo{display:flex;flex-direction:column;gap:6px}
-.cb{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#F8EFE3;border-radius:12px;padding:8px 12px;border:0;text-align:left}
+.cb{display:flex;gap:10px;align-items:center;background:#F8EFE3;border-radius:12px;padding:8px 12px;border:0;text-align:left}
 .cb .t{font-size:14.5px;line-height:1.5}.cb .t small{display:block;color:#8A6E4B;font-size:12.5px}
-.cb .u{font-size:12px;color:#8A6E4B;white-space:nowrap}
-.formula{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}
-.formula span{background:#F6EBDC;border-radius:10px;padding:4px 9px}.formula u{text-decoration:none;color:#B98F66;font-weight:700}
-.shoot{display:flex;gap:10px;font-size:14px;padding:6px 0;border-top:1px dashed #E8DACA;align-items:center}.shoot small{color:#8A6E4B;width:84px;flex:none}.shoot span{flex:1}.shoot button{border:0;background:transparent;color:#B9A58C}
 .ppa{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}.ppa button{border:1px solid #E6D6C4;background:#fff;border-radius:999px;padding:6px 16px}.ppa .ok{background:#3A2A24;color:#fff;border-color:#3A2A24}.ppa .del{margin-right:auto;color:#B5546F;border-color:#F0D4DC}
 #ut{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3A2A24;color:#FFF6EC;border-radius:999px;padding:8px 10px 8px 16px;display:flex;gap:10px;align-items:center;font-size:14px;z-index:30}#ut[hidden]{display:none}#ut button{border:0;background:#FFF6EC;color:#3A2A24;border-radius:999px;padding:4px 12px}
 </style></head><body>
 <div class="pg">
   <div class="top">
     <a class="back" href="./?door=glam">←</a>
-    <h1>穿搭管理</h1><span class="soul">軟軟的性感</span>
-    <div class="goals" id="goals"></div>
-    <a class="lk" href="plan.html">五年計畫 ›</a>
+    <h1>穿搭管理</h1><span class="soul">軟軟的性感</span><span class="sp"></span>
+    <a class="lk" href="practice.html">⏱ 練習計時 ›</a><a class="lk" href="plan.html">五年計畫 ›</a>
   </div>
-  <div class="main">
-    <div class="card left">
-      <div class="bar1"><h2>這一週穿什麼</h2><div class="seas" id="seas"></div><button class="lk" id="libbtn">組合庫 <span id="libn"></span> ›</button></div>
-      <div class="week" id="week"></div>
-      <div class="hint">小標是日晷標準一週那天的服裝；點一格換組合，點「組合庫」加或改一套。每天穿了什麼照舊記在盡簡衣櫥。</div>
-    </div>
-    <div class="right">
-      <div class="card">
-        <div class="ch"><h2>打扮五分鐘</h2><span class="badge">這一季</span></div>
-        <div class="pre">前一晚：看明天那格，A＋B＋C 掛在一起</div>
-        <div class="steps" id="steps"></div>
-        <div class="row"><button class="go" id="go">開始五分鐘</button><span class="clock" id="clock">5:00</span><a class="sm" href="../vanity/base.html">底妝筆記</a><a class="sm" href="../vanity/">妝台</a></div>
-      </div>
-      <div class="card">
-        <div class="ch"><h2>學會一款編髮</h2><span class="badge" id="bbadge"></span></div>
-        <div class="pre">五分鐘內編好、連續三次＝學會。不用化妝也能練。</div>
-        <div class="bp" id="bp"></div>
-        <div class="row"><button class="go alt" id="bgo">計時練一次</button><span class="clock" id="bclock">0:00</span></div>
-        <div class="logs" id="blogs"></div>
-      </div>
-      <div class="card">
-        <div class="ch"><h2>100 組寫真</h2><span class="badge" id="stot"></span></div>
-        <div class="pbar"><i id="sbar"></i></div>
-        <div class="nums"><span id="syear"></span><button class="sm" id="slist" style="border:1px solid #EBD3C0">全部 ›</button></div>
-        <div class="last" id="slast"></div>
-        <button class="add" id="sadd">＋ 拍好一組</button>
-      </div>
-    </div>
+  <div class="card wk">
+    <div class="ch"><h2>這一週穿什麼</h2><small id="wsea"></small></div>
+    <div class="week" id="week"></div>
+  </div>
+  <div class="card tb">
+    <div class="ch"><h2>公式表</h2><small>騎車那一格整季同一套；其他每格是一套組合（主件・內搭・鞋），點了可以改，＋ 加一套</small></div>
+    <div class="grid" id="grid"></div>
+    <div class="hint">「這一週」的小標是日晷標準一週那天的服裝；點一天，從這一季的公式裡挑。每天穿了什麼照舊記在盡簡衣櫥。</div>
   </div>
 </div>
 <script>
 const KEY="origina.venus.style.v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const SEAS=[["cold","冬"],["mild","春秋"],["hot","夏"],["rain","雨天"]];
-const OCC={work:["工作","#9C8770"],sport:["運動","#B5546F"],casual:["休閒","#6E8B5E"],stage:["表演","#D9634A"],date:["約會・性感","#7A3238"]};
+const SEAS=[["cold","冬","12～2 月"],["mild","春秋","3～4・11 月"],["hot","夏","5～10 月"],["rain","雨天","騎車下雨"]];
+const OCC={work:["工作","#9C8770"],sport:["運動裝","#B5546F"],casual:["休閒","#6E8B5E"],stage:["表演","#D9634A"],date:["約會","#7A3238"]};
 const OF2OCC={"正裝":"work","運動服":"sport","休閒":"casual"};
 const seasonNow=()=>{const m=new Date().getMonth()+1;return m===12||m<=2?"cold":(m>=5&&m<=10)?"hot":"mild";};
-let id0=0;const C=(season,occ,n,a,b,c,s)=>({id:season+"-"+(++id0),season,occ,n,a,b,c,s});
+const DEF_RIDE={cold:"黑色防風騎車外套\n圍巾・手套",mild:"黑色薄騎車外套",hot:"防曬薄外套\n袖套",rain:"雨衣＋防水騎車外套\n防水鞋套"};
+let id0=0;const C=(season,occ,n,b,c,s)=>({id:season+"-"+(++id0),season,occ,n,b,c,s});
 const DEF_COMBOS=[
- C("cold","work","黑色俐落","黑色防風騎車外套","黑色西裝外套＋直筒西裝褲","黑色高領貼身內搭","黑色短靴"),
- C("cold","work","炭灰軟呢","黑色防風騎車外套","炭灰針織上衣＋黑色直筒褲","黑色運動背心（下班直接運動）","樂福鞋・後背包"),
- C("cold","sport","黑色瑜伽","黑色防風騎車外套","長袖貼身上衣＋黑色瑜伽褲","運動內衣","球鞋"),
- C("cold","casual","奶油毛絨","奶油毛絨外套","黑色寬褲","貼身針織","短靴"),
- C("cold","stage","酒紅街演","黑色防風騎車外套","酒紅貼身針織洋裝","安全褲","短靴・大耳環"),
- C("cold","date","黑絲絨","長版大衣","黑絲絨洋裝","無痕內搭","及膝靴"),
- C("mild","work","黑色套裝","黑色薄騎車外套","黑色西裝套裝","黑色細肩帶背心","樂福鞋"),
- C("mild","work","駝色開衫","黑色薄騎車外套","駝色針織開衫＋黑色直筒褲","黑色運動背心（下班直接運動）","球鞋"),
- C("mild","sport","短袖瑜伽","黑色薄騎車外套","短袖貼身上衣＋黑色瑜伽褲","運動內衣","球鞋"),
- C("mild","casual","霧粉針織","黑色薄騎車外套","霧粉針織上衣＋牛仔褲","細肩帶背心","平底鞋"),
- C("mild","date","酒紅夜晚","短皮外套","酒紅貼身針織洋裝","無痕內搭","短靴・大耳環"),
- C("hot","work","白襯衫寬褲","防曬薄外套","白色亞麻襯衫＋黑色高腰寬褲","黑色細肩帶背心","尖頭平底鞋"),
- C("hot","work","黑色亞麻","防曬薄外套","黑色亞麻套裝","黑色運動背心（下班直接運動）","涼鞋"),
- C("hot","sport","短褲瑜伽","防曬薄外套","運動背心＋短版瑜伽褲","運動內衣","球鞋"),
- C("hot","casual","奶油棉洋裝","防曬薄外套","奶油色棉質洋裝","安全褲","平底鞋"),
- C("hot","date","酒紅露肩","防曬薄外套","酒紅亞麻露肩長洋裝","無痕內搭","綁帶涼鞋・金色大圈耳環"),
- C("rain","work","雨天工作","防水騎車外套＋雨衣","黑色九分西裝褲＋針織上衣","黑色背心","防水樂福鞋"),
- C("rain","sport","雨天運動","防水騎車外套＋雨衣","黑色瑜伽褲＋短袖上衣","運動內衣","防水球鞋"),
- C("rain","casual","黑帽T","防水騎車外套＋雨衣","黑色帽T＋短褲","背心","雨靴")];
-const BRAIDS=["兩側扭轉","耳後小麻花","鬆鬆半紮","側邊貼頭皮編"];
-const ROUTINE=[
- {pre:1,n:"前一晚：看明天那格，衣服掛好",s:"選衣服不算在五分鐘裡",t:0},
- {n:"換上今天的組合",s:"A＋B＋C 掛在一起，直接穿",t:60},
- {n:"底妝簡版",s:"保養做完才開始：防曬 → 遮瑕 → 蜜粉，照底妝筆記",t:120},
- {n:"編髮",s:"這個月在練的那一款",t:120}];
-let S={combos:DEF_COMBOS,week:{},season:seasonNow(),braid:{pick:0,log:[]},shoots:[]};
+ C("cold","work","黑色俐落","黑色西裝外套＋直筒西裝褲","黑色高領貼身內搭","黑色短靴"),
+ C("cold","work","炭灰軟呢","炭灰針織上衣＋黑色直筒褲","黑色運動背心（下班直接運動）","樂福鞋・後背包"),
+ C("cold","sport","黑色瑜伽","長袖貼身上衣＋黑色瑜伽褲","運動內衣","球鞋"),
+ C("cold","casual","奶油毛絨","奶油毛絨外套＋黑色寬褲","貼身針織","短靴"),
+ C("cold","stage","酒紅街演","酒紅貼身針織洋裝","安全褲","短靴・大耳環"),
+ C("cold","date","黑絲絨","黑絲絨洋裝＋長版大衣","無痕內搭","及膝靴"),
+ C("mild","work","黑色套裝","黑色西裝套裝","黑色細肩帶背心","樂福鞋"),
+ C("mild","work","駝色開衫","駝色針織開衫＋黑色直筒褲","黑色運動背心（下班直接運動）","球鞋"),
+ C("mild","sport","短袖瑜伽","短袖貼身上衣＋黑色瑜伽褲","運動內衣","球鞋"),
+ C("mild","casual","霧粉針織","霧粉針織上衣＋牛仔褲","細肩帶背心","平底鞋"),
+ C("mild","date","酒紅夜晚","酒紅貼身針織洋裝＋短皮外套","無痕內搭","短靴・大耳環"),
+ C("hot","work","白襯衫寬褲","白色亞麻襯衫＋黑色高腰寬褲","黑色細肩帶背心","尖頭平底鞋"),
+ C("hot","work","黑色亞麻","黑色亞麻套裝","黑色運動背心（下班直接運動）","涼鞋"),
+ C("hot","sport","短褲瑜伽","運動背心＋短版瑜伽褲","運動內衣","球鞋"),
+ C("hot","casual","奶油棉洋裝","奶油色棉質洋裝","安全褲","平底鞋"),
+ C("hot","date","酒紅露肩","酒紅亞麻露肩長洋裝","無痕內搭","綁帶涼鞋・金色大圈耳環"),
+ C("rain","work","雨天工作","黑色九分西裝褲＋針織上衣","黑色背心","防水樂福鞋"),
+ C("rain","sport","雨天運動","黑色瑜伽褲＋短袖上衣","運動內衣","防水球鞋"),
+ C("rain","casual","黑帽T","黑色帽T＋短褲","背心","雨靴")];
+let S={combos:DEF_COMBOS,week:{},ride:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)S=Object.assign(S,o);}catch(e){}
-S.season=seasonNow();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-/* 行動版（日晷）的資料：目標、標準一週的服裝 */
+S.ride=S.ride||{};
+function save(){try{const cur=JSON.parse(localStorage.getItem(KEY)||"{}");localStorage.setItem(KEY,JSON.stringify(Object.assign(cur,{combos:S.combos,week:S.week,ride:S.ride})));}catch(e){}}
 const DR=()=>{try{return JSON.parse(localStorage.getItem("origina.dream.v1")||"null")||{};}catch(e){return {};}};
-function DSAVE(R,msg){try{const prev=localStorage.getItem("origina.dream.v1");localStorage.setItem("origina.dream.v1",JSON.stringify(R));const mk="origina-sync-meta:dream",m=JSON.parse(localStorage.getItem(mk)||"{}");m.dirty=true;m.localAt=Date.now();localStorage.setItem(mk,JSON.stringify(m));toast(msg||"改好了，日晷也一起改了",()=>{localStorage.setItem("origina.dream.v1",prev);draw();});}catch(e){}draw();}
-const GL=[[0,"五年"],[1,"這一季"],[2,"這個月"]];
-const DEFG={0:"自己的風格：軟軟的性感、100 組寫真",1:"盡簡衣櫥、打扮五分鐘（含五分鐘編髮）",2:"學會一款編髮"};
-const gGet=(R,i)=>{const g=((R.crewGoals||{}).venus)||[];return g[i]!==undefined&&g[i]!==""?g[i]:"";};
-function goals(){const R=DR();$("goals").innerHTML=GL.map(([i,n])=>{const v=gGet(R,i);return `<button class="goal${i===1||i===2?" now":""}" data-g="${i}"><small>${n}</small><b class="${v||DEFG[i]?"":"dim"}">${esc(v||DEFG[i]||"還沒寫")}</b></button>`;}).join("");
-  $("goals").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const i=+b.dataset.g,R=DR();const cur=gGet(R,i)||DEFG[i]||"";
-    pop(`維納斯・${GL.find(x=>x[0]===i)[1]}`,`<label>跟日晷同一份目標，改這裡兩邊一起變<textarea id="pg" rows="3">${esc(cur)}</textarea></label>`,o=>{R.crewGoals=R.crewGoals||{};const g=R.crewGoals.venus=R.crewGoals.venus||[];while(g.length<=i)g.push("");g[i]=o.querySelector("#pg").value.trim();DSAVE(R);});});}
-const DAYS="一二三四五六日";
 const byId=id=>S.combos.find(c=>c.id===id);
-function outfitOf(d){const W=DR().week||{};return (W.outfit||[])[d]||"";}
+const DAYS="一二三四五六日";
+const outfitOf=d=>((DR().week||{}).outfit||[])[d]||"";
+const rideOf=k=>S.ride[k]!==undefined?S.ride[k]:DEF_RIDE[k];
 function autoWeek(sea){const w=S.week[sea]=S.week[sea]||[];for(let d=0;d<7;d++){if(w[d]&&byId(w[d]))continue;const occ=OF2OCC[outfitOf(d)]||(d>=5?"casual":"work");const L=S.combos.filter(c=>c.season===sea&&c.occ===occ);const pick=L[d%Math.max(1,L.length)]||S.combos.find(c=>c.season===sea);w[d]=pick?pick.id:"";}}
-function week(){const sea=S.season;autoWeek(sea);const td=(new Date().getDay()+6)%7;
-  $("seas").innerHTML=SEAS.map(([k,n])=>`<button data-sea="${k}" aria-pressed="${k===sea}">${n}</button>`).join("");
-  $("seas").querySelectorAll("[data-sea]").forEach(b=>b.onclick=()=>{S.season=b.dataset.sea;draw();});
+/* 這一週跟著現在的季節；下雨的日子直接看雨天那一列 */
+function week(){const sea=seasonNow();autoWeek(sea);const td=(new Date().getDay()+6)%7;
+  $("wsea").textContent=`現在是${SEAS.find(x=>x[0]===sea)[1]}・騎車穿${rideOf(sea).split("\n")[0]}・下雨就看雨天那一列`;
   $("week").innerHTML=S.week[sea].map((cid,d)=>{const c=byId(cid),of=outfitOf(d),want=OF2OCC[of];const miss=c&&want&&c.occ!==want;
-    return `<button class="day${d===td&&sea===seasonNow()?" td":""}${c?"":" empty"}" data-d="${d}"><span class="w">週${DAYS[d]}${of?`<span class="o">${esc(of)}</span>`:""}</span>${c?`<span class="occ" style="background:${OCC[c.occ][1]}">${OCC[c.occ][0]}</span><span class="n">${esc(c.n)}</span><span class="p"><i>B</i>${esc(c.b)}<br><i>C</i>${esc(c.c)}${c.s?`<br><i>鞋</i>${esc(c.s)}`:""}</span>${miss?`<span class="x">日晷這天是${esc(of)}</span>`:""}`:`<span class="n">還沒選</span>`}</button>`;}).join("");
+    return `<button class="day${d===td?" td":""}" data-d="${d}"><span class="w">週${DAYS[d]}${of?`<span class="o">${esc(of)}</span>`:""}</span>${c?`<span class="occ" style="background:${OCC[c.occ][1]}">${OCC[c.occ][0]}</span><span class="n">${esc(c.n)}</span>${miss?`<span class="x">日晷是${esc(of)}</span>`:""}`:`<span class="n" style="color:#C0AE9A">還沒選</span>`}</button>`;}).join("");
   $("week").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>pickDay(+b.dataset.d));}
-function pickDay(d){const sea=S.season,L=S.combos.filter(c=>c.season===sea);const cur=S.week[sea][d];
-  const o=pop(`${SEAS.find(x=>x[0]===sea)[1]}・週${DAYS[d]}`,`<div class="ppo">${L.map(c=>`<button class="cb" data-c="${c.id}" style="${c.id===cur?"box-shadow:0 0 0 2px #8E2B2B":""}"><span class="occ" style="background:${OCC[c.occ][1]}">${OCC[c.occ][0]}</span><span class="t">${esc(c.n)}<small>${esc(c.b)}</small></span><span></span></button>`).join("")}</div>`,null);
+function pickDay(d){const sea=seasonNow(),L=S.combos.filter(c=>c.season===sea),cur=S.week[sea][d];
+  const o=pop(`週${DAYS[d]}穿哪一套`,`<div class="ppo">${L.map(c=>`<button class="cb" data-c="${c.id}" style="${c.id===cur?"box-shadow:0 0 0 2px #8E2B2B":""}"><span class="occ" style="background:${OCC[c.occ][1]}">${OCC[c.occ][0]}</span><span class="t">${esc(c.n)}<small>${esc(c.b)}</small></span></button>`).join("")}</div>`,null);
   o.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{S.week[sea][d]=b.dataset.c;save();o.hidden=true;draw();});}
-function lib(){const sea=S.season;$("libn").textContent=S.combos.filter(c=>c.season===sea).length+" 套";}
-function openLib(){const sea=S.season,L=S.combos.filter(c=>c.season===sea);const used=new Set(S.week[sea]||[]);
-  const o=pop(`組合庫・${SEAS.find(x=>x[0]===sea)[1]}`,`<div class="formula"><span>A 騎車外套</span><u>＋</u><span>B 主件・套裝</span><u>＋</u><span>C 內搭</span><u>＋</u><span>鞋包</span></div><div class="ppo">${Object.keys(OCC).map(k=>L.filter(c=>c.occ===k).map(c=>`<button class="cb" data-e="${c.id}"><span class="occ" style="background:${OCC[k][1]}">${OCC[k][0]}</span><span class="t">${esc(c.n)}<small>A ${esc(c.a)}・B ${esc(c.b)}・C ${esc(c.c)}${c.s?"・"+esc(c.s):""}</small></span><span class="u">${used.has(c.id)?"這週有穿":""}</span></button>`).join("")).join("")}<button class="add" data-new>＋ 加一套</button></div>`,null,true);
-  o.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>editCombo(b.dataset.e));o.querySelector("[data-new]").onclick=()=>editCombo(null);}
-$("libbtn").onclick=openLib;
-function editCombo(id){const c=id?byId(id):{season:S.season,occ:"work",n:"",a:"",b:"",c:"",s:""};
-  const o=pop(id?"改這一套":"加一套",`<label>名字<input id="cn" value="${esc(c.n)}" placeholder="例如 黑色俐落"></label>
+function grid(){const now=seasonNow(),used=new Set(S.week[now]||[]);
+  let h=`<div></div><div class="gh" style="background:#5E5A52">🛵 騎車</div>`+Object.values(OCC).map(([n,c])=>`<div class="gh" style="background:${c}">${n}</div>`).join("");
+  SEAS.forEach(([k,n,sub])=>{const nw=k===now;
+    h+=`<div class="rh${nw?" now":""}">${n}<small>${sub}</small></div>`;
+    h+=`<div class="cell${nw?" now":""}"><button class="ride" data-r="${k}">${esc(rideOf(k)).replace(/\n/g,"<br>")||'<span style="color:#C0AE9A">點來寫</span>'}</button></div>`;
+    Object.entries(OCC).forEach(([o,[on,oc]])=>{const L=S.combos.filter(c=>c.season===k&&c.occ===o);
+      h+=`<div class="cell${nw?" now":""}${L.length>1?" many":""}">${L.map(c=>`<button class="cmb${nw&&used.has(c.id)?" use":""}" style="--c:${oc}" data-e="${c.id}"><b>${esc(c.n)}</b><span>${esc(c.b)}・${esc(c.c)}${c.s?"・"+esc(c.s):""}</span></button>`).join("")}<button class="plus${L.length?" mini":""}" data-add="${k}|${o}" aria-label="加一套">＋</button></div>`;});});
+  $("grid").innerHTML=h;
+  $("grid").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>editCombo(b.dataset.e));
+  $("grid").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const [s,o]=b.dataset.add.split("|");editCombo(null,s,o);});
+  $("grid").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const k=b.dataset.r;
+    pop(`${SEAS.find(x=>x[0]===k)[1]}・騎車`,`<label>這一季騎車穿什麼（外套、雨具、配件），一行一樣<textarea id="rv" rows="4">${esc(rideOf(k))}</textarea></label>`,o=>{S.ride[k]=o.querySelector("#rv").value.trim();save();draw();});});}
+function editCombo(id,season,occ){const c=id?byId(id):{season,occ,n:"",b:"",c:"",s:""};
+  const o=pop(id?"改這一套":`加一套・${SEAS.find(x=>x[0]===c.season)[1]}・${OCC[c.occ][0]}`,`<label>名字<input id="cn" value="${esc(c.n)}" placeholder="例如 黑絲絨"></label>
+   <label>主件・套裝<input id="cbb" value="${esc(c.b)}"></label><label>內搭<input id="cc" value="${esc(c.c)}"></label><label>鞋包配件<input id="cx" value="${esc(c.s)}"></label>
    <label>場合<select id="co">${Object.entries(OCC).map(([k,v])=>`<option value="${k}"${k===c.occ?" selected":""}>${v[0]}</option>`).join("")}</select></label>
    <label>季節<select id="cs">${SEAS.map(([k,n])=>`<option value="${k}"${k===c.season?" selected":""}>${n}</option>`).join("")}</select></label>
-   <label>A 外套<input id="ca" value="${esc(c.a)}"></label><label>B 主件・套裝<input id="cbb" value="${esc(c.b)}"></label><label>C 內搭<input id="cc" value="${esc(c.c)}"></label><label>鞋包配件<input id="cx" value="${esc(c.s)}"></label>
    ${id?`<div class="ppa" style="justify-content:flex-start;margin:0"><button class="del" id="cdel">刪掉這一套</button></div>`:""}`,o=>{
-    const v={n:o.querySelector("#cn").value.trim()||"沒取名",occ:o.querySelector("#co").value,season:o.querySelector("#cs").value,a:o.querySelector("#ca").value.trim(),b:o.querySelector("#cbb").value.trim(),c:o.querySelector("#cc").value.trim(),s:o.querySelector("#cx").value.trim()};
+    const v={n:o.querySelector("#cn").value.trim()||"沒取名",occ:o.querySelector("#co").value,season:o.querySelector("#cs").value,b:o.querySelector("#cbb").value.trim(),c:o.querySelector("#cc").value.trim(),s:o.querySelector("#cx").value.trim()};
     if(id)Object.assign(c,v);else S.combos.push(Object.assign({id:"c"+Date.now().toString(36)},v));save();draw();});
-  const del=o.querySelector("#cdel");if(del)del.onclick=()=>{const prev=JSON.stringify(S);S.combos=S.combos.filter(x=>x.id!==id);Object.values(S.week).forEach(w=>w.forEach((x,i)=>{if(x===id)w[i]="";}));save();o.hidden=true;draw();toast("刪掉了",()=>{S=JSON.parse(prev);save();draw();});};}
-/* 打扮五分鐘：跟著走的計時 */
-let run=null;
-function steps(){const cur=run?run.i:-1;$("steps").innerHTML=ROUTINE.map((r,i)=>r.pre?"":`<div class="step${i===cur?" on":""}"><b>${i}・${r.n.replace("換上今天的組合","換衣服")}</b><small>${r.t/60} 分</small></div>`).join("");}
-const mmss=s=>Math.floor(s/60)+":"+String(Math.max(0,s)%60).padStart(2,"0");
-$("go").onclick=()=>{if(run){clearInterval(run.h);run=null;$("go").textContent="開始五分鐘";$("clock").textContent="5:00";steps();return;}
-  run={i:1,left:ROUTINE[1].t,total:300};$("go").textContent="停";steps();
-  run.h=setInterval(()=>{run.left--;run.total--;$("clock").textContent=mmss(run.total);if(run.left<=0){run.i++;if(run.i>=ROUTINE.length){clearInterval(run.h);run=null;$("go").textContent="再一次";$("clock").textContent="好了 ✓";steps();return;}run.left=ROUTINE[run.i].t;try{navigator.vibrate&&navigator.vibrate(200);}catch(e){}steps();}},1000);};
-/* 編髮練習 */
-const ym=()=>new Date().toISOString().slice(0,7);
-function learned(){const L=S.braid.log.filter(x=>x.b===S.braid.pick);let run3=0;for(const x of L){run3=x.s<=300?run3+1:0;if(run3>=3)return true;}return false;}
-function braid(){$("bp").innerHTML=BRAIDS.map((n,i)=>`<button data-b="${i}" aria-pressed="${i===S.braid.pick}">${n}</button>`).join("");
-  $("bp").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{S.braid.pick=+b.dataset.b;save();draw();});
-  const L=S.braid.log.filter(x=>x.b===S.braid.pick);const ok=learned();
-  $("bbadge").textContent=ok?"學會了 ✓":`練了 ${L.length} 次`;$("bbadge").className="badge"+(ok?" done":"");
-  $("blogs").innerHTML=L.slice(-6).reverse().map(x=>`<span class="${x.s<=300?"ok":""}">${x.d.slice(5).replace("-","/")}・${mmss(x.s)}</span>`).join("")||`<span>還沒練過，按上面開始</span>`;}
-let bt=null;
-$("bgo").onclick=()=>{if(bt){clearInterval(bt.h);const s=bt.s;bt=null;$("bgo").textContent="計時練一次";if(s>=5){S.braid.log.push({b:S.braid.pick,d:new Date().toISOString().slice(0,10),s});save();}draw();return;}
-  bt={s:0};$("bgo").textContent="編好了，停";$("bclock").textContent="0:00";bt.h=setInterval(()=>{bt.s++;$("bclock").textContent=mmss(bt.s);},1000);};
-/* 100 組寫真 */
-function shoots(){const n=S.shoots.length,y=new Date().getFullYear(),ny=S.shoots.filter(x=>x.d.startsWith(y)).length;
-  $("sbar").style.width=Math.min(100,n)+"%";$("stot").textContent=`${n} / 100`;$("syear").textContent=`${y} 年 ${ny} 組・一年平均 20 組`;
-  const L=S.shoots[S.shoots.length-1];$("slast").textContent=L?`最近：${L.d.slice(5).replace("-","/")} ${L.n}`:"第一組可以在家拍：穿最喜歡的那套，編好這個月的髮。";}
-$("slist").onclick=()=>{const o=pop("100 組寫真",`<div>${S.shoots.slice().reverse().map((x,j)=>`<div class="shoot"><small>${esc(x.d)}</small><span>${esc(x.n)}</span><button data-sd="${S.shoots.length-1-j}">✕</button></div>`).join("")||"還沒有"}</div>`,null);
-  o.querySelectorAll("[data-sd]").forEach(b=>b.onclick=()=>{const i=+b.dataset.sd,x=S.shoots.splice(i,1)[0];save();o.hidden=true;draw();toast("刪掉了",()=>{S.shoots.splice(i,0,x);save();draw();});});};
-$("sadd").onclick=()=>{const L=S.combos.filter(c=>c.season===S.season);pop("拍好一組",`<label>日期<input id="sd" type="date" value="${new Date().toISOString().slice(0,10)}"></label><label>主題或穿哪一套<input id="sn" list="sl" placeholder="例如 黑絲絨・在家窗邊"><datalist id="sl">${L.map(c=>`<option value="${esc(c.n)}">`).join("")}</datalist></label>`,o=>{const d=o.querySelector("#sd").value||new Date().toISOString().slice(0,10),n=o.querySelector("#sn").value.trim()||"一組寫真";S.shoots.push({d,n});S.shoots.sort((a,b)=>a.d<b.d?-1:1);save();draw();});};
-/* 小工具 */
-function pop(title,body,ok,wide){let o=$("pp");if(!o){o=document.createElement("div");o.id="pp";document.body.appendChild(o);}
-  o.innerHTML=`<div class="ppb${wide?" wide":""}"><b class="t">${title}</b>${body}<div class="ppa"><button data-x>${ok?"取消":"關閉"}</button>${ok?`<button class="ok" data-ok>好</button>`:""}</div></div>`;o.hidden=false;
+  const del=o.querySelector("#cdel");if(del)del.onclick=()=>{const prev=JSON.stringify({combos:S.combos,week:S.week});S.combos=S.combos.filter(x=>x.id!==id);Object.values(S.week).forEach(w=>w.forEach((x,i)=>{if(x===id)w[i]="";}));save();o.hidden=true;draw();toast("刪掉了",()=>{Object.assign(S,JSON.parse(prev));save();draw();});};}
+function pop(title,body,ok){let o=$("pp");if(!o){o=document.createElement("div");o.id="pp";document.body.appendChild(o);}
+  o.innerHTML=`<div class="ppb"><b class="t">${title}</b>${body}<div class="ppa"><button data-x>${ok?"取消":"關閉"}</button>${ok?`<button class="ok" data-ok>好</button>`:""}</div></div>`;o.hidden=false;
   o.onclick=e=>{if(e.target===o||e.target.closest("[data-x]")){o.hidden=true;return;}if(e.target.closest("[data-ok]")){ok&&ok(o);o.hidden=true;}};
   const f=o.querySelector("input,textarea");f&&setTimeout(()=>f.focus(),30);return o;}
 function toast(msg,undo){let t=$("ut");if(!t){t=document.createElement("div");t.id="ut";document.body.appendChild(t);}t.innerHTML=`<span>${esc(msg)}</span>${undo?"<button>復原</button>":""}`;t.hidden=false;const b=t.querySelector("button");if(b)b.onclick=()=>{undo();t.hidden=true;};clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,7000);}
-function draw(){goals();week();lib();steps();braid();shoots();save();}
+function draw(){week();grid();save();}
 if(window.top!==window.self)document.documentElement.classList.add("in-frame");
 draw();
-addEventListener("storage",e=>{if(e.key==="origina.dream.v1"||e.key===KEY){try{if(e.key===KEY)S=Object.assign(S,JSON.parse(e.newValue||"{}"));}catch(x){}draw();}});
+addEventListener("storage",e=>{if(e.key===KEY){try{const o=JSON.parse(e.newValue||"{}");["combos","week","ride"].forEach(k=>{if(o[k])S[k]=o[k];});}catch(x){}}if(e.key===KEY||e.key==="origina.dream.v1")draw();});
 </script>
 <script src="../sync/origina-sync.js" data-app="style" data-folder="Style" data-keys="origina.venus.style.v1,origina.dream.v1" data-pos="br" data-offset="18"></script>
 </body></html>

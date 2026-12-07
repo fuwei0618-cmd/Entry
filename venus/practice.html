@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F3EADF">
+<title>練習計時</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+/* 12/7：梳化間的計時練習。打扮五分鐘（跟著走）、編髮、底妝（各自計時、記錄、目標內連續三次＝學會）。資料跟穿搭管理同一個 origina.venus.style.v1（braid、base、five 三個欄位） */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#F3EADF;color:#3A2A24;font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2{font-family:"Songti TC","Noto Serif TC",serif;font-weight:700}
+.pg{min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px 14px;gap:10px;max-width:1400px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.back{border:1px solid #E6D6C4;background:#FFFBF6;color:#3A2A24;border-radius:999px;padding:6px 12px;font-size:13px;text-decoration:none}
+.in-frame .back{display:none}
+.top h1{margin:0;font-size:26px;letter-spacing:.05em}
+.top span{font-size:13px;color:#8A6E4B}
+.sp{flex:1}
+.lk{font-size:13px;color:#8E2B2B;font-weight:600;text-decoration:none;border:1px solid #EBD3C0;background:#FFF4E8;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.cols{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:#FFFBF6;border-radius:18px;padding:14px 16px;box-shadow:0 4px 14px rgba(60,40,20,.06);display:flex;flex-direction:column;gap:10px}
+.ch{display:flex;align-items:center;gap:8px}.ch h2{margin:0;font-size:21px}
+.badge{margin-left:auto;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;background:#FFF1DC;color:#8A5A20;white-space:nowrap}.badge.done{background:#7E8E5E;color:#fff}
+.note{font-size:13px;color:#8A6E4B;line-height:1.6}
+.pills{display:flex;gap:5px;flex-wrap:wrap}
+.pills button{border:1px solid #E6D6C4;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px}
+.pills button[aria-pressed="true"]{background:#7E8E5E;color:#fff;border-color:#7E8E5E}
+.tgt{align-self:flex-start;border:1px dashed #D8C3AC;background:transparent;border-radius:999px;padding:3px 12px;font-size:13px;color:#8A5A20}
+.face{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0;background:#F8EFE3;border-radius:16px}
+.clock{font:700 52px "Songti TC",serif;font-variant-numeric:tabular-nums;line-height:1}
+.clock.over{color:#B5546F}
+.go{border:0;background:#8E2B2B;color:#fff;border-radius:999px;padding:10px 26px;font-weight:600;font-size:16px}
+.go.stop{background:#3A2A24}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;gap:10px;align-items:center;background:#F8EFE3;border-radius:12px;padding:8px 12px;font-size:14.5px}
+.step b{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#7E8E5E;color:#fff;font-size:13px}
+.step small{display:block;color:#8A6E4B;font-size:12px}
+.step em{margin-left:auto;font-style:normal;font-size:12.5px;color:#8A5A20;white-space:nowrap}
+.step.on{background:#3A2A24;color:#FFF6EC}.step.on small,.step.on em{color:#E8CFA0}
+.logs{display:flex;gap:5px;flex-wrap:wrap}
+.logs span{font-size:12.5px;background:#F6EBDC;border-radius:999px;padding:3px 9px}.logs span.ok{background:#DCE8DA}
+.stat{display:flex;gap:14px;font-size:13px;color:#8A6E4B}.stat b{color:#3A2A24}
+.links{display:flex;gap:6px;flex-wrap:wrap}
+#pp{position:fixed;inset:0;background:rgba(40,30,20,.38);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}#pp[hidden]{display:none}
+.ppb{background:#FFFBF6;border-radius:18px;width:100%;max-width:380px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.ppb b{font:700 19px "Songti TC",serif}
+.ppb input{font:inherit;font-size:16px;border:1px solid #E6D6C4;border-radius:10px;padding:7px 10px}
+.ppa{display:flex;gap:8px;justify-content:flex-end}.ppa button{border:1px solid #E6D6C4;background:#fff;border-radius:999px;padding:6px 16px}.ppa .ok{background:#3A2A24;color:#fff;border-color:#3A2A24}
+</style></head><body>
+<div class="pg">
+  <div class="top">
+    <a class="back" href="./?door=glam">←</a>
+    <h1>練習計時</h1><span>💄 梳化間・目標時間內連續三次＝學會</span><span class="sp"></span>
+    <a class="lk" href="style.html">穿搭管理 ›</a><a class="lk" href="../vanity/">妝台 ›</a>
+  </div>
+  <div class="cols">
+    <div class="card" id="five"></div>
+    <div class="card" id="braid"></div>
+    <div class="card" id="base"></div>
+  </div>
+</div>
+<script>
+const KEY="origina.venus.style.v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mmss=s=>(s<0?"-":"")+Math.floor(Math.abs(s)/60)+":"+String(Math.abs(s)%60).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){return {};}}
+function put(field,val){const o=load();o[field]=val;try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+/* 兩種計時練習：選一款、按開始、編好按停，記下秒數 */
+const PR={
+ braid:{n:"學會一款編髮",tag:"這個月",opts:["兩側扭轉","耳後小麻花","鬆鬆半紮","側邊貼頭皮編"],tg:[300,300,300,300],
+   note:"頭髮短，先從兩側扭轉或耳後小麻花開始。不用化妝也能練，術後在家正好。",links:[["編髮教學・妝台","../vanity/"]]},
+ base:{n:"底妝",tag:"這一季",opts:["簡版：防曬 → 遮瑕 → 蜜粉","完整底妝"],tg:[120,300],
+   note:"保養做完才按開始。簡版就是打扮五分鐘裡那兩分鐘；先求三分鐘內，再往兩分鐘走。",links:[["底妝筆記","../vanity/base.html"]]}};
+const T={};
+function card(k){const P=PR[k],D=Object.assign({pick:0,log:[],tg:{}},load()[k]||{});const pick=D.pick||0;const tg=D.tg[pick]||P.tg[pick];
+  const L=D.log.filter(x=>x.b===pick);let streak=0,best=null;L.forEach(x=>{streak=x.s<=tg?streak+1:0;best=best==null?x.s:Math.min(best,x.s);});
+  const learned=(()=>{let r=0;for(const x of L){r=x.s<=tg?r+1:0;if(r>=3)return true;}return false;})();
+  const run=T[k];
+  $(k).innerHTML=`<div class="ch"><h2>${P.n}</h2><span class="badge${learned?" done":""}">${learned?"學會了 ✓":P.tag+"・練了 "+L.length+" 次"}</span></div>
+   <div class="note">${P.note}</div>
+   <div class="pills">${P.opts.map((n,i)=>`<button data-p="${i}" aria-pressed="${i===pick}">${n}</button>`).join("")}</div>
+   <button class="tgt" data-tg>目標 ${mmss(tg)} 內 ✎</button>
+   <div class="face"><span class="clock" id="${k}-c">${run?mmss(run.s):"0:00"}</span><button class="go${run?" stop":""}" data-go>${run?"好了，停":"開始計時"}</button></div>
+   <div class="stat"><span>最快 <b>${best==null?"—":mmss(best)}</b></span><span>連續達標 <b>${streak}</b> / 3</span></div>
+   <div class="logs">${L.slice(-10).reverse().map(x=>`<span class="${x.s<=tg?"ok":""}">${x.d.slice(5).replace("-","/")}・${mmss(x.s)}</span>`).join("")||`<span>還沒練過</span>`}</div>
+   <div class="links">${P.links.map(([n,u])=>`<a class="lk" href="${u}">${n} ›</a>`).join("")}</div>`;
+  $(k).querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{if(T[k])return;D.pick=+b.dataset.p;put(k,D);card(k);});
+  $(k).querySelector("[data-tg]").onclick=()=>pop(`${P.n}・目標時間`,`<label style="font-size:13px;color:#8A6E4B">幾分鐘內（可以填 2.5）<input id="tv" type="number" step="0.5" min="0.5" value="${tg/60}"></label>`,o=>{const v=parseFloat(o.querySelector("#tv").value);if(v>0){D.tg[pick]=Math.round(v*60);put(k,D);card(k);}});
+  $(k).querySelector("[data-go]").onclick=()=>{if(T[k]){clearInterval(T[k].h);const s=T[k].s;delete T[k];if(s>=5){D.log.push({b:pick,d:today(),s});put(k,D);}card(k);return;}
+    T[k]={s:0,h:setInterval(()=>{T[k].s++;const c=$(k+"-c");if(c){c.textContent=mmss(T[k].s);c.classList.toggle("over",T[k].s>tg);}},1000)};card(k);};}
+/* 打扮五分鐘：跟著走 */
+const ROUTINE=[["換上今天的組合","前一晚掛好的 A＋B＋C，直接穿",60],["底妝簡版","防曬 → 遮瑕 → 蜜粉",120],["編髮","這個月在練的那一款",120]];
+let R5=null;
+function five(){const D=Object.assign({done:[]},load().five||{});const cur=R5?R5.i:-1;
+  $("five").innerHTML=`<div class="ch"><h2>打扮五分鐘</h2><span class="badge">這一季・做完 ${D.done.length} 次</span></div>
+   <div class="note">前一晚：看穿搭管理明天那一格，衣服掛好。早上保養做完，按開始，跟著走，時間到會換下一步。</div>
+   <div class="steps">${ROUTINE.map(([n,s,t],i)=>`<div class="step${i===cur?" on":""}"><b>${i+1}</b><div>${n}<small>${s}</small></div><em>${R5&&i===cur?mmss(R5.left):(t/60)+" 分"}</em></div>`).join("")}</div>
+   <div class="face"><span class="clock" id="five-c">${R5?mmss(R5.total):"5:00"}</span><button class="go${R5?" stop":""}" id="five-go">${R5?"停":"開始五分鐘"}</button></div>
+   <div class="logs">${D.done.slice(-10).reverse().map(d=>`<span class="ok">${d.slice(5).replace("-","/")} ✓</span>`).join("")||`<span>還沒做完過</span>`}</div>`;
+  $("five-go").onclick=()=>{if(R5){clearInterval(R5.h);R5=null;five();return;}
+    R5={i:0,left:ROUTINE[0][2],total:300};five();
+    R5.h=setInterval(()=>{R5.left--;R5.total--;if(R5.left<=0){R5.i++;try{navigator.vibrate&&navigator.vibrate(200);}catch(e){}
+      if(R5.i>=ROUTINE.length){clearInterval(R5.h);R5=null;const D2=Object.assign({done:[]},load().five||{});D2.done.push(today());put("five",D2);five();return;}R5.left=ROUTINE[R5.i][2];}five();},1000);};}
+function pop(title,body,ok){let o=$("pp");if(!o){o=document.createElement("div");o.id="pp";document.body.appendChild(o);}
+  o.innerHTML=`<div class="ppb"><b>${title}</b>${body}<div class="ppa"><button data-x>取消</button><button class="ok" data-ok>好</button></div></div>`;o.hidden=false;
+  o.onclick=e=>{if(e.target===o||e.target.closest("[data-x]")){o.hidden=true;return;}if(e.target.closest("[data-ok]")){ok(o);o.hidden=true;}};}
+if(window.top!==window.self)document.documentElement.classList.add("in-frame");
+five();card("braid");card("base");
+addEventListener("storage",e=>{if(e.key===KEY){if(!R5)five();if(!T.braid)card("braid");if(!T.base)card("base");}});
+</script>
+<script src="../sync/origina-sync.js" data-app="style" data-folder="Style" data-keys="origina.venus.style.v1,origina.dream.v1" data-pos="br" data-offset="18"></script>
+</body></html>

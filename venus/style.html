@@ -30,14 +30,16 @@ h1,h2{font-family:"Songti TC","Noto Serif TC",serif;font-weight:700}
 .day .x{font-size:10.5px;color:#B5546F}
 .occ{display:inline-block;font-size:10.5px;border-radius:999px;padding:1px 7px;color:#fff;white-space:nowrap;align-self:flex-start}
 .tb{flex:1;min-height:0;display:flex;flex-direction:column}
-.grid{flex:1;min-height:0;display:grid;grid-template-columns:62px minmax(0,.85fr) minmax(0,1.35fr) repeat(4,minmax(0,1fr));grid-template-rows:auto repeat(4,minmax(0,1fr));gap:5px}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:62px minmax(0,.95fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto repeat(4,minmax(0,1fr));gap:5px}
 .gh{font-size:13px;font-weight:700;text-align:center;padding:4px 2px;border-radius:8px;color:#fff}
 .rh{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;background:#EFE3D3;font:700 16px "Songti TC",serif;gap:2px;text-align:center}
 .rh small{font:400 10.5px "PingFang TC",sans-serif;color:#8A6E4B}
 .rh.now{background:#3A2A24;color:#FFF6EC}.rh.now small{color:#E8CFA0}
 .cell{position:relative;background:#F8EFE3;border-radius:10px;padding:5px 5px 5px;display:flex;flex-direction:column;gap:4px;min-height:0;overflow:auto}
 .cell.now{background:#FFF7EE;box-shadow:inset 0 0 0 1px #E2C9A8}
-.ride{border:0;text-align:left;background:transparent;padding:2px 3px;font-size:13px;line-height:1.5}
+.ride{border:0;text-align:left;background:transparent;padding:2px 3px;display:flex;flex-direction:column;gap:5px}
+.rf{font-size:13px;line-height:1.35}.rf small{display:block;font-size:10.5px;color:#9A8670}.rf i{font-style:normal;color:#C0AE9A}
+.cell.lots .cmb span{display:none}
 .cmb{border:0;text-align:left;background:#fff;border-radius:8px;padding:4px 6px;font-size:11.5px;line-height:1.4;color:#5A4238;box-shadow:0 1px 3px rgba(60,40,20,.06)}
 .cmb b{display:block;font:700 13.5px "Songti TC",serif;color:#3A2A24;padding-right:18px}
 .cell.many .cmb span{-webkit-line-clamp:1}
@@ -46,7 +48,7 @@ h1,h2{font-family:"Songti TC","Noto Serif TC",serif;font-weight:700}
 .plus{border:1px dashed #D8C3AC;background:#FFFBF6;border-radius:8px;color:#B9A58C;font-size:13px;padding:2px}
 .cell .plus.mini{position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0;border-radius:50%;line-height:1;z-index:1}
 .hint{font-size:11.5px;color:#9A8670;margin:6px 2px 0}
-@media (max-width:860px),(max-height:600px){.pg{height:auto}.week{grid-template-columns:repeat(4,minmax(0,1fr))}.tb{overflow-x:auto}.grid{grid-template-columns:52px repeat(6,minmax(130px,1fr));grid-template-rows:auto;min-width:860px}.cell{min-height:120px}}
+@media (max-width:860px),(max-height:600px){.pg{height:auto}.week{grid-template-columns:repeat(4,minmax(0,1fr))}.tb{overflow-x:auto}.grid{grid-template-columns:52px repeat(4,minmax(130px,1fr));grid-template-rows:auto;min-width:600px}.cell{min-height:120px}}
 #pp{position:fixed;inset:0;background:rgba(40,30,20,.38);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}#pp[hidden]{display:none}
 .ppb{background:#FFFBF6;border-radius:18px;width:100%;max-width:440px;max-height:88dvh;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
 .ppb b.t{font:700 20px "Songti TC",serif}
@@ -69,7 +71,7 @@ h1,h2{font-family:"Songti TC","Noto Serif TC",serif;font-weight:700}
     <div class="week" id="week"></div>
   </div>
   <div class="card tb">
-    <div class="ch"><h2>公式表</h2><small>騎車那一格整季同一套；其他每格是一套組合（主件・內搭・鞋），點了可以改，＋ 加一套</small></div>
+    <div class="ch"><h2>公式表</h2><small>騎車一季一套，分三小格；鬆弛＝休閒、表演、約會，鬆是底，每套守住一個性感的點。點了可以改，＋ 加一套</small></div>
     <div class="grid" id="grid"></div>
     <div class="hint">「這一週」的小標是日晷標準一週那天的服裝；點一天，從這一季的公式裡挑。每天穿了什麼照舊記在盡簡衣櫥。</div>
   </div>
@@ -79,10 +81,13 @@ const KEY="origina.venus.style.v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SEAS=[["cold","冬","12～2 月"],["mild","春秋","3～4・11 月"],["hot","夏","5～10 月"],["rain","雨天","騎車下雨"]];
-const OCC={work:["工作","#9C8770"],sport:["運動裝","#B5546F"],casual:["休閒","#6E8B5E"],stage:["表演","#D9634A"],date:["約會","#7A3238"]};
-const OF2OCC={"正裝":"work","運動服":"sport","休閒":"casual"};
+const OCC={work:["工作","#9C8770"],sport:["運動裝","#B5546F"],relax:["鬆弛","#8A4A5E"]};
+/* 12/7：休閒、表演、約會合成「鬆弛」——鬆是底，每一套都守住一個性感的點 */
+const OLD2NEW={casual:"relax",stage:"relax",date:"relax"};
+const OF2OCC={"正裝":"work","運動服":"sport","休閒":"relax"};
 const seasonNow=()=>{const m=new Date().getMonth()+1;return m===12||m<=2?"cold":(m>=5&&m<=10)?"hot":"mild";};
-const DEF_RIDE={cold:"黑色防風騎車外套\n圍巾・手套",mild:"黑色薄騎車外套",hot:"防曬薄外套\n袖套",rain:"雨衣＋防水騎車外套\n防水鞋套"};
+const RIDE_F=[["coat","外套"],["warm","保暖・防曬"],["rain","雨具・鞋"]];
+const DEF_RIDE={cold:{coat:"黑色防風騎車外套",warm:"圍巾・手套",rain:"輕便雨衣放車廂"},mild:{coat:"黑色薄騎車外套",warm:"薄圍巾",rain:"輕便雨衣放車廂"},hot:{coat:"防曬薄外套",warm:"袖套・防曬口罩",rain:"輕便雨衣放車廂"},rain:{coat:"防水騎車外套",warm:"",rain:"兩件式雨衣・防水鞋套"}};
 let id0=0;const C=(season,occ,n,b,c,s)=>({id:season+"-"+(++id0),season,occ,n,b,c,s});
 const DEF_COMBOS=[
  C("cold","work","黑色俐落","黑色西裝外套＋直筒西裝褲","黑色高領貼身內搭","黑色短靴"),
@@ -107,16 +112,19 @@ const DEF_COMBOS=[
 let S={combos:DEF_COMBOS,week:{},ride:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)S=Object.assign(S,o);}catch(e){}
 S.ride=S.ride||{};
+/* 舊資料：三個場合併成鬆弛；騎車從一段文字拆成三小格 */
+S.combos.forEach(c=>{if(OLD2NEW[c.occ])c.occ=OLD2NEW[c.occ];});
+Object.keys(S.ride).forEach(k=>{const v=S.ride[k];if(typeof v==="string"){const L=v.split("\n");S.ride[k]={coat:L[0]||"",warm:L[1]||"",rain:L.slice(2).join("・")};}});
 function save(){try{const cur=JSON.parse(localStorage.getItem(KEY)||"{}");localStorage.setItem(KEY,JSON.stringify(Object.assign(cur,{combos:S.combos,week:S.week,ride:S.ride})));}catch(e){}}
 const DR=()=>{try{return JSON.parse(localStorage.getItem("origina.dream.v1")||"null")||{};}catch(e){return {};}};
 const byId=id=>S.combos.find(c=>c.id===id);
 const DAYS="一二三四五六日";
 const outfitOf=d=>((DR().week||{}).outfit||[])[d]||"";
-const rideOf=k=>S.ride[k]!==undefined?S.ride[k]:DEF_RIDE[k];
-function autoWeek(sea){const w=S.week[sea]=S.week[sea]||[];for(let d=0;d<7;d++){if(w[d]&&byId(w[d]))continue;const occ=OF2OCC[outfitOf(d)]||(d>=5?"casual":"work");const L=S.combos.filter(c=>c.season===sea&&c.occ===occ);const pick=L[d%Math.max(1,L.length)]||S.combos.find(c=>c.season===sea);w[d]=pick?pick.id:"";}}
+const rideOf=k=>S.ride[k]||DEF_RIDE[k];
+function autoWeek(sea){const w=S.week[sea]=S.week[sea]||[];for(let d=0;d<7;d++){if(w[d]&&byId(w[d]))continue;const occ=OF2OCC[outfitOf(d)]||(d>=5?"relax":"work");const L=S.combos.filter(c=>c.season===sea&&c.occ===occ);const pick=L[d%Math.max(1,L.length)]||S.combos.find(c=>c.season===sea);w[d]=pick?pick.id:"";}}
 /* 這一週跟著現在的季節；下雨的日子直接看雨天那一列 */
 function week(){const sea=seasonNow();autoWeek(sea);const td=(new Date().getDay()+6)%7;
-  $("wsea").textContent=`現在是${SEAS.find(x=>x[0]===sea)[1]}・騎車穿${rideOf(sea).split("\n")[0]}・下雨就看雨天那一列`;
+  $("wsea").textContent=`現在是${SEAS.find(x=>x[0]===sea)[1]}・騎車穿${rideOf(sea).coat||"—"}・下雨就看雨天那一列`;
   $("week").innerHTML=S.week[sea].map((cid,d)=>{const c=byId(cid),of=outfitOf(d),want=OF2OCC[of];const miss=c&&want&&c.occ!==want;
     return `<button class="day${d===td?" td":""}" data-d="${d}"><span class="w">週${DAYS[d]}${of?`<span class="o">${esc(of)}</span>`:""}</span>${c?`<span class="occ" style="background:${OCC[c.occ][1]}">${OCC[c.occ][0]}</span><span class="n">${esc(c.n)}</span>${miss?`<span class="x">日晷是${esc(of)}</span>`:""}`:`<span class="n" style="color:#C0AE9A">還沒選</span>`}</button>`;}).join("");
   $("week").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>pickDay(+b.dataset.d));}
@@ -127,14 +135,14 @@ function grid(){const now=seasonNow(),used=new Set(S.week[now]||[]);
   let h=`<div></div><div class="gh" style="background:#5E5A52">🛵 騎車</div>`+Object.values(OCC).map(([n,c])=>`<div class="gh" style="background:${c}">${n}</div>`).join("");
   SEAS.forEach(([k,n,sub])=>{const nw=k===now;
     h+=`<div class="rh${nw?" now":""}">${n}<small>${sub}</small></div>`;
-    h+=`<div class="cell${nw?" now":""}"><button class="ride" data-r="${k}">${esc(rideOf(k)).replace(/\n/g,"<br>")||'<span style="color:#C0AE9A">點來寫</span>'}</button></div>`;
+    h+=`<div class="cell${nw?" now":""}"><button class="ride" data-r="${k}">${RIDE_F.map(([f,n])=>`<span class="rf"><small>${n}</small>${esc(rideOf(k)[f])||'<i>—</i>'}</span>`).join("")}</button></div>`;
     Object.entries(OCC).forEach(([o,[on,oc]])=>{const L=S.combos.filter(c=>c.season===k&&c.occ===o);
-      h+=`<div class="cell${nw?" now":""}${L.length>1?" many":""}">${L.map(c=>`<button class="cmb${nw&&used.has(c.id)?" use":""}" style="--c:${oc}" data-e="${c.id}"><b>${esc(c.n)}</b><span>${esc(c.b)}・${esc(c.c)}${c.s?"・"+esc(c.s):""}</span></button>`).join("")}<button class="plus${L.length?" mini":""}" data-add="${k}|${o}" aria-label="加一套">＋</button></div>`;});});
+      h+=`<div class="cell${nw?" now":""}${L.length>1?" many":""}${L.length>2?" lots":""}">${L.map(c=>`<button class="cmb${nw&&used.has(c.id)?" use":""}" style="--c:${oc}" data-e="${c.id}"><b>${esc(c.n)}</b><span>${esc(c.b)}・${esc(c.c)}${c.s?"・"+esc(c.s):""}</span></button>`).join("")}<button class="plus${L.length?" mini":""}" data-add="${k}|${o}" aria-label="加一套">＋</button></div>`;});});
   $("grid").innerHTML=h;
   $("grid").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>editCombo(b.dataset.e));
   $("grid").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const [s,o]=b.dataset.add.split("|");editCombo(null,s,o);});
   $("grid").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const k=b.dataset.r;
-    pop(`${SEAS.find(x=>x[0]===k)[1]}・騎車`,`<label>這一季騎車穿什麼（外套、雨具、配件），一行一樣<textarea id="rv" rows="4">${esc(rideOf(k))}</textarea></label>`,o=>{S.ride[k]=o.querySelector("#rv").value.trim();save();draw();});});}
+    pop(`${SEAS.find(x=>x[0]===k)[1]}・騎車`,RIDE_F.map(([f,n])=>`<label>${n}<input data-f="${f}" value="${esc(rideOf(k)[f])}"></label>`).join(""),o=>{const v={};o.querySelectorAll("[data-f]").forEach(i=>v[i.dataset.f]=i.value.trim());S.ride[k]=v;save();draw();});});}
 function editCombo(id,season,occ){const c=id?byId(id):{season,occ,n:"",b:"",c:"",s:""};
   const o=pop(id?"改這一套":`加一套・${SEAS.find(x=>x[0]===c.season)[1]}・${OCC[c.occ][0]}`,`<label>名字<input id="cn" value="${esc(c.n)}" placeholder="例如 黑絲絨"></label>
    <label>主件・套裝<input id="cbb" value="${esc(c.b)}"></label><label>內搭<input id="cc" value="${esc(c.c)}"></label><label>鞋包配件<input id="cx" value="${esc(c.s)}"></label>

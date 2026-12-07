@@ -67,17 +67,27 @@ tfoot b{color:var(--ink);font-size:13px;font-weight:500;margin-left:4px;letter-s
 #toast button{font:inherit;font-size:13px;background:#fff;color:#37352F;border:0;border-radius:6px;padding:3px 10px;cursor:pointer}
 html.inframe .wrap{padding-top:8px}
 @media (max-width:700px){.wrap{padding:12px 12px 80px}.q{width:110px}}
+.sel{font:inherit;font-size:14px;color:var(--ink);border:0;background:transparent;width:100%;height:33px;padding:0 6px;outline:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.sel:focus{box-shadow:inset 0 0 0 2px #A8CFF3}
+.fxw{display:flex}.fxw .cell{flex:1;min-width:0}.fxw .cur{width:64px;flex:none;font-size:12.5px;color:var(--mute);padding:0 4px}
+tr.pk td{background:var(--sel)!important}
+.bulk{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:6px 0 0;background:var(--sel);border-radius:6px;font-size:13.5px}
+.bulk[hidden]{display:none}
+.bulk button{font:inherit;font-size:13px;border:1px solid #E3C2BF;background:#fff;color:#C4554D;border-radius:6px;padding:3px 10px;cursor:pointer}
+.bulk button.g{border-color:var(--line);color:var(--mute)}
+tfoot td b{margin-right:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>🛒 購物車</h1>
   <div class="views" id="views"></div>
+  <div class="bulk" id="bulk" hidden></div>
   <div class="tw"><table>
-    <colgroup><col style="width:130px"><col style="width:230px"><col style="width:54px"><col style="width:54px"><col style="width:54px"><col style="width:92px"><col style="width:150px"><col style="width:120px"><col style="width:54px"><col style="width:54px"><col style="width:150px"><col style="width:34px"></colgroup>
-    <thead><tr><th><i>☰</i>分類</th><th><i>Aa</i>名稱</th><th><i>☑</i>確認</th><th><i>☑</i>下單</th><th><i>☑</i>下次</th><th><i>#</i>價格</th><th><i>≡</i>備註¥</th><th><i>≡</i>蝦皮</th><th><i>☑</i>集運</th><th><i>☑</i>待賣</th><th><i>≡</i>官網／其他</th><th></th></tr></thead>
+    <colgroup><col style="width:34px"><col style="width:130px"><col style="width:230px"><col style="width:54px"><col style="width:54px"><col style="width:54px"><col style="width:90px"><col style="width:132px"><col style="width:96px"><col style="width:180px"><col style="width:54px"><col style="width:150px"></colgroup>
+    <thead><tr><th class="sh"><label class="ck"><input type="checkbox" id="all" aria-label="全選"></label></th><th><i>☰</i>分類</th><th><i>Aa</i>名稱</th><th><i>☑</i>確認</th><th><i>☑</i>下單</th><th><i>☑</i>下次</th><th><i>#</i>台幣</th><th><i>#</i>其他幣別</th><th><i>▾</i>來源</th><th><i>≡</i>備註</th><th><i>☑</i>集運</th><th><i>≡</i>官網／其他</th></tr></thead>
     <tbody id="tb"></tbody>
-    <tfoot><tr><td></td><td>數量<b id="fc"></b></td><td></td><td></td><td></td><td class="num">合計<b id="fs"></b></td><td colspan="6"></td></tr></tfoot>
+    <tfoot><tr><td></td><td></td><td>數量<b id="fc"></b></td><td></td><td></td><td></td><td class="num">合計<b id="fs"></b></td><td class="num" id="fo"></td><td colspan="4"></td></tr></tfoot>
   </table></div>
 </div>
 <div id="pop" hidden></div>
@@ -92,45 +102,58 @@ const CATS0=["音樂","攝影","軟件","生活","生活-運動減脂","生活-�
 const SEED=[["生活","牆釘"],["生活","拖把"],["Beauty-BODY","文大夫"],["Beauty-BODY","髂腰肌放鬆"],["Beauty-髮","打毛梳"],["正顎","高蛋白安素滴雞精"],["正顎","明治濃湯"],["正顎","大容量餵食針筒(附軟管)30c.c"],["正顎","不含酒精漱口水"],["正顎","三角靠枕"],["正顎","拋棄式看護墊"],["正顎","冰熱敷頭套"],["正顎","軟式敷眼/敷臉冰袋"]];
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
 if(!D||!Array.isArray(D.items)){D={cats:CATS0.slice(),items:SEED.map(([c,n],i)=>({id:"s"+i,cat:c,name:n,ok:false,ord:false,next:false,price:"",note:"",shopee:"",ship:false,sell:false,link:""})),view:"now"};save();}
+/* 12/8：拿掉待賣、正顎商品刪掉、價格分台幣＋其他幣別、蝦皮欄改成來源 */
+if(!D.v2){D.items=D.items.filter(i=>i.cat!=="正顎");D.items.forEach(i=>{if(i.twd===undefined){i.twd=i.price||"";i.fx="";i.cur="人民幣";}if(i.src===undefined){i.src="";if(i.shopee){if(/^https?:/.test(i.shopee)&&!i.link)i.link=i.shopee;else if(!/^https?:/.test(i.shopee))i.note=(i.note?i.note+" ":"")+i.shopee;i.src="蝦皮";}}delete i.shopee;delete i.sell;delete i.price;});if(D.view==="sell")D.view="now";D.v2=1;save();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
 /* 分類顏色：照前面的大類（像 Notion 的淡色標籤） */
 const PAL={"生活":["#EEE0DA","#64473A"],"Beauty":["#F5E0E9","#69314C"],"正顎":["#D3E5EF","#28456C"],"音樂":["#E8DEEE","#492F64"],"攝影":["#FADEC9","#73381E"],"軟件":["#DBEDDB","#2B593F"]};
 const tagSt=c=>{const k=Object.keys(PAL).find(k=>(c||"").startsWith(k));const p=PAL[k]||["#E3E2E0","#32302C"];return `background:${p[0]};color:${p[1]}`;};
 const tag=c=>c?`<span class="tag" style="${tagSt(c)}">${esc(c)}</span>`:"";
-const VIEWS=[["now","本次購物",i=>!i.ord&&!i.next&&!i.sell],["ok","確認",i=>i.ok&&!i.ord],["ord","本次已下單",i=>i.ord&&!i.sell],["next","下次再買",i=>i.next],["sell","待賣",i=>i.sell],["all","總覽",()=>true]];
+const VIEWS=[["now","本次購物",i=>!i.ord&&!i.next],["ok","確認",i=>i.ok&&!i.ord],["ord","本次已下單",i=>i.ord],["next","下次再買",i=>i.next],["all","總覽",()=>true]];
+const SRCS=["已有","蝦皮","淘寶","酷澎","實體店","官網","其他"],CURS=["人民幣","美元","日圓","韓元","歐元","其他"];
+let picked=new Set();
 let q="";
+function sums(L){$("fs").textContent=L.reduce((a,i)=>a+(parseFloat(i.twd)||0),0).toLocaleString("zh-TW");const o={};L.forEach(i=>{const v=parseFloat(i.fx);if(v)o[i.cur]=(o[i.cur]||0)+v;});$("fo").innerHTML=Object.entries(o).map(([c,v])=>`${c}<b>${v.toLocaleString("zh-TW")}</b>`).join("　");}
 function render(){
   const V=VIEWS.find(v=>v[0]===D.view)||VIEWS[0];
   $("views").innerHTML=VIEWS.map(([k,n,f])=>`<button data-v="${k}" aria-pressed="${V[0]===k}">▦ ${n} <small>${D.items.filter(f).length}</small></button>`).join("")+`<span class="sp"></span><input class="q" id="q" placeholder="搜尋" value="${esc(q)}"><button class="new" data-new>新增</button>`;
   let L=D.items.filter(V[2]);if(q)L=L.filter(i=>(i.name+i.cat+i.note).toLowerCase().includes(q.toLowerCase()));
-  const row=i=>`<tr data-id="${i.id}">
+  const row=i=>`<tr data-id="${i.id}"${picked.has(i.id)?' class="pk"':""}>
+   <td><label class="ck"><input type="checkbox" data-pick ${picked.has(i.id)?"checked":""} aria-label="選取"></label></td>
    <td><div class="tagc" data-cat>${tag(i.cat)||'<span style="color:#C7C6C3">—</span>'}</div></td>
    <td><textarea class="cell nm" data-f="name" rows="1">${esc(i.name)}</textarea></td>
    ${["ok","ord","next"].map(f=>`<td><label class="ck"><input type="checkbox" data-c="${f}" ${i[f]?"checked":""}></label></td>`).join("")}
-   <td><input class="cell num" data-f="price" inputmode="decimal" value="${esc(i.price)}"></td>
+   <td><input class="cell num" data-f="twd" inputmode="decimal" value="${esc(i.twd)}" placeholder=""></td>
+   <td><div class="fxw"><input class="cell num" data-f="fx" inputmode="decimal" value="${esc(i.fx)}"><select class="sel cur" data-f="cur">${CURS.map(c=>`<option ${i.cur===c?"selected":""}>${c}</option>`).join("")}</select></div></td>
+   <td><select class="sel" data-f="src"><option value="">—</option>${SRCS.map(c=>`<option ${i.src===c?"selected":""}>${c}</option>`).join("")}</select></td>
    <td><textarea class="cell" data-f="note" rows="1">${esc(i.note)}</textarea></td>
-   <td><div class="lnk"><input class="cell" data-f="shopee" value="${esc(i.shopee)}">${/^https?:/.test(i.shopee)?`<a href="${esc(i.shopee)}" target="_blank" rel="noopener">↗</a>`:""}</div></td>
-   ${["ship","sell"].map(f=>`<td><label class="ck"><input type="checkbox" data-c="${f}" ${i[f]?"checked":""}></label></td>`).join("")}
-   <td><div class="lnk"><input class="cell" data-f="link" value="${esc(i.link)}">${/^https?:/.test(i.link)?`<a href="${esc(i.link)}" target="_blank" rel="noopener">↗</a>`:""}</div></td>
-   <td><div class="rowx"><button data-del title="刪掉">×</button></div></td></tr>`;
+   <td><label class="ck"><input type="checkbox" data-c="ship" ${i.ship?"checked":""}></label></td>
+   <td><div class="lnk"><input class="cell" data-f="link" value="${esc(i.link)}">${/^https?:/.test(i.link)?`<a href="${esc(i.link)}" target="_blank" rel="noopener">↗</a>`:""}</div></td></tr>`;
   $("tb").innerHTML=(L.length?L.map(row).join(""):`<tr><td colspan="12" class="empty">這裡還沒有東西</td></tr>`)+`<tr class="addr"><td colspan="12"><button data-new>＋ 新增一筆</button></td></tr>`;
-  $("fc").textContent=L.length;$("fs").textContent=L.reduce((a,i)=>a+(parseFloat(i.price)||0),0).toLocaleString("zh-TW");
+  $("fc").textContent=L.length;sums(L);
+  const vis=L.map(i=>i.id);$("all").checked=vis.length&&vis.every(id=>picked.has(id));
+  const n=[...picked].filter(id=>D.items.some(i=>i.id===id)).length;$("bulk").hidden=!n;$("bulk").innerHTML=`<span>選了 ${n} 筆</span><button data-bdel>刪除</button><button data-bclr class="g">取消選取</button>`;
   document.querySelectorAll("textarea.cell").forEach(fit);
 }
 const fit=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px";};
 const item=el=>D.items.find(i=>i.id===el.closest("tr").dataset.id);
 document.addEventListener("input",e=>{const t=e.target;
   if(t.id==="q"){q=t.value;const p=t.selectionStart;render();const n=$("q");n.focus();n.setSelectionRange(p,p);return;}
-  if(t.dataset.f){const i=item(t);i[t.dataset.f]=t.dataset.f==="price"?t.value.replace(/[^\d.]/g,""):t.value;if(t.tagName==="TEXTAREA")fit(t);save();
-    if(t.dataset.f==="price"){const V=VIEWS.find(v=>v[0]===D.view)||VIEWS[0];$("fs").textContent=D.items.filter(V[2]).reduce((a,i)=>a+(parseFloat(i.price)||0),0).toLocaleString("zh-TW");}}});
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset.f&&/^(shopee|link)$/.test(t.dataset.f)){render();return;}
+  if(t.dataset.f){const i=item(t);i[t.dataset.f]=/^(twd|fx)$/.test(t.dataset.f)?t.value.replace(/[^\d.]/g,""):t.value;if(t.tagName==="TEXTAREA")fit(t);save();
+    if(/^(twd|fx)$/.test(t.dataset.f)){const V=VIEWS.find(v=>v[0]===D.view)||VIEWS[0];sums(D.items.filter(V[2]));}}});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="all"){const V=VIEWS.find(v=>v[0]===D.view)||VIEWS[0];D.items.filter(V[2]).forEach(i=>t.checked?picked.add(i.id):picked.delete(i.id));render();return;}
+  if(t.dataset.pick!==undefined){const id=t.closest("tr").dataset.id;t.checked?picked.add(id):picked.delete(id);render();return;}
+  if(t.dataset.f&&/^(src|cur)$/.test(t.dataset.f)){item(t)[t.dataset.f]=t.value;save();if(t.dataset.f==="cur")sums(D.items.filter((VIEWS.find(v=>v[0]===D.view)||VIEWS[0])[2]));return;}
+  if(t.dataset.f==="link"){render();return;}
   if(t.dataset.c){const i=item(t);i[t.dataset.c]=t.checked;if(t.dataset.c==="ord"&&t.checked)i.ok=true;save();const V=VIEWS.find(v=>v[0]===D.view)||VIEWS[0];
     if(!V[2](i))toast(`「${i.name||"這筆"}」移到別的分頁了`,null);setTimeout(render,V[2](i)?0:350);}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.f==="name"){e.preventDefault();e.target.blur();}});
 document.addEventListener("click",e=>{
   const v=e.target.closest("[data-v]");if(v){D.view=v.dataset.v;save();render();return;}
-  if(e.target.closest("[data-new]")){const V=D.view;const i={id:uid(),cat:"",name:"",ok:V==="ok"||V==="ord",ord:V==="ord",next:V==="next",price:"",note:"",shopee:"",ship:false,sell:V==="sell",link:""};D.items.push(i);save();q="";render();const t=document.querySelector(`tr[data-id="${i.id}"] [data-f=name]`);t&&t.focus();return;}
-  const d=e.target.closest("[data-del]");if(d){const i=item(d),k=D.items.indexOf(i);D.items.splice(k,1);save();render();toast(`刪掉了「${i.name||"這筆"}」`,()=>{D.items.splice(k,0,i);save();render();});return;}
+  if(e.target.closest("[data-new]")){const V=D.view;const i={id:uid(),cat:"",name:"",ok:V==="ok"||V==="ord",ord:V==="ord",next:V==="next",twd:"",fx:"",cur:"人民幣",src:"",note:"",ship:false,link:""};D.items.push(i);save();q="";render();const t=document.querySelector(`tr[data-id="${i.id}"] [data-f=name]`);t&&t.focus();return;}
+  if(e.target.closest("[data-bclr]")){picked.clear();render();return;}
+  if(e.target.closest("[data-bdel]")){const before=D.items.slice();const n=D.items.filter(i=>picked.has(i.id)).length;D.items=D.items.filter(i=>!picked.has(i.id));picked.clear();save();render();toast(`刪掉了 ${n} 筆`,()=>{D.items=before;save();render();});return;}
   const c=e.target.closest("[data-cat]");if(c){openPop(c,item(c));return;}
   if(!e.target.closest("#pop"))$("pop").hidden=true;});
 /* 分類選單：打字可以篩選，沒有的就新增 */

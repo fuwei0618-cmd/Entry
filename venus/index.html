@@ -158,6 +158,7 @@ textarea{font:inherit;font-size:15px;min-height:70px;border-radius:12px;border:1
 .tl2:hover{border-color:#8E2B2B}
 .it.tk{background:#F6EBDC;border:1px solid #E6D3BE;border-radius:999px;padding:0 7px;margin:0 1px;display:inline-block;line-height:1.55;font-size:13.5px}
 .c .ln{margin:2px 2px 0}
+.it.tl{color:#3A2A24;text-decoration:none;border-bottom:1.5px solid #D9B98F;border-radius:0;padding:0 1px}.it.tl:hover{color:#8E2B2B;border-color:#8E2B2B}.it.tl .go{font-weight:400;color:#B98F66;margin-left:2px;font-size:.85em}
 .it.late{font:inherit;font-size:13px;cursor:pointer;color:#A8927E;border-style:dashed}
 .it.tk:hover{border-color:#8E2B2B;background:#FFF4E8}
 .it.tk:after{content:"›";color:#B98F66;margin-left:3px;font-size:.85em}
@@ -381,6 +382,7 @@ const GLAM=["髮型","編髮","彩妝","底妝","香氛","穿搭","美甲","燙�
 const doorOf=w=>GLAM.includes(w)?"glam":GYM.includes(w)?"gym":"spa";
 const HAS={"髮型":"妝台","編髮":"妝台","彩妝":"妝台","底妝":"底妝筆記","香氛":"香氛筆記","穿搭":"衣櫥","飲食":"想吃對照表","運動":"健身房","伸展":"健身房","高跟鞋":"HH","正顎":"正顎手冊"};
 const dim=w=>{const d=S.door||"all";return d!=="all"&&doorOf(w)!==d?" dd":"";};
+const TOOLU={"髮型":E+"vanity/","編髮":E+"vanity/","彩妝":E+"vanity/","底妝":E+"vanity/base.html","香氛":"scent.html","穿搭":"style.html","飲食":"care.html","運動":GH+"Gym/","伸展":GH+"Gym/","高跟鞋":GH+"Gym/hh/"};
 const hasT=w=>HAS[w]?`<i class="hasd" title="已經有：${HAS[w]}"></i>`:"";
 function doorBar(){const all=[];PARTS.forEach(p=>["yn","xn","yt","xt"].forEach(q=>(p[q]||"").split("、").filter(Boolean).forEach(w=>all.push(w.replace("*","")))));
   const st=k=>{const L=k==="all"?all:all.filter(w=>doorOf(w)===k),h=L.filter(w=>HAS[w]).length;return `已有 ${h}・待整理 ${L.length-h}`;};
@@ -388,10 +390,11 @@ function doorBar(){const all=[];PARTS.forEach(p=>["yn","xn","yt","xt"].forEach(q
   const TL={all:[["五年計畫","plan.html"]],glam:[["妝台",E+"vanity/"],["底妝筆記",E+"vanity/base.html"],["香氛筆記","scent.html"],["衣櫥",E+"wardrobe/"]],spa:[["想吃對照表","#food"],["科技美筆記","tech.html"],["正顎手冊","https://fuwei0618-cmd.github.io/OGS/"]],gym:[["健身房",GH+"Gym/"],["HH",GH+"Gym/hh/"]]};
   const tl=k=>TL[k]?`<span class="tg2">${TL[k].map(([n,u])=>u==="#food"?`<button data-food>${n}</button>`:`<a href="${u}">${n}</a>`).join("")}</span>`:`<span class="tg2"></span>`;
   const chip=k=>{const m=MG[k];if(!m)return `<button class="mgc tvm" data-tm>${TM?"收起 ✕":"性價比・畫在身上 ›"}</button>`;return m[1]==="#food"?`<button class="mgc" data-food>${m[0]}管理 ›</button>`:`<a class="mgc" href="${m[1]}">${m[0]}管理 ›</a>`;};
-  return `<div class="doors">${DOORS.map(([k,n])=>`<div class="dcol">${tl(k)}${chip(k)}<button data-door="${k}" aria-pressed="${(S.door||"all")===k}">${n}<small>${st(k)}</small></button></div>`).join("")}<span class="dleg"><i class="hasd"></i>已經有工具</span></div>`;}
+  return `<div class="doors">${DOORS.map(([k,n])=>`<div class="dcol">${chip(k)}<button data-door="${k}" aria-pressed="${(S.door||"all")===k}">${n}<small>${st(k)}</small></button></div>`).join("")}<span class="dleg"><i class="hasd"></i>已經有工具</span></div>`;}
 function items(p,q){if(!p[q])return `<span style="color:#C0B0A0">—</span>`;const ALL=p[q].split("、"),LATE=ALL.filter(w=>w.endsWith("*"));const LIST=LATE.length>2?ALL.filter(w=>!w.endsWith("*")):ALL;return LIST.map(w=>{const lt=w.endsWith("*");w=w.replace("*","");const k=p.k+":"+q+":"+w;
   let t=(q==="yt"||q==="xt")?tByName(w):null;if(t&&t.part!==p.k)t=null;
   if(t){const st=TS[t.id]||0;return `<span class="it tk${dim(w)}${lt?" lt":""}${st>=3?" on":""}${TM&&(TM==="value"?tier(t)==="best":t.when===TM)?" hl":""}" data-tech="${t.id}" title="${STAT[st]}">${irk(p,w)}${w}${hasT(w)}${lt?"<sup>後</sup>":""}</span>`;}
+  if(TOOLU[w])return `<a class="it tl${dim(w)}" href="${TOOLU[w]}" title="打開${HAS[w]}">${w}${hasT(w)}<b class="go">›</b></a>`;
   return `<span class="it${dim(w)}${lt?" lt":""}${S.pick[k]?" on":""}" data-pick="${k}"${lt?' title="正顎後"':""}>${irk(p,w)}${w}${hasT(w)}${lt?"<sup>後</sup>":""}</span>`}).map((h,i,a)=>h.includes('it tk')||!a[i+1]||a[i+1].includes('it tk')?h:h+"、").join("")+(LATE.length>2?`<button class="it tk lt late" data-late="${p.k}" title="${LATE.map(w=>w.replace("*","")).join("、")}">正顎後 ${LATE.length} 項</button>`:"");}
 const FOOD=[["想吃甜的","缺覺","先去睡 20 分鐘"],["想吃鹹的、炸的","壓力大","喝點淡鹽水，散步 5 分鐘"],["想喝冰的","缺水","喝一杯溫水",'如果是很常想<b>嚼冰塊</b>，比較常見的原因是<b>缺鐵</b>。缺鐵也會掉髮，看皮膚科時可以問要不要驗鐵蛋白。'],["想吃撐、想吃澱粉","心裡空","找人聊聊天"],["想喝奶茶","缺獎勵","換一種不是吃的方式犒賞自己"],["半夜想吃宵夜","白天缺蛋白質","晚餐多加一顆蛋或一份肉"]];
 function openFood(){$("dbox").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="serif" style="font-size:30px">想吃東西＝身體在報警</div><div style="font-size:13.5px;color:#8A6E4B;margin-top:4px">身材・自然養・飲食　先看懂身體在說什麼，再決定要不要吃</div></div><button id="x" aria-label="關閉" style="width:44px;height:44px;border-radius:50%;border:1px solid #D8C6B4;background:#fff;font-size:18px;flex:none">✕</button></div>

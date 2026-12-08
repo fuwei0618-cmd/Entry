@@ -40,6 +40,14 @@ h1,h2,h3,.serif{font-family:"Songti TC","Noto Serif TC",serif;font-weight:700}
 .formula u{text-decoration:none;color:#B98F66;font-weight:700}
 .note{margin-top:10px;font-size:13px;color:#8A5A20;background:#FFF1DC;border-radius:12px;padding:8px 12px;line-height:1.6}
 .ln{display:inline-block;margin-top:10px;color:#8E2B2B;font-weight:600;font-size:14px;text-decoration:none;border:1px solid #EBD3C0;background:#FFF4E8;border-radius:999px;padding:4px 12px}
+.kin{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}
+.kin label{font-size:12.5px;color:#8A6E4B;display:flex;flex-direction:column;gap:3px}
+.kin input,.kin select{font:inherit;font-size:15px;border:1px solid #E6D6C4;border-radius:10px;padding:6px 8px;background:#fff;color:#3A2A24;width:100%}
+.kout{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.kout div{background:#F8EFE3;border-radius:12px;padding:8px 12px}
+.kout small{display:block;font-size:12px;color:#8A6E4B}
+.kout b{font:700 22px "Songti TC",serif}.kout b i{font:400 12px "PingFang TC",sans-serif;font-style:normal;color:#8A6E4B;margin-left:3px}
+.kout p{margin:2px 0 0;font-size:12px;color:#6A5246;line-height:1.5}
 table{width:100%;border-collapse:collapse;font-size:14px}
 td{padding:6px 4px;border-bottom:1px solid #F0E5D8;vertical-align:top;line-height:1.5}
 td:first-child{font-weight:700;white-space:nowrap;padding-right:10px}
@@ -59,6 +67,22 @@ tr:last-child td{border-bottom:0}
       <div class="sh"><i>🍚</i><b>吃的</b><small>從裡面養：頭髮、皮膚、肌肉、恢復</small></div>
 
       <div class="note" style="margin:0">術後怎麼吃、怎麼擦，看<a href="https://fuwei0618-cmd.github.io/OGS/" style="color:#8E2B2B;font-weight:700">正顎手冊的專區 ›</a>；這裡放恢復後的日常版。</div>
+
+      <div class="card" id="kcal">
+        <h2>一天要多少<em>熱量・代謝・水・蛋白質</em></h2>
+        <div class="sub">填身高、體重、活動量，數字只存在這台平板</div>
+        <div class="kin">
+          <label>身高<input id="kh" type="number" inputmode="decimal" placeholder="公分"></label>
+          <label>體重<input id="kw" type="number" inputmode="decimal" placeholder="公斤"></label>
+          <label>活動量<select id="ka">
+            <option value="1.2">幾乎都坐著</option>
+            <option value="1.375">每週動 1～3 次</option>
+            <option value="1.55">每週動 3～5 次</option>
+            <option value="1.725">幾乎天天動</option></select></label>
+        </div>
+        <div class="kout" id="kout"></div>
+        <div class="note" id="knote"></div>
+      </div>
 
       <div class="card">
         <h2>每餐公式</h2>
@@ -150,5 +174,26 @@ tr:last-child td{border-bottom:0}
 <script>
 // 彈性顯示：正顎恢復期（術前一週到術後兩個月）才出現
 (function(){const t=Date.now(),a=new Date("2026-12-10T00:00:00+08:00").getTime(),b=new Date("2027-02-17T00:00:00+08:00").getTime();if(t>=a&&t<b)document.getElementById("ogs").hidden=false;})();
+</script>
+<script>
+/* 12/8：熱量計算。基礎代謝用 Mifflin-St Jeor 女性公式；年齡從生日 1990-06-18 自動算 */
+(function(){const K="origina.venus.body.v1",$=id=>document.getElementById(id);
+let D={};try{D=JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){}
+const age=(()=>{const b=new Date(1990,5,18),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),5,18))a--;return a;})();
+$("kh").value=D.h||"";$("kw").value=D.w||"";$("ka").value=D.a||"1.375";
+const r50=x=>Math.round(x/50)*50;
+function calc(){const h=parseFloat($("kh").value),w=parseFloat($("kw").value),a=parseFloat($("ka").value);
+  D={h:$("kh").value,w:$("kw").value,a:$("ka").value};try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}
+  if(!(h>100&&w>25)){$("kout").innerHTML=`<div style="grid-column:1/-1"><small>填好身高和體重就會出現</small></div>`;$("knote").textContent=`年齡照生日算，現在 ${age} 歲。`;return;}
+  const bmr=10*w+6.25*h-5*age-161,tdee=bmr*a,cut=Math.max(bmr,tdee-400);
+  const wl=w*30,wh=w*35,pl=w*1.2,ph=w*1.6;
+  $("kout").innerHTML=`
+   <div><small>基礎代謝</small><b>${r50(bmr)}<i>大卡</i></b><p>躺著不動一天也會用掉的。一天吃的不要低於這個數字</p></div>
+   <div><small>一天總消耗（維持體重）</small><b>${r50(tdee)}<i>大卡</i></b><p>基礎代謝 × 活動量</p></div>
+   <div><small>想讓小腹慢慢變平</small><b>${r50(cut)}<i>大卡</i></b><p>比總消耗少約 400，配運動；一個月瘦 1～2 公斤就好</p></div>
+   <div><small>水</small><b>${(wl/1000).toFixed(1)}～${(wh/1000).toFixed(1)}<i>公升</i></b><p>體重 × 30～35 毫升；運動、流汗的日子再加 500 毫升</p></div>
+   <div style="grid-column:1/-1"><small>蛋白質</small><b>${Math.round(pl)}～${Math.round(ph)}<i>克</i></b><p>體重 × 1.2～1.6 克。分到三餐，一餐約 ${Math.round(pl/3)}～${Math.round(ph/3)} 克，大約就是公式裡的「一掌」：一片鮭魚或雞胸約 25 克，一顆蛋約 7 克，一杯無糖豆漿約 8 克</p></div>`;
+  $("knote").innerHTML=`年齡照生日算，現在 ${age} 歲。這些是公式估的，誤差一兩百大卡很正常。<b>正顎術後恢復期不要少吃</b>，傷口長好需要熱量和蛋白質，那段時間照醫院和正顎手冊。`;}
+["kh","kw","ka"].forEach(i=>$(i).addEventListener("input",calc));calc();})();
 </script>
 </body></html>

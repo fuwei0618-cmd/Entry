@@ -21,7 +21,7 @@ h1{font-size:26px;font-weight:700;margin:6px 0 12px;display:flex;align-items:cen
 .views .new,.new{font:inherit;font-size:14px;font-weight:600;background:var(--blue);color:#fff;border:0;border-radius:6px;padding:5px 14px;cursor:pointer}
 .views .new:hover{background:#0B6BCB}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;width:100%;min-width:900px;table-layout:fixed}
+table{border-collapse:collapse;width:auto;min-width:0;table-layout:fixed}
 th{font-weight:400;color:var(--mute);font-size:13px;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;overflow:hidden}
 th:last-child,td:last-child{border-right:0}
 th i{font-style:normal;margin-right:5px;opacity:.8}
@@ -76,6 +76,11 @@ tr.pk td{background:var(--sel)!important}
 .bulk button{font:inherit;font-size:13px;border:1px solid #E3C2BF;background:#fff;color:#C4554D;border-radius:6px;padding:3px 10px;cursor:pointer}
 .bulk button.g{border-color:var(--line);color:var(--mute)}
 tfoot td b{margin-right:2px}
+/* 12/8：整體縮成 95%、欄寬可拖 */
+.wrap{zoom:.95}
+th{position:relative}
+.rz{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:2;touch-action:none}
+.rz:hover,.rz.on{background:linear-gradient(to right,transparent 2px,#2383E2 2px,#2383E2 4px,transparent 4px)}
 </style>
 </head>
 <body>
@@ -84,7 +89,7 @@ tfoot td b{margin-right:2px}
   <div class="views" id="views"></div>
   <div class="bulk" id="bulk" hidden></div>
   <div class="tw"><table>
-    <colgroup><col style="width:34px"><col style="width:130px"><col style="width:230px"><col style="width:54px"><col style="width:54px"><col style="width:54px"><col style="width:90px"><col style="width:132px"><col style="width:96px"><col style="width:260px"></colgroup>
+    <colgroup id="cg"><col style="width:34px"><col style="width:130px"><col style="width:170px"><col style="width:54px"><col style="width:54px"><col style="width:54px"><col style="width:90px"><col style="width:132px"><col style="width:96px"><col style="width:260px"></colgroup>
     <thead><tr><th class="sh"><label class="ck"><input type="checkbox" id="all" aria-label="全選"></label></th><th><i>☰</i>分類</th><th><i>Aa</i>名稱</th><th><i>☑</i>確認</th><th><i>☑</i>下單</th><th><i>☑</i>下次</th><th><i>#</i>台幣</th><th><i>#</i>其他幣別</th><th><i>▾</i>來源</th><th><i>≡</i>備註</th></tr></thead>
     <tbody id="tb"></tbody>
     <tfoot><tr><td></td><td></td><td>數量<b id="fc"></b></td><td></td><td></td><td></td><td class="num">合計<b id="fs"></b></td><td class="num" id="fo"></td><td colspan="2"></td></tr></tfoot>
@@ -114,10 +119,14 @@ const SRCS=["已有","蝦皮","淘寶","酷澎","實體店","官網","其他"],C
 let picked=new Set();
 let q="";
 function sums(L){$("fs").textContent=L.reduce((a,i)=>a+(parseFloat(i.twd)||0),0).toLocaleString("zh-TW");const o={};L.forEach(i=>{const v=parseFloat(i.fx);if(v)o[i.cur]=(o[i.cur]||0)+v;});$("fo").innerHTML=Object.entries(o).map(([c,v])=>`${c}<b>${v.toLocaleString("zh-TW")}</b>`).join("　");}
+/* 欄寬：拖標題右邊的線調整，會記住 */
+function applyW(){const C=[...$("cg").children];(D.cw||[]).forEach((w,k)=>{if(w&&C[k])C[k].style.width=w+"px";});}
 function render(){
   const V=VIEWS.find(v=>v[0]===D.view)||VIEWS[0];
   $("views").innerHTML=VIEWS.map(([k,n,f])=>`<button data-v="${k}" aria-pressed="${V[0]===k}">▦ ${n} <small>${D.items.filter(f).length}</small></button>`).join("")+`<span class="sp"></span><input class="q" id="q" placeholder="搜尋" value="${esc(q)}"><button class="new" data-new>新增</button>`;
   let L=D.items.filter(V[2]);if(q)L=L.filter(i=>(i.name+i.cat+i.note).toLowerCase().includes(q.toLowerCase()));
+  /* 排序（跟 Notion 一樣）：還沒確認的在前 → 分類照清單順序 → 名稱 */
+  const ci=c=>c?D.cats.indexOf(c):-1;L.sort((a,b)=>(a.ok-b.ok)||(ci(a.cat)-ci(b.cat))||(a.name||"").localeCompare(b.name||"","zh-Hant"));
   const row=i=>`<tr data-id="${i.id}"${picked.has(i.id)?' class="pk"':""}>
    <td><label class="ck"><input type="checkbox" data-pick ${picked.has(i.id)?"checked":""} aria-label="選取"></label></td>
    <td><div class="tagc" data-cat>${tag(i.cat)||'<span style="color:#C7C6C3">—</span>'}</div></td>
@@ -164,6 +173,11 @@ function openPop(el,it){const P=$("pop"),r=el.getBoundingClientRect();P.style.le
   $("pl").onclick=e=>{const o=e.target.closest("[data-pc]");if(!o)return;const c=o.dataset.pc;if(c&&!D.cats.includes(c))D.cats.push(c);it.cat=c;save();P.hidden=true;render();};
   setTimeout(()=>$("pq").focus(),20);}
 function toast(msg,undo){const t=$("toast");t.innerHTML=`<span>${esc(msg)}</span>${undo?"<button>復原</button>":""}`;t.hidden=false;if(undo)t.querySelector("button").onclick=()=>{undo();t.hidden=true;};clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6000);}
+applyW();document.querySelectorAll("thead th").forEach((th,k)=>{if(!k)return;const h=document.createElement("span");h.className="rz";th.appendChild(h);
+  h.addEventListener("pointerdown",e=>{e.preventDefault();h.setPointerCapture(e.pointerId);const col=$("cg").children[k],x0=e.clientX,w0=col.getBoundingClientRect().width/ (parseFloat(getComputedStyle(document.querySelector(".wrap")).zoom)||1);h.classList.add("on");
+    const mv=ev=>{const w=Math.max(44,Math.round(w0+(ev.clientX-x0)));col.style.width=w+"px";};const up=()=>{h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up);h.classList.remove("on");D.cw=D.cw||[];D.cw[k]=parseInt(col.style.width);save();};
+    h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);});
+  h.addEventListener("dblclick",()=>{if(D.cw){D.cw[k]=0;save();}location.reload();});});
 render();
 </script>
 <script src="../sync/origina-sync.js" data-app="cart" data-folder="Cart" data-keys="origina.cart" data-pos="br" data-offset="18"></script>

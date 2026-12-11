@@ -68,108 +68,15 @@ tr:last-child td{border-bottom:0}
 
   <a class="ogs" id="ogs" href="https://fuwei0618-cmd.github.io/OGS/" hidden><b>🩹 正顎恢復期</b><span>這段時間吃的和擦的，先看正顎手冊</span><u>›</u></a>
   <div class="cols">
-    <!-- 吃的 -->
+    <!-- 吃的：12/11 整合到 food.html 一頁視圖 -->
     <div class="side">
       <div class="sh"><i>🍚</i><b>吃的</b><small>從裡面養：頭髮、皮膚、肌肉、恢復</small></div>
-
-      <div class="note" style="margin:0">術後怎麼吃、怎麼擦，看<a href="https://fuwei0618-cmd.github.io/OGS/" style="color:#8E2B2B;font-weight:700">正顎手冊的專區 ›</a>；這裡放恢復後的日常版。</div>
-
-      <div class="card" id="eatgoal">
-        <h2>飲食的目標<em>一級一級往上</em></h2>
-        <div class="sub">像體態一樣，先顧好下面那一級，上面的才站得穩。每一餐吃完問一句「舒服嗎？」</div>
-        <div class="lad">
-          <div class="lv"><b>5</b><div>自在享受<small>早餐店、消夜、酒都照吃，吃完照樣舒服，沒有罪惡感</small></div></div>
-          <div class="lv"><b>4</b><div>養出好看<small>頭髮多、皮膚亮、小腹平，從裡面長出來</small></div></div>
-          <div class="lv"><b>3</b><div>吃對<small>八成照每餐公式，兩成留給享受</small></div></div>
-          <div class="lv now"><b>2</b><div>吃夠<small>熱量、蛋白質、水都夠。恢復期就停在這一級，照醫院和正顎手冊</small><em>現在</em></div></div>
-          <div class="lv"><b>1</b><div>舒服<small>吃完輕盈、有精神：不脹、不累、不想躺</small></div></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>真實生活怎麼吃<em>不用忍，換個點法</em></h2>
-        <div class="sub">喜歡的照吃，只動一個小地方</div>
-        <table>
-          <tr><td>早餐店</td><td>點<b>有蛋或肉</b>的（鮪魚、雞肉、培根蛋餅都可以），奶茶換<b>無糖豆漿或鮮奶茶微糖</b>；薯餅、漢堡加奶茶的全套，一週兩次好好享受</td></tr>
-          <tr><td>消夜<br>碳烤・鹹水雞・東山鴨頭</td><td>一週排一次，當成約好的享受；<b>烤的</b>多拿、炸的少一點，加一兩串<b>蔬菜</b>（玉米筍、青椒、高麗菜）；配酒照下面那條</td></tr>
-          <tr><td>喝酒</td><td>喝一杯酒，配一杯水；少點甜的調酒；隔天早餐回到公式就好</td></tr>
-          <tr><td>麥當勞</td><td>雞腿堡或麥香魚，薯條小份，飲料換無糖茶或零卡可樂</td></tr>
-          <tr><td>火鍋</td><td>只記一件：<b>湯不喝</b>。其他照吃，有力氣再多點一盤菜</td></tr>
-          <tr><td>牛排・排餐</td><td>肉是主角，吃完它；麵或飯吃一半，濃湯換沙拉吧的菜</td></tr>
-          <tr><td>拉麵</td><td>加蛋或叉燒，可以點少麵；湯喝幾口就好</td></tr>
-          <tr><td>健身完</td><td>練完一小時內吃<b>一份蛋白質＋一點澱粉</b>，當成練完的獎勵：早餐店有肉或加蛋的蛋餅（鮪魚、燻雞、培根、起司加蛋都行）配無糖豆漿、超商茶葉蛋＋香蕉、無糖拿鐵配地瓜都可以</td></tr>
-        </table>
-        <div class="note">一週有幾餐大餐不是失敗，是那兩成。<b>恢復期這些都先停</b>：咬不動、也不能喝酒，照醫院說的。</div>
-      </div>
-
-      <div class="card" id="kcal">
-        <h2>一天要多少<em>熱量・代謝・水・蛋白質</em></h2>
-        <div class="sub">填身高、體重、活動量，數字只存在這台平板</div>
-        <div class="kin">
-          <label>身高<input id="kh" type="number" inputmode="decimal" placeholder="公分"></label>
-          <label>體重<input id="kw" type="number" inputmode="decimal" placeholder="公斤"></label>
-          <label>活動量<select id="ka">
-            <option value="1.2">幾乎都坐著</option>
-            <option value="1.375">每週動 1～3 次</option>
-            <option value="1.55">每週動 3～5 次</option>
-            <option value="1.725">幾乎天天動</option></select></label>
-        </div>
-        <div class="kout" id="kout"></div>
-        <div class="note" id="knote"></div>
-      </div>
-
-      <div class="card">
-        <h2>每餐公式</h2>
-        <div class="sub">不用記清單，每一餐照這個拼就好</div>
-        <div class="formula">
-          <span>一掌<small>蛋白質</small></span><u>＋</u><span>一拳<small>蔬菜</small></span><u>＋</u><span>一拳<small>澱粉</small></span><u>＋</u><span>一杯<small>飲品</small></span>
-        </div>
-        <table style="margin-top:12px">
-          <tr><td>蛋白質</td><td><b>鮭魚、鯖魚、秋刀魚</b>（一週兩次）、雞蛋、無糖豆漿、希臘優格、雞肉、豆類、紅肉</td></tr>
-          <tr><td>蔬菜</td><td><b>深綠色蔬菜</b>、冷凍綜合蔬菜（最懶）</td></tr>
-          <tr><td>澱粉</td><td><b>地瓜、燕麥</b>、糙米；白飯白麵包少一點</td></tr>
-          <tr><td>好油</td><td><b>橄欖油</b>炒菜或淋，抓一小把<b>核桃、南瓜籽</b></td></tr>
-          <tr><td>調味</td><td><b>薑、薑黃</b>（配一點黑胡椒）、蒜</td></tr>
-          <tr><td>加一點</td><td>黑芝麻、南瓜籽（養髮、補鋅）、一份<b>莓果</b>或水果</td></tr>
-        </table>
-        <div style="font-size:12.5px;color:#8A6E4B;margin-top:6px">粗體＝能緩解炎症的選擇，同一個公式，換食材就好</div>
-      </div>
-
-      <div class="card">
-        <h2>飲品</h2>
-        <table>
-          <tr><td>天天喝</td><td>水、無糖豆漿、綠茶、薑茶</td></tr>
-          <tr><td>果昔</td><td>整顆水果用果汁機打，<b>連渣一起喝</b>，加優格、豆漿或高蛋白，再丟一把菠菜</td></tr>
-          <tr><td>少喝</td><td>手搖飲、奶茶、市售果汁、酒</td></tr>
-        </table>
-        <div class="note"><b>打汁 ≠ 榨汁。</b>網路上說會破壞膳食纖維的，是榨汁機或濾掉果渣的果汁，纖維被丟掉了。用果汁機把整顆水果打碎、連渣喝，纖維大部分都還在。只是喝的比咬的吸收快，所以要配蛋白質、別只打水果、一次一杯就好。術後能不能喝、要不要過濾，照醫院說的。</div>
-      </div>
-
-      <div class="card">
-        <h2>緩解炎症：少吃這些</h2>
-        <div class="sub">多吃的都放進每餐公式了（粗體那些）</div>
-        <div class="tags"><span class="tag">含糖飲料、甜點</span><span class="tag">油炸</span><span class="tag">香腸、火腿</span><span class="tag">太多白飯白麵包</span><span class="tag">酒</span></div>
-        <div class="note">睡飽、壓力小，對炎症的影響不比吃的少。薑黃、魚油<b>當食物吃</b>沒問題；做成<b>保健食品</b>會影響凝血，手術前要停，術後問醫師再吃。關節一直痛或腫，還是要給醫師看。</div>
-      </div>
-
-      <div class="card">
-        <h2>每週採買<em>衣食時貓的週日</em></h2>
-        <div class="tags">
-          <span class="tag">雞蛋</span><span class="tag">無糖豆漿</span><span class="tag">希臘優格</span><span class="tag">燕麥</span>
-          <span class="tag">地瓜</span><span class="tag">冷凍綜合蔬菜</span><span class="tag">紅肉</span><span class="tag">南瓜籽</span><span class="tag">黑芝麻</span><span class="tag">鮭魚、鯖魚</span><span class="tag">莓果</span><span class="tag">橄欖油</span><span class="tag">薑</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>保健食品<em>手術前後先問醫師</em></h2>
-        <table>
-          <tr><td>甘胺酸鎂</td><td>晚上吃，放鬆肌肉、睡得好</td></tr>
-          <tr><td>養髮配方</td><td>早餐或午餐後吃，跟晚上的鎂隔開</td></tr>
-          <tr><td>魚油、維他命D</td><td>問醫師</td></tr>
-          <tr><td>鐵</td><td>先抽血驗鐵蛋白，缺了才補；平常吃紅肉就好</td></tr>
-        </table>
-        <a class="ln" href="./?food=1">想吃東西時：想吃對照表 ›</a>
-      </div>
+      <a class="card" href="food.html" style="display:block;text-decoration:none;color:inherit">
+        <h2>飲食管理<em>一頁看完</em></h2>
+        <div class="sub">目標五級、一天要多少、每餐公式、飲品、少吃、保健食品、真實生活怎麼吃、想吃東西時、每週採買</div>
+        <div class="formula"><span>一掌<small>蛋白質</small></span><u>＋</u><span>一拳<small>蔬菜</small></span><u>＋</u><span>一拳<small>澱粉</small></span><u>＋</u><span>一杯<small>飲品</small></span></div>
+        <div style="margin-top:10px;color:#8E2B2B;font-weight:700">打開飲食管理 ›</div>
+      </a>
     </div>
 
     <!-- 擦的 -->
@@ -208,26 +115,5 @@ tr:last-child td{border-bottom:0}
 <script>
 // 彈性顯示：正顎恢復期（術前一週到術後兩個月）才出現
 (function(){const t=Date.now(),a=new Date("2026-12-10T00:00:00+08:00").getTime(),b=new Date("2027-02-17T00:00:00+08:00").getTime();if(t>=a&&t<b)document.getElementById("ogs").hidden=false;})();
-</script>
-<script>
-/* 12/8：熱量計算。基礎代謝用 Mifflin-St Jeor 女性公式；年齡從生日 1990-06-18 自動算 */
-(function(){const K="origina.venus.body.v1",$=id=>document.getElementById(id);
-let D={};try{D=JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){}
-const age=(()=>{const b=new Date(1990,5,18),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),5,18))a--;return a;})();
-$("kh").value=D.h||"";$("kw").value=D.w||"";$("ka").value=D.a||"1.375";
-const r50=x=>Math.round(x/50)*50;
-function calc(){const h=parseFloat($("kh").value),w=parseFloat($("kw").value),a=parseFloat($("ka").value);
-  D={h:$("kh").value,w:$("kw").value,a:$("ka").value};try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}
-  if(!(h>100&&w>25)){$("kout").innerHTML=`<div style="grid-column:1/-1"><small>填好身高和體重就會出現</small></div>`;$("knote").textContent=`年齡照生日算，現在 ${age} 歲。`;return;}
-  const bmr=10*w+6.25*h-5*age-161,tdee=bmr*a,cut=Math.max(bmr,tdee-400);
-  const wl=w*30,wh=w*35,pl=w*1.2,ph=w*1.6;
-  $("kout").innerHTML=`
-   <div><small>基礎代謝</small><b>${r50(bmr)}<i>大卡</i></b><p>躺著不動一天也會用掉的。一天吃的不要低於這個數字</p></div>
-   <div><small>一天總消耗（維持體重）</small><b>${r50(tdee)}<i>大卡</i></b><p>基礎代謝 × 活動量</p></div>
-   <div><small>想讓小腹慢慢變平</small><b>${r50(cut)}<i>大卡</i></b><p>比總消耗少約 400，配運動；一個月瘦 1～2 公斤就好</p></div>
-   <div><small>水</small><b>${(wl/1000).toFixed(1)}～${(wh/1000).toFixed(1)}<i>公升</i></b><p>體重 × 30～35 毫升；運動、流汗的日子再加 500 毫升</p></div>
-   <div style="grid-column:1/-1"><small>蛋白質</small><b>${Math.round(pl)}～${Math.round(ph)}<i>克</i></b><p>體重 × 1.2～1.6 克。分到三餐，一餐約 ${Math.round(pl/3)}～${Math.round(ph/3)} 克，大約就是公式裡的「一掌」：一片鮭魚或雞胸約 25 克，一顆蛋約 7 克，一杯無糖豆漿約 8 克</p></div>`;
-  $("knote").innerHTML=`年齡照生日算，現在 ${age} 歲。這些是公式估的，誤差一兩百大卡很正常。<b>正顎術後恢復期不要少吃</b>，傷口長好需要熱量和蛋白質，那段時間照醫院和正顎手冊。`;}
-["kh","kw","ka"].forEach(i=>$(i).addEventListener("input",calc));calc();})();
 </script>
 </body></html>

@@ -382,9 +382,9 @@ function irk(p,w){return "";const L=partItems(p.k),i=L.findIndex(t=>t.n===w||(t.
 const DOORS=[["all","全部"],["glam","💄 梳化間"],["spa","🧴 保養廠"],["gym","🏋️ 健身房"]];
 const GLAM=["髮型","編髮","彩妝","底妝","香氛","穿搭","美甲","燙髮","接髮","修身衣"],GYM=["運動","伸展","皮拉提斯","高跟鞋"];
 const doorOf=w=>GLAM.includes(w)?"glam":GYM.includes(w)?"gym":"spa";
-const HAS={"髮型":"妝台","編髮":"妝台","彩妝":"妝台","底妝":"底妝筆記","香氛":"香氛筆記","穿搭":"衣櫥","飲食":"想吃對照表","運動":"健身房","伸展":"健身房","高跟鞋":"HH","正顎":"正顎手冊"};
+const HAS={"髮型":"妝台","編髮":"妝台","彩妝":"妝台","底妝":"底妝筆記","香氛":"香氛筆記","穿搭":"衣櫥","飲食":"飲食管理","運動":"健身房","伸展":"健身房","高跟鞋":"HH","正顎":"正顎手冊"};
 const dim=w=>{const d=S.door||"all";return d!=="all"&&doorOf(w)!==d?" dd":"";};
-const TOOLU={"髮型":E+"vanity/","編髮":E+"vanity/","彩妝":E+"vanity/","底妝":E+"vanity/base.html","香氛":"scent.html","穿搭":"style.html","飲食":"care.html","運動":GH+"Gym/","伸展":GH+"Gym/","高跟鞋":GH+"Gym/hh/"};
+const TOOLU={"髮型":E+"vanity/","編髮":E+"vanity/","彩妝":E+"vanity/","底妝":E+"vanity/base.html","香氛":"scent.html","穿搭":"style.html","飲食":"food.html","運動":GH+"Gym/","伸展":GH+"Gym/","高跟鞋":GH+"Gym/hh/"};
 const hasT=w=>HAS[w]?`<i class="hasd" title="已經有：${HAS[w]}"></i>`:"";
 function doorBar(){const all=[];PARTS.forEach(p=>["yn","xn","yt","xt"].forEach(q=>(p[q]||"").split("、").filter(Boolean).forEach(w=>all.push(w.replace("*","")))));
   const st=k=>{const L=k==="all"?all:all.filter(w=>doorOf(w)===k),h=L.filter(w=>HAS[w]).length;return `已有 ${h}・待整理 ${L.length-h}`;};
@@ -453,6 +453,6 @@ if(QS.get("item"))openT(QS.get("item"));
 if(QS.get("food"))openFood();
 if(QS.get("door")){try{S.door=QS.get("door");render();}catch(e){}}
 $("back").onclick=()=>{location.href="../scenes/?s=beauty";};
-const PAGE_V="202612112230";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612112350";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

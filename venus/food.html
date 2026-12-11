@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F3EADF">
+<title>飲食管理</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+/* 12/11：飲食管理一頁視圖。原本散在保養管理「吃的」那一欄的九張卡（目標、真實生活、熱量、每餐公式、飲品、少吃、採買、保健食品、想吃對照表）整合成三欄：要多少｜每一餐吃什麼｜真實生活 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#F3EADF;color:#3A2A24;font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+.pg{height:100dvh;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 12px;max-width:1400px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:none}
+.back{border:1px solid #E6D6C4;background:#FFFBF6;color:#3A2A24;border-radius:999px;padding:6px 12px;font-size:13px;text-decoration:none}
+.in-frame .back{display:none}
+.top h1{margin:0;font:700 24px "Songti TC","Noto Serif TC",serif;letter-spacing:.06em}
+.soul{font:600 14px "Songti TC",serif;color:#8E2B2B;background:#FBE9E6;border-radius:999px;padding:4px 12px}
+.sp{flex:1}
+.ogs{font-size:13px;font-weight:600;color:#FFE7C2;background:#3A2A24;border-radius:999px;padding:5px 12px;text-decoration:none}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.1fr 1.15fr;gap:10px}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}
+.card{background:#FFFBF6;border-radius:16px;padding:10px 13px;box-shadow:0 3px 12px rgba(60,40,20,.06);min-height:0}
+.grow{flex:1;overflow:auto}
+.ch{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.ch b{font:700 16px "Songti TC",serif}
+.ch small{font-size:11.5px;color:#8A6E4B}
+.ch .i{margin-left:auto;width:22px;height:22px;border-radius:50%;border:1px solid #E6D6C4;background:#fff;font-size:12px;color:#8A6E4B;padding:0}
+/* 五級 */
+.lad{display:flex;flex-direction:column-reverse;gap:3px}
+.lv{display:grid;grid-template-columns:20px 64px 1fr;gap:6px;align-items:center;font-size:12px;color:#6A5246;padding:3px 6px;border-radius:8px}
+.lv i{font-style:normal;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#D8C6B4;color:#fff;font:700 11px "Songti TC",serif}
+.lv b{font-size:13px;color:#3A2A24}
+.lv.now{background:#FBE9E6}.lv.now i{background:#8E2B2B}
+/* 熱量 */
+.kin{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:5px}
+.kin input,.kin select{font:inherit;font-size:13.5px;border:1px solid #E6D6C4;border-radius:8px;padding:4px 6px;background:#fff;width:100%;color:#3A2A24}
+.kout{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.kout div{background:#F8EFE3;border-radius:9px;padding:4px 8px}
+.kout small{display:block;font-size:10.5px;color:#8A6E4B}
+.kout b{font:700 16px "Songti TC",serif}.kout b i{font:400 10.5px sans-serif;font-style:normal;color:#8A6E4B;margin-left:2px}
+.knote{font-size:11px;color:#8A5A20;margin-top:5px;line-height:1.45}
+/* 表 */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+td{padding:3px 3px;border-bottom:1px solid #F0E5D8;vertical-align:top;line-height:1.45}
+td:first-child{font-weight:700;white-space:nowrap;padding-right:7px;color:#5A4238}
+tr:last-child td{border-bottom:0}
+.formula{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.formula span{flex:1;background:#F6EBDC;border-radius:10px;padding:4px 2px;text-align:center;font:700 14px "Songti TC",serif;line-height:1.2}
+.formula span small{display:block;font:400 10.5px sans-serif;color:#8A6E4B}
+.formula u{text-decoration:none;color:#B98F66;font-weight:700}
+.tip{font-size:11px;color:#8A6E4B;margin-top:4px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:12px;background:#F6EBDC;border-radius:999px;padding:2px 9px}
+.tag.no{background:#F7E2E2;color:#8E2B2B}
+.want td:first-child{color:#8E2B2B}
+.want td:nth-child(2){color:#8A6E4B;white-space:nowrap}
+#pp{position:fixed;inset:0;background:rgba(40,30,20,.38);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}#pp[hidden]{display:none}
+.ppb{background:#FFFBF6;border-radius:16px;max-width:440px;padding:16px 18px;font-size:14px;line-height:1.7}
+.ppb b.t{display:block;font:700 18px "Songti TC",serif;margin-bottom:6px}
+.ppb button{margin-top:10px;border:1px solid #E6D6C4;background:#fff;border-radius:999px;padding:5px 16px}
+@media (max-width:900px),(max-height:620px){.pg{height:auto}.cols{grid-template-columns:1fr}.grow{overflow:visible}}
+</style></head><body>
+<div class="pg">
+  <div class="top">
+    <a class="back" href="./?door=spa">←</a>
+    <h1>飲食管理</h1><span class="soul">吃完輕盈、有精神</span><span class="sp"></span>
+    <a class="ogs" href="https://fuwei0618-cmd.github.io/OGS/">🩹 正顎恢復期：先看正顎手冊 ›</a>
+  </div>
+  <div class="cols">
+    <!-- 一：要到哪、要多少 -->
+    <div class="col">
+      <div class="card">
+        <div class="ch"><b>目標五級</b><small>每餐吃完問：舒服嗎？</small></div>
+        <div class="lad">
+          <div class="lv"><i>1</i><b>舒服</b><span>不脹、不累、不想躺</span></div>
+          <div class="lv now"><i>2</i><b>吃夠</b><span>熱量、蛋白質、水都夠｜現在</span></div>
+          <div class="lv"><i>3</i><b>吃對</b><span>八成照公式，兩成享受</span></div>
+          <div class="lv"><i>4</i><b>養出好看</b><span>頭髮、皮膚、小腹</span></div>
+          <div class="lv"><i>5</i><b>自在享受</b><span>想吃的都吃，吃完照樣舒服</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><b>一天要多少</b><small>數字只存在這台平板</small></div>
+        <div class="kin">
+          <input id="kh" type="number" inputmode="decimal" placeholder="身高 公分">
+          <input id="kw" type="number" inputmode="decimal" placeholder="體重 公斤">
+          <select id="ka"><option value="1.2">幾乎都坐著</option><option value="1.375">每週動 1～3 次</option><option value="1.55">每週動 3～5 次</option><option value="1.725">幾乎天天動</option></select>
+        </div>
+        <div class="kout" id="kout"></div>
+        <div class="knote" id="knote"></div>
+      </div>
+      <div class="card grow">
+        <div class="ch"><b>保健食品</b><small>手術前後先問醫師</small></div>
+        <table>
+          <tr><td>甘胺酸鎂</td><td>晚上吃，放鬆肌肉、好睡</td></tr>
+          <tr><td>養髮配方</td><td>早餐或午餐後，跟鎂隔開</td></tr>
+          <tr><td>魚油・D</td><td>問醫師</td></tr>
+          <tr><td>鐵</td><td>先驗鐵蛋白，缺了才補</td></tr>
+          <tr><td>肌酸</td><td>恢復後開始練力量再考慮</td></tr>
+        </table>
+      </div>
+    </div>
+    <!-- 二：每一餐吃什麼 -->
+    <div class="col">
+      <div class="card grow">
+        <div class="ch"><b>每餐公式</b><small>粗體＝緩解炎症的選擇</small></div>
+        <div class="formula"><span>一掌<small>蛋白質</small></span><u>＋</u><span>一拳<small>蔬菜</small></span><u>＋</u><span>一拳<small>澱粉</small></span><u>＋</u><span>一杯<small>飲品</small></span></div>
+        <table>
+          <tr><td>蛋白質</td><td><b>鮭魚、鯖魚、秋刀魚</b>（一週兩次）、雞蛋、無糖豆漿、希臘優格、雞肉、豆類、紅肉</td></tr>
+          <tr><td>蔬菜</td><td><b>深綠色蔬菜</b>、冷凍綜合蔬菜（最懶）</td></tr>
+          <tr><td>澱粉</td><td><b>地瓜、燕麥</b>、糙米；白飯白麵包少一點</td></tr>
+          <tr><td>好油</td><td><b>橄欖油</b>、一小把<b>核桃、南瓜籽</b></td></tr>
+          <tr><td>調味</td><td><b>薑、薑黃</b>（配黑胡椒）、蒜</td></tr>
+          <tr><td>加一點</td><td>黑芝麻、南瓜籽（養髮）、<b>莓果</b>或水果</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <div class="ch"><b>飲品</b><button class="i" data-pop="juice" aria-label="說明">i</button></div>
+        <table>
+          <tr><td>天天喝</td><td>水、無糖豆漿、綠茶、薑茶</td></tr>
+          <tr><td>果昔</td><td>整顆水果打碎<b>連渣喝</b>，加優格或豆漿、一把菠菜</td></tr>
+          <tr><td>少喝</td><td>手搖飲、奶茶、市售果汁、酒</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <div class="ch"><b>少吃這些</b><small>緩解炎症</small><button class="i" data-pop="inflam" aria-label="說明">i</button></div>
+        <div class="tags"><span class="tag no">含糖飲料、甜點</span><span class="tag no">油炸</span><span class="tag no">香腸、火腿</span><span class="tag no">太多白飯白麵包</span><span class="tag no">酒</span></div>
+      </div>
+      <div class="card">
+        <div class="ch"><b>每週採買</b><small>衣食時貓的週日</small></div>
+        <div class="tags"><span class="tag">雞蛋</span><span class="tag">無糖豆漿</span><span class="tag">希臘優格</span><span class="tag">燕麥</span><span class="tag">地瓜</span><span class="tag">冷凍綜合蔬菜</span><span class="tag">紅肉</span><span class="tag">鮭魚、鯖魚</span><span class="tag">莓果</span><span class="tag">南瓜籽</span><span class="tag">黑芝麻</span><span class="tag">橄欖油</span><span class="tag">薑</span></div>
+      </div>
+    </div>
+    <!-- 三：真實生活 -->
+    <div class="col">
+      <div class="card grow">
+        <div class="ch"><b>真實生活怎麼吃</b><small>照吃，只動一個地方</small></div>
+        <table>
+          <tr><td>早餐店</td><td>點<b>有蛋或肉</b>的，奶茶換無糖豆漿；全套一週兩次</td></tr>
+          <tr><td>消夜</td><td>一週一次；<b>烤的</b>多、炸的少，加一兩串菜</td></tr>
+          <tr><td>喝酒</td><td>一杯酒配一杯水，少甜調酒</td></tr>
+          <tr><td>麥當勞</td><td>雞腿堡或麥香魚，薯條小份</td></tr>
+          <tr><td>火鍋</td><td>只記一件：<b>湯不喝</b></td></tr>
+          <tr><td>牛排・排餐</td><td>肉吃完，麵飯吃一半</td></tr>
+          <tr><td>拉麵</td><td>加蛋，湯喝幾口</td></tr>
+          <tr><td>健身完</td><td>一小時內：有肉的蛋餅＋無糖豆漿，當獎勵</td></tr>
+        </table>
+        <div class="tip">大餐是那兩成，不是失敗。<b>恢復期先全停</b>，照醫院說的。</div>
+      </div>
+      <div class="card">
+        <div class="ch"><b>想吃東西時</b><small>先看身體在說什麼</small></div>
+        <table class="want">
+          <tr><td>想吃甜的</td><td>缺覺</td><td>先去睡 20 分鐘</td></tr>
+          <tr><td>想吃鹹的、炸的</td><td>壓力大</td><td>淡鹽水、散步 5 分鐘</td></tr>
+          <tr><td>想喝冰的</td><td>缺水</td><td>一杯溫水（常嚼冰塊要驗鐵）</td></tr>
+          <tr><td>想吃撐、澱粉</td><td>心裡空</td><td>找人聊聊天</td></tr>
+          <tr><td>想喝奶茶</td><td>缺獎勵</td><td>換個不是吃的犒賞</td></tr>
+          <tr><td>半夜想吃</td><td>白天缺蛋白質</td><td>晚餐多一顆蛋或一份肉</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const POP={
+ juice:["打汁 ≠ 榨汁","會破壞膳食纖維的，是榨汁機或濾掉果渣的果汁。用果汁機把整顆水果打碎、連渣喝，纖維大部分都還在。只是喝的比咬的吸收快，所以要配蛋白質、別只打水果、一次一杯就好。術後能不能喝、要不要過濾，照醫院說的。"],
+ inflam:["炎症不只看吃的","睡飽、壓力小，影響不比吃的少。薑黃、魚油<b>當食物吃</b>沒問題；做成<b>保健食品</b>會影響凝血，手術前要停，術後問醫師再吃。關節一直痛或腫，要給醫師看。"]};
+document.querySelectorAll("[data-pop]").forEach(b=>b.onclick=()=>{const [t,x]=POP[b.dataset.pop];let o=$("pp");if(!o){o=document.createElement("div");o.id="pp";document.body.appendChild(o);}
+  o.innerHTML=`<div class="ppb"><b class="t">${t}</b>${x}<div><button>知道了</button></div></div>`;o.hidden=false;o.onclick=e=>{if(e.target===o||e.target.tagName==="BUTTON")o.hidden=true;};});
+/* 熱量：基礎代謝用 Mifflin-St Jeor 女性公式；年齡從生日 1990-06-18 自動算；資料跟保養管理同一個 key */
+(function(){const K="origina.venus.body.v1";let D={};try{D=JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){}
+const age=(()=>{const n=new Date();let a=n.getFullYear()-1990;if(n<new Date(n.getFullYear(),5,18))a--;return a;})();
+$("kh").value=D.h||"";$("kw").value=D.w||"";$("ka").value=D.a||"1.375";
+const r50=x=>Math.round(x/50)*50;
+function calc(){const h=parseFloat($("kh").value),w=parseFloat($("kw").value),a=parseFloat($("ka").value);
+  D={h:$("kh").value,w:$("kw").value,a:$("ka").value};try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}
+  if(!(h>100&&w>25)){$("kout").innerHTML=`<div style="grid-column:1/-1"><small>填好身高和體重就會出現</small></div>`;$("knote").textContent=`年齡照生日算，現在 ${age} 歲。`;return;}
+  const bmr=10*w+6.25*h-5*age-161,tdee=bmr*a,cut=Math.max(bmr,tdee-400);
+  $("kout").innerHTML=`<div><small>基礎代謝・不低於</small><b>${r50(bmr)}<i>大卡</i></b></div><div><small>一天總消耗</small><b>${r50(tdee)}<i>大卡</i></b></div><div><small>小腹慢慢變平</small><b>${r50(cut)}<i>大卡</i></b></div><div><small>水</small><b>${(w*.03).toFixed(1)}～${(w*.035).toFixed(1)}<i>公升</i></b></div><div style="grid-column:1/-1"><small>蛋白質・一天／一餐（一掌）</small><b>${Math.round(w*1.2)}～${Math.round(w*1.6)}<i>克</i></b> <b style="font-size:13px">／ ${Math.round(w*0.4)}～${Math.round(w*0.53)}<i>克</i></b></div>`;
+  $("knote").innerHTML=`${age} 歲，公式估的。<b>恢復期不要少吃</b>，傷口長好要熱量和蛋白質。`;}
+["kh","kw","ka"].forEach(i=>$(i).addEventListener("input",calc));calc();})();
+if(window.top!==window.self)document.documentElement.classList.add("in-frame");
+</script>
+</body></html>

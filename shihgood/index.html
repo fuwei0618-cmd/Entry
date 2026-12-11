@@ -74,9 +74,9 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}};
   L.forEach(x=>{if(!D.items.some(i=>i.who===x.who&&i.text===x.text)){D.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),who:x.who,age:x.age||"",text:x.text});n++;}});save();setTimeout(()=>toast(`放進了 ${n} 則`),300);}catch(e){}
   history.replaceState(null,"",location.pathname+location.search);})();
 /* 時間線：照年紀排，每一則配一個小場景 */
-const RANK=[[/小時候|幼/,0],[/小學低|小一|小二/,1],[/小三|小四/,2],[/小五|小六|小學/,3],[/國中或高中/,4.5],[/國中/,4],[/高中/,5],[/大學畢業|畢業/,7],[/大學/,6],[/出社會|工作|上班/,8],[/現在|最近|今年/,9]];
+const RANK=[[/小時候|幼/,0],[/小學低|小一|小二/,1],[/小三|小四/,2],[/小五|小六|小學|國小國中/,3],[/國中或高中/,4.5],[/國中/,4],[/高中/,5],[/大學畢業|畢業/,7],[/大學/,6],[/出社會|工作|上班/,8],[/現在|最近|今年/,9]];
 const rank=a=>{const m=RANK.find(([re])=>re.test(a||""));return m?m[1]:10;};
-const SCN=[[/熊貓/,"🐼"],[/背包|家家酒.*背包|五個面/,"🎒"],[/洋娃娃|娃娃/,"🧸"],[/數學|教具/,"📐"],[/牙套|牙/,"🦷"],[/私立|國中|學校/,"🏫"],[/鋼琴/,"🎹"],[/雜誌/,"📖"],[/遊學|美國/,"✈️"],[/美術|畫/,"🎨"],[/出國|三個月|旅行/,"🌍"],[/眼淚|哭|掉淚/,"💧"],[/煮|飯|吃/,"🍚"],[/生日|禮物/,"🎁"],[/車|載/,"🚗"]];
+const SCN=[[/相機|拍照/,"📷"],[/熊貓/,"🐼"],[/背包|家家酒.*背包|五個面/,"🎒"],[/洋娃娃|娃娃/,"🧸"],[/數學|教具/,"📐"],[/牙套|牙/,"🦷"],[/私立|國中|學校/,"🏫"],[/鋼琴/,"🎹"],[/雜誌/,"📖"],[/遊學|美國/,"✈️"],[/美術|畫/,"🎨"],[/出國|三個月|旅行/,"🌍"],[/眼淚|哭|掉淚/,"💧"],[/煮|飯|吃/,"🍚"],[/生日|禮物/,"🎁"],[/車|載/,"🚗"]];
 const scene=t=>(SCN.find(([re])=>re.test(t))||[,"✨"])[1];
 function tlHTML(){const L=D.items.slice().sort((a,b)=>rank(a.age)-rank(b.age));if(!L.length)return `<div class="empty">還沒寫</div>`;let last=null,h="";
   L.forEach(i=>{const st=i.age||"其他";if(st!==last){h+=`<div class="tst"><span>${esc(st)}</span></div>`;last=st;}const w=WHO.find(x=>x[0]===i.who)||WHO[0];

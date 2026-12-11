@@ -4,44 +4,49 @@
 <meta name="theme-color" content="#F6F0E6">
 <title>我的五級</title>
 <style>
-/* 12/11 第二版：排版放輕、像一道往上的階梯；意象「軟軟的性感」貫穿每一級，每級寫一句它在這一級的樣子 */
+/* 12/11 第三版：橫向往右的階梯，左邊第 1 級最低、右邊第 5 級最高；意象「軟軟的性感」貫穿每一級 */
 *{box-sizing:border-box}
-body{margin:0;background:#F6F0E6;color:#3A2F27;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
-.wrap{max-width:780px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 26px) 20px 48px}
-.kick{font-size:12px;letter-spacing:.3em;color:#A0907F;text-align:center}
-h1{font:600 22px "Songti TC","Noto Serif TC",serif;letter-spacing:.2em;text-align:center;margin:6px 0 4px}
-.img{text-align:center;margin:14px 0 6px}
-.img span{display:inline-block;font:500 15px "Songti TC",serif;letter-spacing:.15em;color:#8E2B2B;border-top:1px solid #E5C9C2;border-bottom:1px solid #E5C9C2;padding:6px 18px}
-.img small{display:block;margin-top:6px;font-size:12px;color:#A0907F;letter-spacing:.05em}
-.lad{position:relative;margin-top:26px}
-.lad:before{content:"";position:absolute;left:21px;top:10px;bottom:10px;width:1px;background:linear-gradient(#E5C9C2,#C9D2BC)}
-.lv{position:relative;display:grid;grid-template-columns:44px 1fr;gap:14px;padding:12px 0}
-.lv+.lv{border-top:1px solid rgba(160,144,127,.16)}
-.lv i{font-style:normal;position:relative;z-index:1;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#F6F0E6;border:1px solid var(--c);color:var(--c);font:600 16px "Songti TC",serif}
-.lv.now i{background:var(--c);color:#fff}
-.hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.hd b{font:600 18px "Songti TC",serif;letter-spacing:.08em}
-.hd small{font-size:11.5px;color:#A0907F;letter-spacing:.06em}
-.hd em{font-style:normal;font-size:11px;color:#fff;background:#8E2B2B;border-radius:999px;padding:1px 8px}
-.lv p{margin:4px 0 0;font-size:13.5px;line-height:1.7;color:#5A4C40}
-.lv .soft{margin-top:5px;font-size:13px;color:#8E2B2B;font-family:"Songti TC",serif;letter-spacing:.03em}
-.lv .soft:before{content:"〰 ";color:#D9A8A0}
-.lv a{color:#8E2B2B;text-decoration:none;font-size:12.5px;margin-left:4px}
-.halls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:28px}
-.h{font-size:13px;text-decoration:none;color:#5A4C40;border:1px solid #E6DCCD;border-radius:999px;padding:6px 14px;background:#FFFCF6}
+html,body{margin:0;background:#F6F0E6;color:#3A2F27;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.pg{min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 24px) 28px 28px;max-width:1280px;margin:0 auto}
+.head{text-align:center}
+.head h1{font:600 20px "Songti TC","Noto Serif TC",serif;letter-spacing:.3em;margin:0}
+.head .img{display:inline-block;margin-top:10px;font:500 14px "Songti TC",serif;letter-spacing:.2em;color:#8E2B2B}
+.head .img:before,.head .img:after{content:"";display:inline-block;width:36px;height:1px;background:#D9B3AA;vertical-align:middle;margin:0 12px}
+.head small{display:block;margin-top:6px;font-size:12px;color:#A0907F;letter-spacing:.06em}
+.stairs{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:0;margin-top:22px;position:relative}
+.st{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.tx{padding:0 14px 14px}
+.n{display:flex;align-items:center;gap:8px}
+.n i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--c);color:var(--c);font:600 13px "Songti TC",serif;flex:none}
+.now .n i{background:var(--c);color:#fff}
+.n b{font:600 19px "Songti TC",serif;letter-spacing:.12em}
+.n em{font-style:normal;font-size:10.5px;color:#fff;background:#8E2B2B;border-radius:999px;padding:1px 7px;letter-spacing:.05em}
+.f{margin-top:4px;font-size:10.5px;letter-spacing:.08em;color:#A0907F;line-height:1.5}
+.d{margin-top:8px;font-size:13px;line-height:1.7;color:#5A4C40}
+.s{margin-top:8px;font:500 13px/1.6 "Songti TC",serif;color:#8E2B2B}
+.d a{color:#8E2B2B;text-decoration:none;font-size:12px;white-space:nowrap}
+.blk{border-top:2px solid var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 18%,#F6F0E6),color-mix(in srgb,var(--c) 6%,#F6F0E6));}
+.st+.st .blk{border-left:1px solid rgba(160,144,127,.18)}
+.ground{height:1px;background:#D8CCBC}
+.halls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.h{font-size:12.5px;text-decoration:none;color:#5A4C40;border:1px solid #E6DCCD;border-radius:999px;padding:5px 14px;background:#FFFCF6}
 .h.wait{color:#B5A898;background:transparent}
+@media (max-width:760px){.stairs{grid-template-columns:1fr;align-items:stretch}.st{flex-direction:row-reverse;align-items:stretch}.blk{width:10px!important;height:auto!important;border-top:0;border-left:2px solid var(--c)}.st{order:calc(6 - var(--o))}}
 </style></head><body>
-<div class="wrap">
-  <div class="kick">由 下 往 上</div>
-  <h1>我的五級</h1>
-  <div class="img"><span>意象・軟軟的性感</span><small>每一級都是同一種感覺：鬆的、柔的、讓人想靠近</small></div>
-  <div class="lad">
-    <div class="lv" style="--c:#7A3238"><i>5</i><div><div class="hd"><b>歸屬</b><small>家</small></div><p>老宅Home、Lucky、想要的人，一個家的感覺。</p><div class="soft">一個軟軟的、讓人想窩著不走的家</div></div></div>
-    <div class="lv" style="--c:#C07A90"><i>4</i><div><div class="hd"><b>享受人生</b><small>DESIRE・燕尾蝶・Elva</small></div><p>戀愛、玩樂、百萬環遊世界一年，不用討好誰的自由。</p><div class="soft">被偏愛、被抱著，慢慢地享受</div></div></div>
-    <div class="lv" style="--c:#C8634E"><i>3</i><div><div class="hd"><b>共鳴</b><small>RESONANCE・聲音領路・Teresa</small></div><p>唱歌、高跟鞋，做喜歡的事，有人回應你。</p><div class="soft">不用力撐場，讓人自己靠過來</div></div></div>
-    <div class="lv" style="--c:#B8913E"><i>2</i><div><div class="hd"><b>錢</b><small>ABUNDANCE・富偉・Chiara</small></div><p>夠用、不焦慮，金庫穩穩長大。<a href="../money/">金庫 ›</a></p><div class="soft">不急不搶的從容，有餘裕才軟得下來</div></div></div>
-    <div class="lv now" style="--c:#7E8E5E"><i>1</i><div><div class="hd"><b>身體</b><small>VITALITY・活力・維納斯</small><em>現在</em></div><p>不痛、睡得好、吃完舒服。<a href="../venus/plan.html">維納斯五年 ›</a></p><div class="soft">鬆弛、不痛，線條自己柔軟下來</div></div></div>
+<div class="pg">
+  <div class="head">
+    <h1>我的五級</h1>
+    <div class="img">意象・軟軟的性感</div>
+    <small>每一級都是同一種感覺：鬆的、柔的、讓人想靠近</small>
   </div>
+  <div class="stairs">
+    <div class="st now" style="--c:#7E8E5E;--o:1"><div class="tx"><div class="n"><i>1</i><b>身體</b><em>現在</em></div><div class="f">VITALITY・活力・維納斯</div><div class="d">不痛、睡得好、吃完舒服。<br><a href="../venus/plan.html">維納斯五年 ›</a></div><div class="s">鬆弛、不痛，<br>線條自己柔軟下來</div></div><div class="blk" style="height:60px"></div></div>
+    <div class="st" style="--c:#B8913E;--o:2"><div class="tx"><div class="n"><i>2</i><b>錢</b></div><div class="f">ABUNDANCE・富偉・Chiara</div><div class="d">夠用、不焦慮，金庫穩穩長大。<br><a href="../money/">金庫 ›</a></div><div class="s">不急不搶的從容，<br>有餘裕才軟得下來</div></div><div class="blk" style="height:110px"></div></div>
+    <div class="st" style="--c:#C8634E;--o:3"><div class="tx"><div class="n"><i>3</i><b>共鳴</b></div><div class="f">RESONANCE・聲音領路・Teresa</div><div class="d">唱歌、高跟鞋，做喜歡的事，有人回應你。</div><div class="s">不用力撐場，<br>讓人自己靠過來</div></div><div class="blk" style="height:160px"></div></div>
+    <div class="st" style="--c:#C07A90;--o:4"><div class="tx"><div class="n"><i>4</i><b>享受人生</b></div><div class="f">DESIRE・燕尾蝶・Elva</div><div class="d">戀愛、玩樂、百萬環遊世界一年，不用討好誰的自由。</div><div class="s">被偏愛、被抱著，<br>慢慢地享受</div></div><div class="blk" style="height:210px"></div></div>
+    <div class="st" style="--c:#7A3238;--o:5"><div class="tx"><div class="n"><i>5</i><b>歸屬</b></div><div class="f">家</div><div class="d">老宅Home、Lucky、想要的人，一個家的感覺。</div><div class="s">一個軟軟的、<br>讓人想窩著不走的家</div></div><div class="blk" style="height:260px"></div></div>
+  </div>
+  <div class="ground"></div>
   <div class="halls">
     <a class="h" href="../venus/plan.html">💄 維納斯的五級 ›</a>
     <span class="h wait">🎤 Vocal 的五級・之後做</span>

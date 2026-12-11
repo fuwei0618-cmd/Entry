@@ -48,6 +48,7 @@ html.inframe .wrap{padding-top:10px}
 .sc{flex:none;width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#FBF3E8,#F3E6D6);display:grid;place-items:center;font-size:28px}
 .tb{flex:1;min-width:0}.tb small{font-size:12px;color:var(--c);font-weight:700}
 .tadd{display:flex;gap:8px;max-width:720px;margin:14px auto 0;padding-left:34px}.tadd .add{margin:0}
+.vw .paste{margin-left:auto;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -70,9 +71,9 @@ let D;try{D=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
 if(!D||!Array.isArray(D.items))D={items:[]};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}};
 /* 從私人連結帶進來的內容（#add=…），只加一次，加完把網址清掉 */
-(()=>{const m=/#add=([A-Za-z0-9_-]+)/.exec(location.hash);if(!m)return;try{const b=atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));const L=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));let n=0;
-  L.forEach(x=>{if(!D.items.some(i=>i.who===x.who&&i.text===x.text)){D.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),who:x.who,age:x.age||"",text:x.text});n++;}});save();setTimeout(()=>toast(`放進了 ${n} 則`),300);}catch(e){}
-  history.replaceState(null,"",location.pathname+location.search);})();
+function importAdd(str){const m=/#add=([A-Za-z0-9_-]+)/.exec(str||"");if(!m)return false;try{const b=atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));const L=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));let n=0;
+  L.forEach(x=>{if(!D.items.some(i=>i.who===x.who&&i.text===x.text)){D.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),who:x.who,age:x.age||"",text:x.text});n++;}});save();setTimeout(()=>toast(`放進了 ${n} 則`),300);}catch(e){return false;}return true;}
+if(importAdd(location.hash))history.replaceState(null,"",location.pathname+location.search);
 /* 時間線：照年紀排，每一則配一個小場景 */
 const RANK=[[/小時候|幼/,0],[/小學低|小一|小二/,1],[/小三|小四/,2],[/小五|小六|小學|國小國中/,3],[/國中或高中/,4.5],[/國中/,4],[/高中/,5],[/大學畢業|畢業/,7],[/大學/,6],[/出社會|工作|上班/,8],[/現在|最近|今年/,9]];
 const rank=a=>{const m=RANK.find(([re])=>re.test(a||""));return m?m[1]:10;};
@@ -83,7 +84,7 @@ function tlHTML(){const L=D.items.slice().sort((a,b)=>rank(a.age)-rank(b.age));i
     h+=`<div class="tc it" data-id="${i.id}" style="--c:${w[2]}"><div class="sc">${scene(i.text)}</div><div class="tb"><small>${w[1]}</small><div class="tx">${esc(i.text)}</div></div></div>`;});
   return `<div class="tl">${h}</div><div class="tadd">${WHO.map(([k,n])=>`<button class="add" data-add="${k}">＋ ${n}</button>`).join("")}</div>`;}
 function render(){D.view=D.view||"tl";
-  $("vw").innerHTML=[["tl","時間線"],["col","三欄"]].map(([k,n])=>`<button data-vw="${k}" aria-pressed="${D.view===k}">${n}</button>`).join("");
+  $("vw").innerHTML=[["tl","時間線"],["col","三欄"]].map(([k,n])=>`<button data-vw="${k}" aria-pressed="${D.view===k}">${n}</button>`).join("")+`<button class="paste" data-paste>貼上連結加入</button>`;
   if(D.view==="tl"){$("cols").className="";$("cols").innerHTML=tlHTML();return;}
   $("cols").className="cols";
   $("cols").innerHTML=WHO.map(([k,n,c])=>{const L=D.items.filter(i=>i.who===k);
@@ -93,7 +94,7 @@ function edit(it,who){const isNew=!it;it=it||{who,age:"",text:""};const P=$("pp"
   P.onclick=e=>{if(e.target===P||e.target.closest("[data-c]")){P.hidden=true;return;}
     if(e.target.closest("[data-s]")){const t=$("et").value.trim();if(!t){P.hidden=true;return;}it.age=$("ea").value.trim();it.text=t;if(isNew){it.id=Date.now().toString(36);D.items.push(it);}save();render();P.hidden=true;return;}
     if(e.target.closest("[data-x]")){const k=D.items.indexOf(it);D.items.splice(k,1);save();render();P.hidden=true;toast("刪掉了一則",()=>{D.items.splice(k,0,it);save();render();});}};}
-document.addEventListener("click",e=>{const v=e.target.closest("[data-vw]");if(v){D.view=v.dataset.vw;save();render();return;}const a=e.target.closest("[data-add]");if(a){edit(null,a.dataset.add);return;}const i=e.target.closest(".it");if(i)edit(D.items.find(x=>x.id===i.dataset.id));});
+document.addEventListener("click",e=>{if(e.target.closest("[data-paste]")){const v=prompt("把連結整條貼在這裡：");if(v){if(importAdd(v.trim()))render();else toast("這條連結看不懂，再複製一次試試");}return;}const v=e.target.closest("[data-vw]");if(v){D.view=v.dataset.vw;save();render();return;}const a=e.target.closest("[data-add]");if(a){edit(null,a.dataset.add);return;}const i=e.target.closest(".it");if(i)edit(D.items.find(x=>x.id===i.dataset.id));});
 function toast(m,undo){const t=$("toast");t.innerHTML=`<span>${esc(m)}</span>${undo?"<button>復原</button>":""}`;t.hidden=false;if(undo)t.querySelector("button").onclick=()=>{undo();t.hidden=true;};clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6000);}
 render();
 </script>

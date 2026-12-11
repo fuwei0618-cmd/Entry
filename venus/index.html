@@ -360,7 +360,8 @@ function render(){
   u+=`<header class="hd"><div class="kick">維納斯的桌子</div><h1>身<i>・</i>心<i>・</i>靈</h1><p>身上每個部位，可以<b>養</b>，讓它本身變好；也可以<b>修</b>，讓它看起來不同。<br>兩種都分<b>自然</b>和<b>科技</b>。身和心顧好了，靈會自己散出來。</p><div class="tb2"><a href="${E}me/?p=w">🗓 日程 ›</a><a href="${E}me/?p=w">💰 預算 ›</a></div></header>`;
   u+=`<div class="panel">${table()}</div>`;
   const fn=S.focus==="heart"?"心":S.focus==="style"||S.focus==="soul"?"靈":PI[S.focus]||"還沒選";
-  u+=`<div class="strip"><span>本月重點：<b style="color:#FFE7C2">${fn}</b></span><a href="${E}overview/" style="opacity:.85;color:inherit">預算 ›</a></div>`;
+  /* 12/11：本月重點改成維納斯整體目標的「現在第幾級」（五級在 plan.html 最上面：不痛→養好→打理→好看→散發） */
+  u+=`<div class="strip"><a href="plan.html" style="color:inherit;text-decoration:none">現在：<b style="color:#FFE7C2">第 1 級・不痛</b> ›</a><a href="${E}overview/" style="opacity:.85;color:inherit">預算 ›</a></div>`;
   $("ui").innerHTML=u;
   document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=e=>{if(e.target.closest("a"))return;const k=b.dataset.sel;if(k==="heart"||k==="soul"){sel=k;render();openD(k);return;}if(k==="body"){sel=null;render();return;}sel=sel===k?null:k;render();});
   document.querySelectorAll("[data-when]").forEach(b=>b.onclick=()=>{TM=b.dataset.when||null;render();syncURL();});
@@ -452,6 +453,6 @@ if(QS.get("item"))openT(QS.get("item"));
 if(QS.get("food"))openFood();
 if(QS.get("door")){try{S.door=QS.get("door");render();}catch(e){}}
 $("back").onclick=()=>{location.href="../scenes/?s=beauty";};
-const PAGE_V="202612071330";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612112230";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

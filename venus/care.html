@@ -60,9 +60,26 @@ td:first-child{font-weight:700;white-space:nowrap;padding-right:10px}
 tr:last-child td{border-bottom:0}
 .ogs{display:flex;align-items:center;gap:12px;background:#3A2A24;color:#FFE7C2;border-radius:16px;padding:12px 18px;margin:0 0 18px;text-decoration:none}.ogs[hidden]{display:none}.ogs b{font:700 17px "Songti TC",serif}.ogs span{font-size:14px;color:#E8CFA0;flex:1}.ogs u{text-decoration:none;font-size:20px}
 .foot{margin-top:22px;font-size:12.5px;color:#A0907F;text-align:center}
+/* 12/11：一頁視圖壓縮——不用捲 */
+.back{position:static;display:inline-block;background:#FFFBF6;color:#3A2A24;border:1px solid #E6D6C4;padding:6px 12px}
+.wrap{padding:calc(env(safe-area-inset-top) + 12px) 18px 14px}
+.top1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hd h1{font-size:26px}.hd{gap:10px}
+.lead{margin:6px 0 10px;font-size:13px;line-height:1.6}
+.ogs{padding:8px 14px;margin:0 0 10px}.ogs b{font-size:15px}.ogs span{font-size:13px}
+.cols{gap:14px}.side{gap:10px}
+.sh b{font-size:19px}.sh i{font-size:19px}.sh small{font-size:12px}
+.card{padding:11px 14px;border-radius:16px}
+.card h2{font-size:17px;margin-bottom:6px}
+.card .sub{font-size:12px;margin-bottom:6px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.step{padding:6px 9px;gap:7px}
+.step b{width:20px;height:20px;font-size:11.5px}
+.step div{font-size:13.5px;line-height:1.4}.step div small{font-size:11px}
+.ln{margin-top:7px;font-size:12.5px;padding:3px 10px}
+.foot{margin-top:10px;font-size:11.5px}
 </style></head><body>
-<a class="back" href="./?door=spa">← 維納斯的桌子</a>
-<div class="wrap">
+<div class="wrap"><a class="back" href="./?door=spa">← 維納斯的桌子</a>
   <div class="hd"><h1>保養管理</h1><span>🧴 保養廠・吃的＋擦的</span></div>
   <div class="lead">保養＝<b>養</b>，讓身體和皮膚本身變好；彩妝和穿搭是<b>修</b>，放在梳化間。妝前保濕用的是這裡的保養品，所以化妝流程的第一步就是「先做完早上保養」。</div>
 
@@ -116,5 +133,5 @@ tr:last-child td{border-bottom:0}
 // 彈性顯示：正顎恢復期（術前一週到術後兩個月）才出現
 (function(){const t=Date.now(),a=new Date("2026-12-10T00:00:00+08:00").getTime(),b=new Date("2027-02-17T00:00:00+08:00").getTime();if(t>=a&&t<b)document.getElementById("ogs").hidden=false;})();
 </script>
-<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612112340";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612112345";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

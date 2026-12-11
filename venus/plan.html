@@ -128,4 +128,5 @@ draw();
 addEventListener("storage",e=>{if(e.key===KEY){try{S=Object.assign(S,JSON.parse(e.newValue||"{}"));}catch(x){}}if(e.key===KEY||e.key==="origina.dream.v1")draw();});
 </script>
 <script src="../sync/origina-sync.js" data-app="vplan" data-folder="VenusPlan" data-keys="origina.venus.plan.v1,origina.dream.v1" data-pos="br" data-offset="18"></script>
+<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612112340";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

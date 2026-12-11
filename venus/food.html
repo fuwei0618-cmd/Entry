@@ -182,4 +182,5 @@ function calc(){const h=parseFloat($("kh").value),w=parseFloat($("kw").value),a=
 ["kh","kw","ka"].forEach(i=>$(i).addEventListener("input",calc));calc();})();
 if(window.top!==window.self)document.documentElement.classList.add("in-frame");
 </script>
+<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612112340";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

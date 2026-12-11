@@ -113,4 +113,5 @@ five();card("braid");card("base");
 addEventListener("storage",e=>{if(e.key===KEY){if(!R5)five();if(!T.braid)card("braid");if(!T.base)card("base");}});
 </script>
 <script src="../sync/origina-sync.js" data-app="style" data-folder="Style" data-keys="origina.venus.style.v1,origina.dream.v1" data-pos="br" data-offset="18"></script>
+<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612112340";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

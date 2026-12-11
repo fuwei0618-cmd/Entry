@@ -62,11 +62,7 @@ const TABS=[
    {n:"地圖",src:"../mission/#me",go:w=>ev(w,'tab="me";meView="map";render()')},
    {n:"鈴",src:"../mission/#bell",go:w=>ev(w,'tab="bell";render()')}]},
  {k:"bel",n:"信念",d:"迪爾茨：信念與價值　｜　馬斯洛：尊重・愛與歸屬",subs:[
-   {n:"起床",src:"../bedside/#morning"},
-   {n:"世界版",src:"../bedside/?open=queen#me"},
-   {n:"Vocal",src:"../bedside/#vocal"},
-   {n:"睡前",src:"../bedside/#night"},
-   {n:"抽屜",src:"../bedside/#all"},
+   {n:"床頭",src:"../bedside/"},
    {n:"SHIHgood",src:"../shihgood/"}]},
  {k:"act",n:"行動",d:"迪爾茨：能力・行為　｜　馬斯洛：每天照顧好自己",subs:[
    {n:"總覽",src:"../overview/"},
@@ -114,6 +110,6 @@ $("qbtn").onclick=()=>modal(`<h3>這四頁怎麼讀</h3>
 <p>地基不穩，就先補地基，不要硬往上爬。</p>
 <table><tr><th>分頁</th><th>迪爾茨</th><th>馬斯洛</th></tr><tr><td>身份</td><td>使命・身份</td><td>自我實現</td></tr><tr><td>信念</td><td>信念與價值</td><td>尊重・愛與歸屬</td></tr><tr><td>行動</td><td>能力・行為</td><td>每天照顧好自己</td></tr><tr><td>地基</td><td>環境</td><td>生理・安全</td></tr></table>`);
 draw();go();
-const PAGE_V="202612112230";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612112310";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

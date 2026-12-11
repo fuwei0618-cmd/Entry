@@ -516,7 +516,7 @@ function editDT(j){const DT=dayT(),T=DT[j],W=DR().week||{};
 /* 12/6：維納斯五年計畫（穿搭・飲食・運動）。這裡只看五年，排法在 venus/plan.html */
 function nVenus5(){const G=DR().crewGoals||{};let P={};try{P=JSON.parse(localStorage.getItem("origina.venus.plan.v1")||"null")||{};}catch(e){}
   const v=(a,i,d)=>(a&&a[i])||d;
-  const L=[["💄 穿搭",v(G.venus,0,"自己的風格：軟軟的性感、100 組寫真")],["🍚 飲食",v(P.eat,0,"吃得穩：身體輕、頭髮多、皮膚亮")],["🏋️ 運動",v(G.fox,0,"皮拉提斯上到老")]];
+  const L=[["💄 穿搭",v(G.venus,0,"自己的風格：軟軟的性感、100 組寫真")],["🍚 飲食",v(P.eat,0,"吃完總是輕盈、有精神")],["🏋️ 運動",v(G.fox,0,"皮拉提斯上到老")]];
   return `<div class="nh"><b>維納斯五年：穿搭・飲食・運動</b><a class="nhh" href="../venus/plan.html" style="color:#8E2B2B;font-weight:600;text-decoration:none">打開五年計畫 ›</a></div><div class="ngl">${L.map(([n,t])=>`<div class="ngc" style="--c:${CRC.venus}"><b>${n}</b><p>${esc(t)}</p></div>`).join("")}</div>`;}
 function week(){$("tgb").innerHTML=`<button class="lsw${D.luckyOn?" on":""}" data-lsw>🐶 Lucky</button><button class="lsw${D.sportOn?" on":""}" data-ssw>🏋️ 術後運動</button>`;const box=$("wkbox");box.dataset.n=0;
   const P=D.per;let h="";

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F0E6">
+<title>找對的人・不痛</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+/* 12/11：維納斯第 1 級「不痛」的專頁。一個月去一次物理治療，帶回家練；每次用三個問題打分，每月記三個數字 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#F6F0E6;color:#3A2F27;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2{font-family:"Songti TC","Noto Serif TC",serif;font-weight:700}
+.wrap{max-width:1200px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 40px}
+.back{display:inline-block;text-decoration:none;color:#3A2F27;border:1px solid #E6DCCD;background:#FFFCF6;border-radius:999px;padding:6px 12px;font-size:13px}
+.in-frame .back{display:none}
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:8px 0 12px}.top h1{margin:0;font-size:28px}.top span{color:#8A7B6C;font-size:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:#FFFCF6;border:1px solid #E6DCCD;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:19px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card h2 em{font:600 12px "PingFang TC",sans-serif;font-style:normal;color:#8A5A20;background:#FFF1DC;border-radius:999px;padding:2px 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14.5px;margin:4px 0}
+.tel{display:inline-block;background:#8E2B2B;color:#fff;text-decoration:none;border-radius:999px;padding:7px 16px;font-weight:600}
+.say{background:#FBE9E6;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.6;margin:8px 0}
+.say b{display:block;font-size:12px;color:#8E2B2B;margin-bottom:2px}
+ul{margin:6px 0;padding-left:20px;font-size:14px;line-height:1.75}
+.q{display:flex;flex-direction:column;gap:6px}
+.q div{background:#F3EADC;border-radius:10px;padding:7px 12px;font-size:14px;line-height:1.5}.q b{color:#8E2B2B;margin-right:6px}
+.v{border-top:1px dashed #E6DCCD;padding:8px 0;display:grid;grid-template-columns:86px 1fr auto;gap:8px;align-items:center;font-size:14px}
+.v small{color:#8A7B6C}.v .s{display:flex;gap:3px}.v .s i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#EFE6D8;color:#B5A898}.v .s i.y{background:#7E8E5E;color:#fff}
+.v .k{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}.k.keep{background:#7E8E5E;color:#fff}.k.next{background:#EFE6D8;color:#8A7B6C}
+.add{width:100%;border:1px dashed #D8C3AC;background:transparent;border-radius:10px;padding:7px;color:#8A7B6C;margin-top:6px}
+.m{display:grid;grid-template-columns:70px repeat(3,1fr) auto;gap:6px;align-items:center;font-size:13.5px;border-top:1px dashed #E6DCCD;padding:6px 0}
+.m.h{font-size:12px;color:#8A7B6C;border:0}
+.m b.p{font:700 18px "Songti TC",serif}
+.del{border:0;background:transparent;color:#C2B5A5}
+.note{font-size:12.5px;color:#8A5A20;background:#FFF1DC;border-radius:10px;padding:8px 12px;line-height:1.6}
+#pp{position:fixed;inset:0;background:rgba(40,30,20,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}#pp[hidden]{display:none}
+.ppb{background:#FFFCF6;border-radius:16px;width:100%;max-width:420px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.ppb b.t{font:700 19px "Songti TC",serif}
+.ppb label{font-size:13px;color:#8A7B6C;display:flex;flex-direction:column;gap:3px}
+.ppb label.c{flex-direction:row;align-items:flex-start;gap:8px;color:#3A2F27;font-size:14px;line-height:1.5}
+.ppb input[type=text],.ppb input[type=date],.ppb input[type=month],.ppb input[type=number],.ppb textarea{font:inherit;font-size:15px;border:1px solid #E6DCCD;border-radius:8px;padding:7px 10px;background:#fff}
+.ppa{display:flex;gap:8px;justify-content:flex-end}.ppa button{border:1px solid #E6DCCD;background:#fff;border-radius:999px;padding:6px 16px}.ppa .ok{background:#3A2F27;color:#fff;border-color:#3A2F27}
+</style></head><body>
+<div class="wrap">
+  <a class="back" href="plan.html">← 五年計畫</a>
+  <div class="top"><h1>找對的人・不痛</h1><span>維納斯第 1 級｜一個月去一次，回家自己練</span></div>
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h2>唯心運動物理治療所<em>想試的這家</em></h2>
+        <div class="row">桃園區文康街 113 號 1 樓</div>
+        <div class="row"><a class="tel" href="tel:033338213">📞 03-3338213</a></div>
+        <div class="say"><b>預約時這樣說</b>「我想一個月來一次，請幫我評估，教我回家自己練的動作。我肩頸、下背會痛，膝蓋超伸。」</div>
+        <ul>
+          <li>先問：第一次要不要帶醫師的診斷證明或照會單？要的話，去健保復健科拍 X 光、請醫師開單</li>
+          <li>帶去：痛的地方寫在手機裡、上次的 X 光或報告（有的話）、穿好動的衣服</li>
+          <li>現場：請治療師讓你把回家要做的動作<b>錄下來</b></li>
+          <li>時間：正顎的醫師說可以運動之後再去</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>每次去完問自己三題<em>兩題「有」就留下</em></h2>
+        <div class="q">
+          <div><b>1</b>有沒有講清楚我<b style="margin:0">為什麼</b>痛，我聽得懂、覺得對？</div>
+          <div><b>2</b>有沒有<b style="margin:0">帶我動</b>，當場確認我做對，教我回家做哪幾個？</div>
+          <div><b>3</b>有沒有一個<b style="margin:0">看得到的變化</b>，或一個我能自己測的動作？</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>試過的人</h2>
+        <div id="visits"></div>
+        <button class="add" id="vadd">＋ 去完一次，打分數</button>
+      </div>
+      <div class="card">
+        <h2>每月三個數字<em>像看血塊長出來一樣</em></h2>
+        <div class="m h"><span>月份</span><span>痛（0～10）</span><span>側面照</span><span>固定動作</span><span></span></div>
+        <div id="months"></div>
+        <button class="add" id="madd">＋ 記這個月</button>
+        <div class="note" style="margin-top:8px">固定動作挑一個就好，每月都做同一個，例如雙手往上舉能不能貼耳、站著往前彎能碰到哪。側面照每次同一個位置、同一個姿勢拍。</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const K="origina.venus.rehab.v1",$=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S={visits:[{d:"",who:"儀嘉物理治療所",q:[0,0,0],note:"院長評估讓人懷疑，治療師很菜，沒教回家運動"},{d:"",who:"重訓教練",q:[0,0,0],note:""},{d:"",who:"美式整復",q:[0,0,0],note:""}],months:[]};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"null")||{});}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function draw(){
+  $("visits").innerHTML=S.visits.map((v,i)=>{const n=v.q.filter(Boolean).length;return `<div class="v" data-v="${i}"><small>${esc(v.d||"之前")}</small><div>${esc(v.who)}${v.note?`<br><small>${esc(v.note)}</small>`:""}</div><div style="display:flex;gap:6px;align-items:center"><span class="s">${v.q.map(x=>`<i class="${x?"y":""}">${x?"✓":"·"}</i>`).join("")}</span><span class="k ${n>=2?"keep":"next"}">${n>=2?"留下":"換下一個"}</span></div></div>`;}).join("");
+  $("months").innerHTML=S.months.map((m,i)=>`<div class="m"><span>${esc(m.m)}</span><b class="p">${esc(m.pain)}</b><span>${m.photo?"拍了 ✓":"—"}</span><span>${esc(m.move)||"—"}</span><button class="del" data-md="${i}">✕</button></div>`).join("")||`<div style="font-size:13px;color:#8A7B6C;padding:6px 0">還沒有，開始去的那個月記第一筆</div>`;
+  document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>editVisit(+b.dataset.v));
+  document.querySelectorAll("[data-md]").forEach(b=>b.onclick=()=>{S.months.splice(+b.dataset.md,1);save();draw();});}
+const QS=["講清楚為什麼痛","帶我動、教回家動作","看得到的變化"];
+function editVisit(i){const v=i==null?{d:today(),who:"唯心運動物理治療所",q:[0,0,0],note:""}:S.visits[i];
+  pop(i==null?"去完一次":"改這一筆",`<label>日期<input type="date" id="vd" value="${esc(v.d)}"></label><label>哪裡、哪位<input type="text" id="vw" value="${esc(v.who)}"></label>${QS.map((q,j)=>`<label class="c"><input type="checkbox" data-q="${j}"${v.q[j]?" checked":""}>${j+1}. ${q}</label>`).join("")}<label>回家要練的、感覺<textarea id="vn" rows="3">${esc(v.note)}</textarea></label>${i!=null?`<button id="vx" style="align-self:flex-start;border:0;background:transparent;color:#B5546F">刪掉這筆</button>`:""}`,o=>{
+    const nv={d:o.querySelector("#vd").value,who:o.querySelector("#vw").value.trim()||"沒寫",q:[0,1,2].map(j=>o.querySelector(`[data-q="${j}"]`).checked?1:0),note:o.querySelector("#vn").value.trim()};
+    if(i==null)S.visits.push(nv);else S.visits[i]=nv;save();draw();});
+  const x=document.getElementById("vx");if(x)x.onclick=()=>{S.visits.splice(i,1);save();$("pp").hidden=true;draw();};}
+$("vadd").onclick=()=>editVisit(null);
+$("madd").onclick=()=>pop("記這個月",`<label>月份<input type="month" id="mm" value="${today().slice(0,7)}"></label><label>痛的分數（0 不痛～10 最痛）<input type="number" id="mp" min="0" max="10" value="5"></label><label class="c"><input type="checkbox" id="mf">拍了側面照</label><label>固定動作做到哪<input type="text" id="mv" placeholder="例如 手舉高離耳朵兩指"></label>`,o=>{S.months.push({m:o.querySelector("#mm").value,pain:o.querySelector("#mp").value,photo:o.querySelector("#mf").checked,move:o.querySelector("#mv").value.trim()});S.months.sort((a,b)=>a.m<b.m?-1:1);save();draw();});
+function pop(t,body,ok){let o=$("pp");if(!o){o=document.createElement("div");o.id="pp";document.body.appendChild(o);}
+  o.innerHTML=`<div class="ppb"><b class="t">${t}</b>${body}<div class="ppa"><button data-x>取消</button><button class="ok" data-ok>好</button></div></div>`;o.hidden=false;
+  o.onclick=e=>{if(e.target===o||e.target.closest("[data-x]")){o.hidden=true;return;}if(e.target.closest("[data-ok]")){ok(o);o.hidden=true;}};}
+if(window.top!==window.self)document.documentElement.classList.add("in-frame");
+draw();
+</script>
+<script src="../sync/origina-sync.js" data-app="rehab" data-folder="Rehab" data-keys="origina.venus.rehab.v1" data-pos="br" data-offset="18"></script>
+</body></html>

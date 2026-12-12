@@ -54,6 +54,17 @@ button{font:inherit;cursor:pointer;color:inherit}
 .ppb textarea{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);width:100%}
 .ppa{display:flex;gap:8px;justify-content:flex-end}.ppa button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px}.ppa .ok{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}.ppa .rs{margin-right:auto;color:var(--muted)}
 #ut{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3A2A24;color:#FFF6EC;border-radius:999px;padding:8px 10px 8px 16px;display:flex;gap:10px;align-items:center;font-size:14px;z-index:30}#ut[hidden]{display:none}#ut button{border:0;background:#FFF6EC;color:#3A2A24;border-radius:999px;padding:4px 12px}
+/* 12/12：一頁視圖壓縮 */
+.wrap{padding:calc(env(safe-area-inset-top) + 8px) 12px 10px}
+.top{margin:4px 0 2px}.top h1{font-size:22px}.top span{font-size:12.5px}.cd{padding:3px 12px;font-size:12.5px}
+.lead{display:none}
+.vl{padding:6px 10px;margin-bottom:8px}.vlh{margin-bottom:5px}.vlh b{font-size:15px}.vlh span{font-size:11.5px}
+.v{padding:5px 8px;gap:1px}.v b{font-size:14px}.v small{font-size:11px;line-height:1.35}.v i{width:18px;height:18px;font-size:10.5px}.v u{font-size:10.5px}.v em{top:5px;right:6px;font-size:10px}
+.grid{gap:4px}.gh{padding:3px 2px;font-size:11px}.gh b{font-size:12px}
+.lane{padding:6px 8px}.lane b{font-size:15px}.lane .g{font-size:11.5px;margin-top:2px}.lane .g small{font-size:10px}.lane a{margin-top:4px;font-size:11px;padding:2px 8px}
+.cell{min-height:0;padding:5px 7px;font-size:11.5px;line-height:1.45;border-radius:9px}
+.sec{margin-top:8px;gap:8px}.box{padding:6px 10px;border-top-width:4px}.box h3{font-size:14px;margin-bottom:2px}.box p{margin:1px 0;font-size:12px;line-height:1.45}.box p i{width:40px;font-size:11px}
+.note{margin-top:6px;font-size:10.5px;line-height:1.5}
 </style></head><body>
 <div class="wrap">
   <a class="back" href="./">← 維納斯的桌子</a> <a class="back" href="rings.html" style="color:#8E2B2B;font-weight:600">維納斯年輪 ›</a>
@@ -90,7 +101,7 @@ const PH=[
 /* 三條線：crew＝日晷裡對應的工具人（目標存那裡）；飲食沒有工具人，目標存在這頁 */
 const LANES=[
  {k:"wear",n:"穿搭",ic:"💄",c:"#B5546F",crew:"venus",link:["穿搭管理 ›","style.html"]},
- {k:"eat",n:"飲食",ic:"🍚",c:"#6E8B5E",crew:null,link:["保養管理・吃的 ›","care.html"]},
+ {k:"eat",n:"飲食",ic:"🍚",c:"#6E8B5E",crew:null,link:["飲食管理 ›","food.html"]},
  {k:"move",n:"運動",ic:"🏋️",c:"#8E6C3A",crew:"fox",link:["運動管理 ›","https://fuwei0618-cmd.github.io/Gym/"]}];
 const DEF={
  wear:{pre:"衣櫥照四季×場合分好\n選好這個月要練的編髮",heal:"在家練編髮、整理組合庫\n不買新衣服",y27a:"四季標準週定案\n打扮五分鐘每天做\n第一組寫真",y27b:"換季只補缺的\n寫真累計 10 組",y28:"軟軟的性感穩下來\n寫真累計 30 組",y30:"夢幻清單的髮型（浪漫大波浪）\n寫真累計 75 組",y31:"自己的風格\n100 組寫真"},
@@ -128,5 +139,5 @@ draw();
 addEventListener("storage",e=>{if(e.key===KEY){try{S=Object.assign(S,JSON.parse(e.newValue||"{}"));}catch(x){}}if(e.key===KEY||e.key==="origina.dream.v1")draw();});
 </script>
 <script src="../sync/origina-sync.js" data-app="vplan" data-folder="VenusPlan" data-keys="origina.venus.plan.v1,origina.dream.v1" data-pos="br" data-offset="18"></script>
-<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612112340";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612121010";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

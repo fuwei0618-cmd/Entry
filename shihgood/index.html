@@ -61,6 +61,12 @@ html.inframe body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;o
 .fbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .fbar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;cursor:pointer;color:var(--ink)}
 .fbar small{font-size:12px;color:var(--mute);align-self:center}
+.fbar button.on{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
+.gnote{max-width:1100px;margin:0 auto 10px;font-size:13px;color:var(--mute)}
+.gp{columns:2 420px;column-gap:16px;max-width:1100px;margin:0 auto}
+.gs{break-inside:avoid;margin:0 0 16px;display:inline-block;width:100%}
+.gs h3{font-size:16px;margin:0 0 8px;display:flex;align-items:baseline;gap:8px}.gs h3 small{font-size:12px;color:var(--mute);font-weight:400}
+.vw{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -81,10 +87,19 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const WHO=[["dad","爸爸","#5E7A55"],["mom","媽媽","#B5546F"],["bro","哥哥","#A08C72"]];
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
 if(!D||!Array.isArray(D.items))D={items:[]};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}};
+/* 12/12：同步改成「合併」——兩邊的則數合在一起，刪掉的記在 del，不再整份覆蓋（之前用連結加的會被雲端舊資料蓋掉） */
+D.del=D.del||{};
+const META="origina-sync-meta:shihgood";
+let syncDirty=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));const m=JSON.parse(localStorage.getItem(META)||"{}");m.dirty=true;m.localAt=Date.now();localStorage.setItem(META,JSON.stringify(m));}catch(e){}syncDirty&&syncDirty();};
+function merge(a,b){const del={...(a.del||{})};Object.entries((b&&b.del)||{}).forEach(([k,t])=>{if(!del[k]||del[k]<t)del[k]=t;});
+  const by={};[...(a.items||[]),...((b&&b.items)||[])].forEach(i=>{const o=by[i.id];if(!o||(i.at||0)>(o.at||0))by[i.id]=i;});
+  const seen=new Set(),items=[];Object.values(by).forEach(i=>{if(del[i.id]&&del[i.id]>=(i.at||0))return;const sig=i.who+"|"+i.text;if(seen.has(sig))return;seen.add(sig);items.push(i);});
+  const order=new Map((a.items||[]).map((i,n)=>[i.id,n]));items.sort((x,y)=>(order.has(x.id)?order.get(x.id):1e9)-(order.has(y.id)?order.get(y.id):1e9));
+  return {...a,items,del};}
 /* 從私人連結帶進來的內容（#add=…），只加一次，加完把網址清掉 */
 function importAdd(str){const m=/#add=([A-Za-z0-9_-]+)/.exec(str||"");if(!m)return false;try{const b=atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));const L=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));let n=0;
-  L.forEach(x=>{if(!D.items.some(i=>i.who===x.who&&i.text===x.text)){D.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),who:x.who,age:x.age||"",text:x.text});n++;}});save();setTimeout(()=>toast(`放進了 ${n} 則`),300);}catch(e){return false;}return true;}
+  L.forEach(x=>{if(!D.items.some(i=>i.who===x.who&&i.text===x.text)){D.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),who:x.who,age:x.age||"",text:x.text,at:Date.now()});n++;}});save();setTimeout(()=>toast(`放進了 ${n} 則`),300);}catch(e){return false;}return true;}
 if(importAdd(location.hash))history.replaceState(null,"",location.pathname+location.search);
 /* 時間線：照年紀排，每一則配一個小場景 */
 const RANK=[[/小時候|幼/,0],[/小學低|小一|小二/,1],[/小三|小四/,2],[/小五|小六|小學|國小國中/,3],[/國中或高中/,4.5],[/國中/,4],[/高中/,5],[/大學畢業|畢業/,7],[/大學/,6],[/出社會|工作|上班/,8],[/現在|最近|今年/,9]];
@@ -96,25 +111,49 @@ function tlHTML(){const L=D.items.slice().sort((a,b)=>rank(a.age)-rank(b.age));i
   L.forEach(i=>{const st=i.age||"其他";if(st!==last){h+=`<div class="tst"><span>${esc(st)}</span></div>`;last=st;}const w=WHO.find(x=>x[0]===i.who)||WHO[0];
     h+=`<div class="tc it" data-id="${i.id}" style="--c:${w[2]}"><div class="sc">${scene(i.text)}</div><div class="tb"><small>${w[1]}</small><div class="tx">${tx(i.text)}</div></div></div>`;});
   return `<div class="tl">${h}</div><div class="tadd">${WHO.map(([k,n])=>`<button class="add" data-add="${k}">＋ ${n}</button>`).join("")}</div>`;}
+
+/* 甲：照場景分；乙：照他們給了我什麼分（自動猜，編輯時可以改） */
+const SCG=[["上學・學習",/私立|國中|學校|數學|教具|鋼琴|美術|畫|雜誌|補習|功課|考試|老師/],["禮物・東西",/生日|禮物|相機|拍照|熊貓|背包|娃娃|買/],["旅行・出門",/遊學|美國|出國|三個月|旅行|車|載|出去玩/],["身體・生病",/牙|生病|醫院|看醫生|發燒|手術|照顧/],["吃飯・家裡",/煮|飯|吃|家裡|房間/],["哭的時候",/眼淚|哭|掉淚|難過/]];
+const sceneG=t=>(SCG.find(([,re])=>re.test(t))||["其他"])[0];
+const KINDS=["錢和資源","陪伴","保護","教會我的事","放手讓我做"];
+const KRE=[["放手讓我做",/讓我|放手|支持|自己決定|休學|同意|答應|尊重/],["錢和資源",/買|錢|學費|私立|鋼琴|相機|出國|遊學|補習|牙套|付|禮物/],["保護",/保護|擋|生病|醫院|照顧|接送|載|安全|擔心|手術/],["教會我的事",/教|學會|告訴我|說過|道理|數學|教具/]];
+const guessK=t=>(KRE.find(([,re])=>re.test(t))||["陪伴"])[0];
+const kindOf=i=>i.kind||guessK(i.text);
+function card(i){const w=WHO.find(x=>x[0]===i.who)||WHO[0];return `<div class="tc it" data-id="${i.id}" style="--c:${w[2]}"><div class="sc">${scene(i.text)}</div><div class="tb"><small>${w[1]}${i.age?`・${esc(i.age)}`:""}</small><div class="tx">${tx(i.text)}</div></div></div>`;}
+function groupHTML(names,fn,note){const L=D.items.slice().sort((a,b)=>rank(a.age)-rank(b.age));if(!L.length)return `<div class="empty">還沒寫</div>`;
+  const all=[...names,...new Set(L.map(fn).filter(n=>!names.includes(n)))];
+  return `<p class="gnote">${note}</p><div class="gp">`+all.map(n=>{const G=L.filter(i=>fn(i)===n);if(!G.length)return "";return `<section class="gs"><h3>${esc(n)}<small>${G.length} 則</small></h3>${G.map(card).join("")}</section>`;}).join("")+`</div><div class="tadd" style="padding-left:0">${WHO.map(([k,n])=>`<button class="add" data-add="${k}">＋ ${n}</button>`).join("")}</div>`;}
 function render(){D.view=D.view||"tl";
-  $("vw").innerHTML=[["tl","時間線"],["col","三欄"]].map(([k,n])=>`<button data-vw="${k}" aria-pressed="${D.view===k}">${n}</button>`).join("")+`<button class="paste" data-paste>貼上連結加入</button>`;
+  $("vw").innerHTML=[["tl","時間線"],["col","三欄"],["sc","場景"],["kd","給了我什麼"]].map(([k,n])=>`<button data-vw="${k}" aria-pressed="${D.view===k}">${n}</button>`).join("")+`<button class="paste" data-paste>貼上連結加入</button>`;
   if(D.view==="tl"){$("cols").className="";$("cols").innerHTML=tlHTML();return;}
+  if(D.view==="sc"){$("cols").className="";$("cols").innerHTML=groupHTML(SCG.map(x=>x[0]).concat("其他"),i=>sceneG(i.text),"照發生的場景自動分，不用標。");return;}
+  if(D.view==="kd"){$("cols").className="";$("cols").innerHTML=groupHTML(KINDS,kindOf,"先自動猜，猜錯就點那一則，在下面選對的那一種。");return;}
   $("cols").className="cols";
   $("cols").innerHTML=WHO.map(([k,n,c])=>{const L=D.items.filter(i=>i.who===k);
     return `<section class="col" style="--c:${c}"><h2>${n}<small>${L.length?L.length+" 則":""}</small></h2>${L.length?L.map(i=>`<div class="it" data-id="${i.id}"><span class="age">${esc(i.age)}</span><span class="tx">${tx(i.text)}</span></div>`).join(""):`<div class="empty">還沒寫</div>`}<button class="add" data-add="${k}">＋ 想到一件</button></section>`;}).join("");}
 function edit(it,who){const isNew=!it;it=it||{who,age:"",text:""};const P=$("pp");
-  P.innerHTML=`<div class="box"><b>${WHO.find(w=>w[0]===it.who)[1]}</b><label>那時候（可空白，例如 小時候、小五、高中）<input id="ea" value="${esc(it.age)}"></label><label>想到的事<textarea id="et">${esc(it.text)}</textarea></label><div class="fbar"><button data-fold>收起選起來的字</button><button data-foldall>整段收起</button><button data-unfold>全部攤開</button><small>先在上面選一段字，再按「收起」</small></div><div class="acts">${isNew?"":'<button class="del" data-x>刪掉</button>'}<span class="sp"></span><button data-c>取消</button><button class="ok" data-s>好</button></div></div>`;P.hidden=false;setTimeout(()=>$("et").focus(),30);
+  P.innerHTML=`<div class="box"><b>${WHO.find(w=>w[0]===it.who)[1]}</b><label>那時候（可空白，例如 小時候、小五、高中）<input id="ea" value="${esc(it.age)}"></label><label>想到的事<textarea id="et">${esc(it.text)}</textarea></label><div class="fbar"><button data-fold>收起選起來的字</button><button data-foldall>整段收起</button><button data-unfold>全部攤開</button><small>先在上面選一段字，再按「收起」</small></div><label>給了我什麼${it.kind?"":"（現在是自動猜的："+guessK(it.text||"")+"）"}</label><div class="fbar">${KINDS.map(k=>`<button data-kind="${k}" class="${it.kind===k?"on":""}">${k}</button>`).join("")}</div><div class="acts">${isNew?"":'<button class="del" data-x>刪掉</button>'}<span class="sp"></span><button data-c>取消</button><button class="ok" data-s>好</button></div></div>`;P.hidden=false;setTimeout(()=>$("et").focus(),30);
   P.onclick=e=>{if(e.target===P||e.target.closest("[data-c]")){P.hidden=true;return;}
-    if(e.target.closest("[data-s]")){const t=$("et").value.trim();if(!t){P.hidden=true;return;}it.age=$("ea").value.trim();it.text=t;if(isNew){it.id=Date.now().toString(36);D.items.push(it);}save();render();P.hidden=true;return;}
+    if(e.target.closest("[data-s]")){const t=$("et").value.trim();if(!t){P.hidden=true;return;}it.age=$("ea").value.trim();it.text=t;it.at=Date.now();const kd=P.querySelector("[data-kind].on");if(kd)it.kind=kd.dataset.kind;else delete it.kind;if(isNew){it.id=Date.now().toString(36);D.items.push(it);}save();render();P.hidden=true;return;}
+    {const kb=e.target.closest("[data-kind]");if(kb){const was=kb.classList.contains("on");P.querySelectorAll("[data-kind]").forEach(b=>b.classList.remove("on"));if(!was)kb.classList.add("on");return;}}
     {const ta=$("et"),v=ta.value;
      if(e.target.closest("[data-fold]")){const a=ta.selectionStart,b=ta.selectionEnd;if(a===b){toast("先選一段字");return;}ta.value=v.slice(0,a)+"〔〔"+v.slice(a,b)+"〕〕"+v.slice(b);ta.focus();return;}
      if(e.target.closest("[data-foldall]")){const t=v.replace(/〔〔|〕〕/g,"").trim();if(t)ta.value="〔〔"+t+"〕〕";return;}
      if(e.target.closest("[data-unfold]")){ta.value=v.replace(/〔〔|〕〕/g,"");return;}}
-    if(e.target.closest("[data-x]")){const k=D.items.indexOf(it);D.items.splice(k,1);save();render();P.hidden=true;toast("刪掉了一則",()=>{D.items.splice(k,0,it);save();render();});}};}
+    if(e.target.closest("[data-x]")){const k=D.items.indexOf(it);D.items.splice(k,1);D.del[it.id]=Date.now();save();render();P.hidden=true;toast("刪掉了一則",()=>{delete D.del[it.id];it.at=Date.now();D.items.splice(k,0,it);save();render();});}};}
 document.addEventListener("click",e=>{const fd=e.target.closest("[data-fd]");if(fd){e.stopPropagation();const w=fd.parentElement;w.classList.toggle("open");fd.textContent=w.classList.contains("open")?"收起":"⋯ 收起來的";return;}if(e.target.closest("[data-paste]")){const v=prompt("把連結整條貼在這裡：");if(v){if(importAdd(v.trim()))render();else toast("這條連結看不懂，再複製一次試試");}return;}const v=e.target.closest("[data-vw]");if(v){D.view=v.dataset.vw;save();render();return;}const a=e.target.closest("[data-add]");if(a){edit(null,a.dataset.add);return;}const i=e.target.closest(".it");if(i)edit(D.items.find(x=>x.id===i.dataset.id));});
 function toast(m,undo){const t=$("toast");t.innerHTML=`<span>${esc(m)}</span>${undo?"<button>復原</button>":""}`;t.hidden=false;if(undo)t.querySelector("button").onclick=()=>{undo();t.hidden=true;};clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6000);}
 render();
+const PAGE_V="202612130000";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
-<script src="../sync/origina-sync.js" data-app="shihgood" data-folder="SHIHgood" data-keys="origina.shihgood" data-pos="br" data-offset="18"></script>
+<script src="../sync/origina-sync.js"></script>
+<script>
+OriginaSync.init({app:"shihgood",folder:"SHIHgood",pos:"br",offset:18,adapter:{
+  export(){return {[KEY]:JSON.stringify(D)};},
+  import(o){let r=null;try{r=JSON.parse(o[KEY]||"null");}catch(e){}if(!r)return false;const before=JSON.stringify(D.items),m=merge(D,r);D=m;try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}render();
+    if(JSON.stringify(D.items)!==JSON.stringify(r.items||[])||JSON.stringify(D.del)!==JSON.stringify(r.del||{}))setTimeout(()=>OriginaSync.markDirty(),600);return false;},
+  watch(cb){syncDirty=cb;}}});
+window.addEventListener("storage",e=>{if(e.key===KEY){try{D=merge(D,JSON.parse(e.newValue));render();}catch(x){}}});
+</script>
 </body>
 </html>

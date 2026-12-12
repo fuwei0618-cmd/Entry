@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F3EADF">
+<title>維納斯年輪</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+/* 12/12：維納斯年輪，照 Cathay 年輪的架構（列＝事情，欄＝月份，格子＝狀態＋短字＋細節，最下面一列「這個時候的我」）。種子資料對過 Google 日曆（Goddess、WorkOut、2Life） */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#F3EADF;color:#3A2A24;font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+.pg{padding:calc(env(safe-area-inset-top) + 10px) 12px 14px;max-width:1500px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.back{border:1px solid #E6D6C4;background:#FFFBF6;color:#3A2A24;border-radius:999px;padding:5px 12px;font-size:13px;text-decoration:none}
+.in-frame .back{display:none}
+.top h1{margin:0;font:700 22px "Songti TC","Noto Serif TC",serif;letter-spacing:.06em}
+.leg{display:flex;gap:5px}.leg span{font-size:11.5px;border-radius:999px;padding:2px 10px}
+.hint{font-size:11.5px;color:#9A8670}
+.sp{flex:1}
+.lk{font-size:12.5px;color:#8E2B2B;font-weight:600;text-decoration:none;border:1px solid #EBD3C0;background:#FFF4E8;border-radius:999px;padding:4px 11px}
+.wrap{overflow-x:auto;background:#FFFBF6;border-radius:14px;padding:6px;box-shadow:0 3px 12px rgba(60,40,20,.06)}
+.grid{display:grid;grid-template-columns:minmax(104px,.9fr) repeat(var(--n),minmax(84px,1fr));gap:3px 4px;min-width:calc(110px + var(--n)*88px)}
+.h{border:0;background:none;padding:3px 2px;text-align:center;font-size:12px;color:#8A6E4B;border-radius:8px}
+.h b{color:#3A2A24}.h.now{background:#3A2A24;color:#E8CFA0}.h.now b{color:#FFFBF6}
+.g{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#8A6E4B;padding:5px 4px 1px;border-top:1px solid #EFE3D3}
+.g button{border:1px dashed #D8C3AC;background:none;border-radius:50%;width:18px;height:18px;font-size:11px;line-height:1;padding:0;color:#A0907F}
+.n{border:0;background:#FFFBF6;text-align:left;font-size:13px;font-weight:600;padding:2px 5px;position:sticky;left:0;z-index:1;display:flex;align-items:center}
+.c{position:relative;border:0;border-radius:7px;min-height:30px;padding:2px 4px;font-size:12px;font-weight:600;line-height:1.25;text-align:center}
+.c.now{outline:2px solid #3A2A24;outline-offset:-2px}
+.c i{position:absolute;top:3px;right:4px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.5}
+.s-done{background:#DDE8D6;color:#3E5432}.s-doing{background:#F2E8CC;color:#7A5B14}.s-stuck{background:#F3DCD7;color:#9A3A2E}.s-todo{background:#ECEBE6;color:#6B6D63;box-shadow:inset 0 0 0 1px #E0DBD2}.s-empty{background:transparent;border:1px dashed #E6DACB}
+.mood{background:#F4ECF6;color:#6A4A78;font-weight:500;font-size:11.5px}.mood:empty{background:transparent;border:1px dashed #E6DACB}
+.src{font-size:11px;color:#A0907F;margin-top:6px}
+#pp{position:fixed;inset:0;background:rgba(40,30,20,.38);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}#pp[hidden]{display:none}
+.ppb{background:#FFFBF6;border-radius:16px;width:100%;max-width:440px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.ppb b.t{font:700 18px "Songti TC",serif}
+.ppb label{font-size:12.5px;color:#8A6E4B;display:flex;flex-direction:column;gap:3px}
+.ppb input,.ppb textarea{font:inherit;font-size:15px;border:1px solid #E6D6C4;border-radius:9px;padding:7px 10px;background:#fff;color:#3A2A24}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pick .c{min-height:36px;font-size:13px}.pick .c.sel{outline:2.5px solid #3A2A24;outline-offset:-2.5px}
+.ppa{display:flex;gap:8px;justify-content:flex-end}.ppa button{border:1px solid #E6D6C4;background:#fff;border-radius:999px;padding:6px 16px}.ppa .ok{background:#3A2A24;color:#fff;border-color:#3A2A24}.ppa .del{margin-right:auto;color:#B5546F;border-color:#F0D4DC}
+</style></head><body>
+<div class="pg">
+  <div class="top">
+    <a class="back" href="./">←</a><h1>維納斯年輪</h1>
+    <div class="leg"><span class="s-done">完成</span><span class="s-doing">進行中</span><span class="s-stuck">卡住</span><span class="s-todo">還沒開始</span></div>
+    <span class="hint">點格子改；有小點＝有細節</span><span class="sp"></span>
+    <a class="lk" href="plan.html">五年計畫 ›</a><a class="lk" href="../ladder/">我的五級 ›</a>
+  </div>
+  <div class="wrap"><div class="grid" id="grid"></div></div>
+  <div class="src">一開始的內容是照 Google 日曆（Goddess、WorkOut、2Life）排的，日期都寫在細節裡；之後改在這裡就好。</div>
+</div>
+<script>
+const K="origina.venus.rings.v1",$=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ST={done:["完成","s-done"],doing:["進行中","s-doing"],stuck:["卡住","s-stuck"],todo:["還沒開始","s-todo"]};
+const SEED={"v": 1, "cols": [{"k": "c0102", "l": "1–2 月", "from": "2026-01-01", "to": "2026-02-28"}, {"k": "c03", "l": "3 月", "from": "2026-03-01", "to": "2026-03-31"}, {"k": "c0405", "l": "4–5 月", "from": "2026-04-01", "to": "2026-05-31"}, {"k": "c06", "l": "6 月", "from": "2026-06-01", "to": "2026-06-30"}, {"k": "c0708", "l": "7–8 月", "from": "2026-07-01", "to": "2026-08-31"}, {"k": "c09", "l": "9 月", "from": "2026-09-01", "to": "2026-09-30"}, {"k": "c10", "l": "10 月", "from": "2026-10-01", "to": "2026-10-31"}, {"k": "c11", "l": "11 月", "from": "2026-11-01", "to": "2026-11-30"}, {"k": "c12", "l": "12 月", "from": "2026-12-01", "to": "2026-12-31"}, {"k": "h1", "l": "2027 上半年", "from": "2027-01-01", "to": "2027-06-30"}, {"k": "h2", "l": "2027 下半年", "from": "2027-07-01", "to": "2027-12-31"}], "groups": [{"id": "g1", "icon": "🩹", "name": "正顎・保養廠", "rows": [{"id": "ogs", "name": "正顎醫師"}, {"id": "brace", "name": "整牙・矯正器"}, {"id": "doc", "name": "其他科別"}]}, {"id": "g2", "icon": "🏋️", "name": "健身房", "rows": [{"id": "coach", "name": "重訓教練"}, {"id": "spinex", "name": "美式整復"}, {"id": "self", "name": "自己伸展・瑜伽"}, {"id": "hh", "name": "HH 高跟鞋"}]}, {"id": "g3", "icon": "🧴", "name": "保養廠", "rows": [{"id": "skin", "name": "淨膚寶"}, {"id": "semi", "name": "半永久"}, {"id": "check", "name": "健檢"}]}, {"id": "g4", "icon": "💄", "name": "梳化間", "rows": [{"id": "makeup", "name": "彩妝"}, {"id": "hair", "name": "頭髮・編髮"}, {"id": "wear", "name": "穿搭・拍照"}]}, {"id": "g5", "icon": "🏛", "name": "維納斯的頁面", "rows": [{"id": "desk", "name": "維納斯的桌子"}, {"id": "mgmt", "name": "管理頁"}, {"id": "lad", "name": "五級"}]}], "cells": {"ogs|c0102": {"s": "done", "t": "看羅綸洲", "d": "2/9 長庚羅綸洲 34 號（農曆年前）"}, "ogs|c03": {"s": "done", "t": "正顎諮詢", "d": "3/2 正顎：提早半小時檢查。問了骨質疏鬆、類風濕遺傳、術後回診、矯正頻率、矯正理賠"}, "ogs|c0405": {"s": "done", "t": "再看羅醫師", "d": "5/11 羅綸洲"}, "ogs|c11": {"s": "done", "t": "術前回診", "d": "11/9 白醫師、羅綸洲回診"}, "ogs|c12": {"s": "doing", "t": "12/17 手術", "d": "12/12 最後核對；12/17 住院（白醫師），17 住 18 開"}, "ogs|h1": {"s": "todo", "t": "好好恢復", "d": "1/4 慈護宮還願（手術順利）；照正顎手冊回診"}, "brace|c03": {"s": "done", "t": "小診所整牙", "d": "3/17、3/24 瑞康牙醫"}, "brace|c0405": {"s": "done", "t": "拔智齒", "d": "4/7、4/14 牙齒；5/5 拔智齒"}, "brace|c06": {"s": "done", "t": "上矯正器", "d": "6/25 上矯正器——這時才真的確定要戴牙套正顎"}, "brace|c0708": {"s": "doing", "t": "牙套調整", "d": "7/16 牙套、8/6 牙齒"}, "brace|c09": {"s": "doing", "t": "長庚", "d": "9/10 長庚"}, "brace|c10": {"s": "doing", "t": "長庚", "d": "10/5 長庚"}, "doc|c0405": {"s": "done", "t": "看其他醫生", "d": "5/19 林口長庚孫啟欽、5/20 桃園長庚黃思偉（科別你再補）"}, "doc|c06": {"s": "done", "t": "臺大李克仁", "d": "6/9、6/18 臺大醫院李克仁（眼科、風濕免疫科，你再對一下是哪位）"}, "doc|h1": {"s": "todo", "t": "臺大回診", "d": "3/18 臺大抽血、3/25 李克仁"}, "coach|c0102": {"s": "done", "t": "接轉讓課", "d": "1/8 教練課轉讓；打算手術前好好健身。Jett、Neal、Jack 輪著上"}, "coach|c03": {"s": "doing", "t": "一週兩三堂", "d": "Jett：胸鎖下拉、肩胛下壓、核心、大腿；Neal：髂腰肌；Jett 筋膜"}, "coach|c0405": {"s": "doing", "t": "加 Jimmy", "d": "4 月 Neal、Jack、Jett；5 月開始上 Jimmy"}, "coach|c06": {"s": "doing", "t": "Jimmy・Jett", "d": ""}, "coach|c0708": {"s": "doing", "t": "加 Jay", "d": "Jay：圓肩駝背練下斜方肌、菱形肌、前鋸肌；骨盆前傾練臀大肌；單腳分腿蹲、X 型腿、足底三腳架"}, "coach|c09": {"s": "doing", "t": "換 Andy", "d": "9/19 Jett 剩 21 堂；Andy 接著上"}, "coach|c10": {"s": "doing", "t": "Andy・Jimmy", "d": ""}, "coach|c11": {"s": "doing", "t": "Andy・Jimmy", "d": ""}, "coach|c12": {"s": "done", "t": "術前收尾", "d": "12/16 Andy 最後一堂＋健身房解約"}, "coach|h1": {"s": "todo", "t": "等醫師說可以", "d": "先去唯心評估，再決定要不要回重訓"}, "spinex|c0102": {"s": "done", "t": "開始", "d": "1/13、1/27 Spinex。初衷：身體不痛（下斜方肌、手臂內側）"}, "spinex|c03": {"s": "doing", "t": "每兩週", "d": "胸大肌鎖骨下左右按；胸小肌腋下先拉筋再揉；三頭肌"}, "spinex|c0405": {"s": "doing", "t": "持續", "d": ""}, "spinex|c06": {"s": "doing", "t": "持續", "d": ""}, "spinex|c0708": {"s": "doing", "t": "學放鬆", "d": "肩鎖胸放鬆：趴姿抬胸手下拉、腋下滾筒、後仰開胸；踩穩雙腳用反作用力"}, "spinex|c09": {"s": "doing", "t": "持續", "d": ""}, "spinex|c10": {"s": "doing", "t": "持續", "d": ""}, "spinex|c11": {"s": "stuck", "t": "還是很痛", "d": "11/3 新生療程；整體還是痛，有點失望"}, "spinex|h1": {"s": "todo", "t": "換找唯心", "d": "一個月一次物理治療，帶回家練（找對的人・不痛）"}, "self|c10": {"s": "doing", "t": "每日瑜伽", "d": "零基礎入門計畫；想建立起床和睡前的瑜伽"}, "self|c11": {"s": "doing", "t": "床上伸展", "d": "9090 呼吸、腿上牆、按摩工具"}, "self|c12": {"s": "doing", "t": "睡前伸展", "d": "術前照常，不加新的"}, "self|h1": {"s": "todo", "t": "皮拉提斯", "d": "三月起；挑有物理治療背景、一個月一次也可以的老師"}, "hh|c10": {"s": "done", "t": "HH 筆記", "d": "做了 HH 舞蹈筆記；之前在台北上過、桃園上過一堂體驗"}, "hh|h1": {"s": "todo", "t": "恢復後開課", "d": "放在維納斯第五級「散發」"}, "skin|c0102": {"s": "done", "t": "開始", "d": "2/5 淨膚寶"}, "skin|c03": {"s": "done", "t": "每月一次", "d": "3/6"}, "skin|c0405": {"s": "done", "t": "每月一次", "d": "4/10、5/8"}, "skin|c06": {"s": "done", "t": "每月一次", "d": "6/8"}, "skin|c0708": {"s": "done", "t": "每月一次", "d": "7/21、8/19"}, "skin|c09": {"s": "done", "t": "每月一次", "d": "9/21"}, "skin|c10": {"s": "done", "t": "每月一次", "d": "10/19"}, "skin|c11": {"s": "done", "t": "每月一次", "d": "11/23"}, "skin|c12": {"s": "done", "t": "術前最後", "d": "12/16"}, "semi|c03": {"s": "done", "t": "霧眉", "d": "3/12 霧眉"}, "semi|h2": {"s": "todo", "t": "眼線・霧唇", "d": "正顎後再考慮"}, "check|c03": {"s": "done", "t": "榮總健檢", "d": "3/30 桃園榮總健檢"}, "makeup|c0102": {"s": "done", "t": "Nigo 彩妝", "d": "1/16 Nigo：講義、口紅、彩妝品、腳架"}, "makeup|c0405": {"s": "done", "t": "MK 研習", "d": "5/23 MK 研習、5/24 平鎮 MK"}, "makeup|c09": {"s": "done", "t": "重慶美妝營", "d": "8/23～9/6 重慶；9/1 參加美妝營，很特別的經驗"}, "makeup|c12": {"s": "doing", "t": "練底妝", "d": "練習計時：底妝簡版兩分鐘"}, "hair|c0405": {"s": "done", "t": "剪髮", "d": "4/9 剪髮"}, "hair|c12": {"s": "doing", "t": "練編髮", "d": "這個月學會一款編髮，五分鐘內、連續三次"}, "hair|h2": {"s": "todo", "t": "大波浪", "d": "夢幻清單：浪漫大波浪、高顱頂"}, "wear|c0405": {"s": "done", "t": "拍照", "d": "4/11 拍照"}, "wear|c11": {"s": "doing", "t": "盡簡衣櫥", "d": "整理衣櫃，每天記穿搭"}, "wear|c12": {"s": "done", "t": "公式表", "d": "四季＋雨天 × 騎車・工作・運動裝・鬆弛"}, "desk|c11": {"s": "done", "t": "建好", "d": "身・心・靈；三個門：梳化間、保養廠、健身房"}, "desk|c12": {"s": "done", "t": "一個入口", "d": "門上方三個管理入口；左下角「現在：第 1 級・不痛」"}, "mgmt|c12": {"s": "done", "t": "一頁看完", "d": "穿搭管理、練習計時、保養管理、飲食管理、找對的人・不痛"}, "lad|c12": {"s": "done", "t": "五級", "d": "維納斯五級（不痛→散發）、我的五級（身體→歸屬）、意象：軟軟的性感"}}, "mood": {"c0102": {"t": "想好好養身體", "d": "接了教練轉讓課、美式整復，打算手術前好好健身、養護身體"}, "c06": {"t": "確定要正顎了", "d": "上了矯正器，才真的確定戴牙套要正顎"}, "c09": {"t": "美妝營很特別", "d": "重慶的美妝營，很特別的經驗"}, "c12": {"t": "從分裂到一頁", "d": "系統很完整卻很分裂；整理完知道現在只要顧第一級：不痛"}}};
+let D;try{D=JSON.parse(localStorage.getItem(K)||"null");}catch(e){}
+if(!D||!D.cols)D=JSON.parse(JSON.stringify(SEED));
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function draw(){const t=today(),now=(D.cols.find(c=>c.from<=t&&t<=c.to)||{}).k,cols=D.cols;
+  const cell=(rid,c)=>{const x=D.cells[rid+"|"+c.k];const cls=x?(ST[x.s]||ST.todo)[1]:"s-empty";return `<button class="c ${cls}${c.k===now?" now":""}" data-c="${rid}|${c.k}">${x?esc(x.t||ST[x.s][0]):""}${x&&x.d?"<i></i>":""}</button>`;};
+  $("grid").style.setProperty("--n",cols.length);
+  $("grid").innerHTML=`<div class="n"></div>`+cols.map(c=>`<div class="h${c.k===now?" now":""}"><b>${esc(c.l)}</b>${c.k===now?" 現在":""}</div>`).join("")+
+   D.groups.map(g=>`<div class="g">${esc(g.icon)} ${esc(g.name)}<button data-add="${g.id}" aria-label="加一列">＋</button></div>`+g.rows.map(r=>`<button class="n" data-r="${g.id}|${r.id}">${esc(r.name)}</button>`+cols.map(c=>cell(r.id,c)).join("")).join("")).join("")+
+   `<div class="g">💬 我</div><div class="n" style="color:#8A6E4B;font-weight:500;font-size:12px">這個時候的我</div>`+cols.map(c=>{const m=(D.mood||{})[c.k];return `<button class="c mood${c.k===now?" now":""}" data-m="${c.k}">${m?"💬 "+esc(m.t):""}</button>`;}).join("");
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>edit(b.dataset.c,false));
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>edit(b.dataset.m,true));
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>row(...b.dataset.r.split("|")));
+  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>row(b.dataset.add,null));}
+function edit(key,isMood){const x=isMood?((D.mood||{})[key]||{}):(D.cells[key]||{});const [rid,ck]=isMood?["",key]:key.split("|");
+  const r=D.groups.flatMap(g=>g.rows).find(r=>r.id===rid),c=D.cols.find(c=>c.k===ck);let st=x.s||"doing";
+  const o=pop(`${isMood?"💬 這個時候的我":esc(r?r.name:"")}・${esc(c?c.l:"")}`,
+   `${isMood?"":`<div class="pick">${Object.entries(ST).map(([k,[l,cl]])=>`<button class="c ${cl}${st===k?" sel":""}" data-s="${k}">${l}</button>`).join("")}</div>`}
+    <label>${isMood?"一句話（格子裡顯示）":"格子裡的字（兩三個字）"}<input id="et" maxlength="12" value="${esc(x.t||"")}"></label>
+    <label>${isMood?"那時候的心情":"細節：日期、做了什麼、卡在哪"}<textarea id="ed" rows="4">${esc(x.d||"")}</textarea></label>
+    ${(isMood?(D.mood||{})[key]:D.cells[key])?`<div class="ppa" style="justify-content:flex-start"><button class="del" id="ex">清空這格</button></div>`:""}`,
+   o=>{const t=o.querySelector("#et").value.trim(),d=o.querySelector("#ed").value.trim();
+     if(isMood){D.mood=D.mood||{};if(t||d)D.mood[key]={t:t||d.slice(0,8),d};else delete D.mood[key];}else D.cells[key]={s:st,t,d};save();draw();});
+  o.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{st=b.dataset.s;o.querySelectorAll("[data-s]").forEach(y=>y.classList.toggle("sel",y===b));});
+  const ex=o.querySelector("#ex");if(ex)ex.onclick=()=>{if(isMood)delete D.mood[key];else delete D.cells[key];save();o.hidden=true;draw();};}
+function row(gid,rid){const g=D.groups.find(x=>x.id===gid);if(!g)return;const r=rid?g.rows.find(x=>x.id===rid):null;
+  const o=pop(r?"這一列":`在「${esc(g.name)}」加一列`,`<label>名稱<input id="rn" value="${esc(r?r.name:"")}"></label>${r?`<div class="ppa" style="justify-content:flex-start"><button class="del" id="rx">刪掉這一列</button></div>`:""}`,
+   o=>{const n=o.querySelector("#rn").value.trim();if(!n)return;if(r)r.name=n;else g.rows.push({id:"r"+Date.now().toString(36),name:n});save();draw();});
+  const rx=o.querySelector("#rx");if(rx)rx.onclick=()=>{if(!rx.dataset.arm){rx.dataset.arm=1;rx.textContent="再按一次刪掉（格子也會刪）";return;}g.rows=g.rows.filter(x=>x!==r);Object.keys(D.cells).forEach(k=>{if(k.startsWith(r.id+"|"))delete D.cells[k];});save();o.hidden=true;draw();};}
+function pop(t,body,ok){let o=$("pp");if(!o){o=document.createElement("div");o.id="pp";document.body.appendChild(o);}
+  o.innerHTML=`<div class="ppb"><b class="t">${t}</b>${body}<div class="ppa"><button data-x>取消</button><button class="ok" data-ok>好</button></div></div>`;o.hidden=false;
+  o.onclick=e=>{if(e.target===o||e.target.closest("[data-x]")){o.hidden=true;return;}if(e.target.closest("[data-ok]")){ok(o);o.hidden=true;}};
+  const f=o.querySelector("#et,#rn");f&&setTimeout(()=>f.focus(),30);return o;}
+if(window.top!==window.self)document.documentElement.classList.add("in-frame");
+draw();
+</script>
+<script src="../sync/origina-sync.js" data-app="vrings" data-folder="VenusRings" data-keys="origina.venus.rings.v1" data-pos="br" data-offset="18"></script>
+<script>const PAGE_V="202612121000";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+</body></html>

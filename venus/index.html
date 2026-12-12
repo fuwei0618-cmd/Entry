@@ -390,7 +390,7 @@ function doorBar(){const all=[];PARTS.forEach(p=>["yn","xn","yt","xt"].forEach(q
   const st=k=>{const L=k==="all"?all:all.filter(w=>doorOf(w)===k),h=L.filter(w=>HAS[w]).length;return `已有 ${h}・待整理 ${L.length-h}`;};
   const ROOM={glam:E+"scenes/?s=glam",spa:E+"scenes/?s=spa",gym:E+"scenes/?s=gym"};
   const MG={glam:["穿搭","style.html"],spa:["保養","care.html"],gym:["運動",GH+"Gym/"]};
-  const TL={all:[["五年計畫","plan.html"]],glam:[["練習計時","practice.html"],["妝台",E+"vanity/"],["底妝筆記",E+"vanity/base.html"],["香氛筆記","scent.html"],["衣櫥",E+"wardrobe/"]],spa:[["想吃對照表","#food"],["科技美筆記","tech.html"],["正顎手冊","https://fuwei0618-cmd.github.io/OGS/"]],gym:[["健身房",GH+"Gym/"],["HH",GH+"Gym/hh/"]]};
+  const TL={all:[["五年計畫","plan.html"],["年輪","rings.html"]],glam:[["練習計時","practice.html"],["妝台",E+"vanity/"],["底妝筆記",E+"vanity/base.html"],["香氛筆記","scent.html"],["衣櫥",E+"wardrobe/"]],spa:[["想吃對照表","#food"],["科技美筆記","tech.html"],["正顎手冊","https://fuwei0618-cmd.github.io/OGS/"]],gym:[["健身房",GH+"Gym/"],["HH",GH+"Gym/hh/"]]};
   const tl=k=>TL[k]?`<span class="tg2">${TL[k].map(([n,u])=>u==="#food"?`<button data-food>${n}</button>`:`<a href="${u}">${n}</a>`).join("")}</span>`:`<span class="tg2"></span>`;
   const chip=k=>{const m=MG[k];if(!m)return `<button class="mgc tvm" data-tm>${TM?"收起 ✕":"性價比・畫在身上 ›"}</button>`;return m[1]==="#food"?`<button class="mgc" data-food>${m[0]}管理 ›</button>`:`<a class="mgc" href="${m[1]}">${m[0]}管理 ›</a>`;};
   return `<div class="doors">${DOORS.map(([k,n])=>`<div class="dcol">${ROOM[k]?`<a class="room" href="${ROOM[k]}">🚪 走進${n.replace(/^\S+\s/,"")} ›</a>`:`<span class="room ph">　</span>`}${chip(k)}<button data-door="${k}" aria-pressed="${(S.door||"all")===k}">${n}<small>${st(k)}</small></button></div>`).join("")}<span class="dleg"><i class="hasd"></i>已經有工具</span></div>`;}
@@ -453,6 +453,6 @@ if(QS.get("item"))openT(QS.get("item"));
 if(QS.get("food"))openFood();
 if(QS.get("door")){try{S.door=QS.get("door");render();}catch(e){}}
 $("back").onclick=()=>{location.href="../scenes/?s=beauty";};
-const PAGE_V="202612112350";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612121000";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

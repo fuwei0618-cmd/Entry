@@ -49,6 +49,18 @@ html.inframe .wrap{padding-top:10px}
 .tb{flex:1;min-width:0}.tb small{font-size:12px;color:var(--c);font-weight:700}
 .tadd{display:flex;gap:8px;max-width:720px;margin:14px auto 0;padding-left:34px}.tadd .add{margin:0}
 .vw .paste{margin-left:auto;font-size:13px;color:var(--mute)}
+
+/* 12/12：在日晷裡打開時，自己當捲動的容器（iPad 在框裡內容變長後有時卡住不能下滑） */
+html.inframe{height:100%;overflow:hidden}
+html.inframe body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* 摺疊：〔〔 〕〕 包起來的字先收起來，點一下才打開 */
+.fdb{font:inherit;font-size:12px;color:var(--mute);background:var(--soft);border:0;border-radius:999px;padding:0 9px;margin:0 2px;cursor:pointer;vertical-align:1px}
+.fdt{display:none}
+.fd.open .fdt{display:inline;color:var(--mute);background:#F4EEE5;border-radius:4px}
+.fd.open .fdb{font-size:11px}
+.fbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.fbar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;cursor:pointer;color:var(--ink)}
+.fbar small{font-size:12px;color:var(--mute);align-self:center}
 </style>
 </head>
 <body>
@@ -78,23 +90,28 @@ if(importAdd(location.hash))history.replaceState(null,"",location.pathname+locat
 const RANK=[[/小時候|幼/,0],[/小學低|小一|小二/,1],[/小三|小四/,2],[/小五|小六|小學|國小國中/,3],[/國中或高中/,4.5],[/國中/,4],[/高中/,5],[/大學畢業|畢業/,7],[/大學/,6],[/出社會|工作|上班/,8],[/現在|最近|今年/,9]];
 const rank=a=>{const m=RANK.find(([re])=>re.test(a||""));return m?m[1]:10;};
 const SCN=[[/相機|拍照/,"📷"],[/熊貓/,"🐼"],[/背包|家家酒.*背包|五個面/,"🎒"],[/洋娃娃|娃娃/,"🧸"],[/數學|教具/,"📐"],[/牙套|牙/,"🦷"],[/私立|國中|學校/,"🏫"],[/鋼琴/,"🎹"],[/雜誌/,"📖"],[/遊學|美國/,"✈️"],[/美術|畫/,"🎨"],[/出國|三個月|旅行/,"🌍"],[/眼淚|哭|掉淚/,"💧"],[/煮|飯|吃/,"🍚"],[/生日|禮物/,"🎁"],[/車|載/,"🚗"]];
+const tx=t=>esc(t).replace(/〔〔([\s\S]*?)〕〕/g,(m,a)=>`<span class="fd"><button class="fdb" data-fd>⋯ 收起來的</button><span class="fdt">${a}</span></span>`);
 const scene=t=>(SCN.find(([re])=>re.test(t))||[,"✨"])[1];
 function tlHTML(){const L=D.items.slice().sort((a,b)=>rank(a.age)-rank(b.age));if(!L.length)return `<div class="empty">還沒寫</div>`;let last=null,h="";
   L.forEach(i=>{const st=i.age||"其他";if(st!==last){h+=`<div class="tst"><span>${esc(st)}</span></div>`;last=st;}const w=WHO.find(x=>x[0]===i.who)||WHO[0];
-    h+=`<div class="tc it" data-id="${i.id}" style="--c:${w[2]}"><div class="sc">${scene(i.text)}</div><div class="tb"><small>${w[1]}</small><div class="tx">${esc(i.text)}</div></div></div>`;});
+    h+=`<div class="tc it" data-id="${i.id}" style="--c:${w[2]}"><div class="sc">${scene(i.text)}</div><div class="tb"><small>${w[1]}</small><div class="tx">${tx(i.text)}</div></div></div>`;});
   return `<div class="tl">${h}</div><div class="tadd">${WHO.map(([k,n])=>`<button class="add" data-add="${k}">＋ ${n}</button>`).join("")}</div>`;}
 function render(){D.view=D.view||"tl";
   $("vw").innerHTML=[["tl","時間線"],["col","三欄"]].map(([k,n])=>`<button data-vw="${k}" aria-pressed="${D.view===k}">${n}</button>`).join("")+`<button class="paste" data-paste>貼上連結加入</button>`;
   if(D.view==="tl"){$("cols").className="";$("cols").innerHTML=tlHTML();return;}
   $("cols").className="cols";
   $("cols").innerHTML=WHO.map(([k,n,c])=>{const L=D.items.filter(i=>i.who===k);
-    return `<section class="col" style="--c:${c}"><h2>${n}<small>${L.length?L.length+" 則":""}</small></h2>${L.length?L.map(i=>`<div class="it" data-id="${i.id}"><span class="age">${esc(i.age)}</span><span class="tx">${esc(i.text)}</span></div>`).join(""):`<div class="empty">還沒寫</div>`}<button class="add" data-add="${k}">＋ 想到一件</button></section>`;}).join("");}
+    return `<section class="col" style="--c:${c}"><h2>${n}<small>${L.length?L.length+" 則":""}</small></h2>${L.length?L.map(i=>`<div class="it" data-id="${i.id}"><span class="age">${esc(i.age)}</span><span class="tx">${tx(i.text)}</span></div>`).join(""):`<div class="empty">還沒寫</div>`}<button class="add" data-add="${k}">＋ 想到一件</button></section>`;}).join("");}
 function edit(it,who){const isNew=!it;it=it||{who,age:"",text:""};const P=$("pp");
-  P.innerHTML=`<div class="box"><b>${WHO.find(w=>w[0]===it.who)[1]}</b><label>那時候（可空白，例如 小時候、小五、高中）<input id="ea" value="${esc(it.age)}"></label><label>想到的事<textarea id="et">${esc(it.text)}</textarea></label><div class="acts">${isNew?"":'<button class="del" data-x>刪掉</button>'}<span class="sp"></span><button data-c>取消</button><button class="ok" data-s>好</button></div></div>`;P.hidden=false;setTimeout(()=>$("et").focus(),30);
+  P.innerHTML=`<div class="box"><b>${WHO.find(w=>w[0]===it.who)[1]}</b><label>那時候（可空白，例如 小時候、小五、高中）<input id="ea" value="${esc(it.age)}"></label><label>想到的事<textarea id="et">${esc(it.text)}</textarea></label><div class="fbar"><button data-fold>收起選起來的字</button><button data-foldall>整段收起</button><button data-unfold>全部攤開</button><small>先在上面選一段字，再按「收起」</small></div><div class="acts">${isNew?"":'<button class="del" data-x>刪掉</button>'}<span class="sp"></span><button data-c>取消</button><button class="ok" data-s>好</button></div></div>`;P.hidden=false;setTimeout(()=>$("et").focus(),30);
   P.onclick=e=>{if(e.target===P||e.target.closest("[data-c]")){P.hidden=true;return;}
     if(e.target.closest("[data-s]")){const t=$("et").value.trim();if(!t){P.hidden=true;return;}it.age=$("ea").value.trim();it.text=t;if(isNew){it.id=Date.now().toString(36);D.items.push(it);}save();render();P.hidden=true;return;}
+    {const ta=$("et"),v=ta.value;
+     if(e.target.closest("[data-fold]")){const a=ta.selectionStart,b=ta.selectionEnd;if(a===b){toast("先選一段字");return;}ta.value=v.slice(0,a)+"〔〔"+v.slice(a,b)+"〕〕"+v.slice(b);ta.focus();return;}
+     if(e.target.closest("[data-foldall]")){const t=v.replace(/〔〔|〕〕/g,"").trim();if(t)ta.value="〔〔"+t+"〕〕";return;}
+     if(e.target.closest("[data-unfold]")){ta.value=v.replace(/〔〔|〕〕/g,"");return;}}
     if(e.target.closest("[data-x]")){const k=D.items.indexOf(it);D.items.splice(k,1);save();render();P.hidden=true;toast("刪掉了一則",()=>{D.items.splice(k,0,it);save();render();});}};}
-document.addEventListener("click",e=>{if(e.target.closest("[data-paste]")){const v=prompt("把連結整條貼在這裡：");if(v){if(importAdd(v.trim()))render();else toast("這條連結看不懂，再複製一次試試");}return;}const v=e.target.closest("[data-vw]");if(v){D.view=v.dataset.vw;save();render();return;}const a=e.target.closest("[data-add]");if(a){edit(null,a.dataset.add);return;}const i=e.target.closest(".it");if(i)edit(D.items.find(x=>x.id===i.dataset.id));});
+document.addEventListener("click",e=>{const fd=e.target.closest("[data-fd]");if(fd){e.stopPropagation();const w=fd.parentElement;w.classList.toggle("open");fd.textContent=w.classList.contains("open")?"收起":"⋯ 收起來的";return;}if(e.target.closest("[data-paste]")){const v=prompt("把連結整條貼在這裡：");if(v){if(importAdd(v.trim()))render();else toast("這條連結看不懂，再複製一次試試");}return;}const v=e.target.closest("[data-vw]");if(v){D.view=v.dataset.vw;save();render();return;}const a=e.target.closest("[data-add]");if(a){edit(null,a.dataset.add);return;}const i=e.target.closest(".it");if(i)edit(D.items.find(x=>x.id===i.dataset.id));});
 function toast(m,undo){const t=$("toast");t.innerHTML=`<span>${esc(m)}</span>${undo?"<button>復原</button>":""}`;t.hidden=false;if(undo)t.querySelector("button").onclick=()=>{undo();t.hidden=true;};clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6000);}
 render();
 </script>

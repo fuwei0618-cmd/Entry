@@ -62,8 +62,44 @@ textarea:focus,input:focus{outline:2px solid color-mix(in srgb,var(--c,#8E2B2B) 
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3A2A24;color:#FFF;border-radius:999px;padding:8px 16px;font-size:13px;display:flex;gap:12px;align-items:center}
 .toast[hidden]{display:none}
 .toast button{border:0;background:transparent;color:#FFE7C2;font-weight:600}
+
+/* 12/12 晚：總年輪（從維納斯、Cathay、Vocal 三個年輪讀出來，列＝五級，欄＝月份） */
+.ring{margin:14px 0 6px}
+.rh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.rh b{font:600 15px "Songti TC",serif;letter-spacing:.12em}.rh span{font-size:12px;color:var(--muted)}
+.rw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.rg{display:grid;grid-template-columns:96px repeat(var(--n),minmax(78px,1fr));gap:3px;min-width:calc(100px + var(--n)*82px)}
+.rc{font-size:11.5px;color:var(--muted);text-align:center;padding:3px 0}
+.rc.fut{color:#B5A898}
+.rl{border:0;background:var(--card);text-align:left;padding:5px 6px;border-left:3px solid var(--c);font-size:13px;font-weight:600;position:sticky;left:0;z-index:1;line-height:1.3}
+.rl small{display:block;font-weight:400;font-size:10.5px;color:var(--muted)}
+.rl em{font-style:normal;font-size:10px;background:var(--red);color:#fff;border-radius:999px;padding:0 6px;margin-left:4px}
+.rl.focus{background:color-mix(in srgb,var(--c) 14%,#FFFCF6)}
+.cl{border:0;border-radius:7px;min-height:40px;padding:4px 5px;font-size:11.5px;line-height:1.35;text-align:left;background:#F3EEE6;color:#A0907F}
+.cl.done{background:#EAF0DF;color:#3E5320}.cl.doing{background:#F8ECD6;color:#6E4A12}.cl.stuck{background:#F6DEDA;color:#7A2424}.cl.todo{background:#F1ECE4;color:#7A6B5C}
+.cl.fut{opacity:.75;border:1px dashed #D8CCBC}
+.cl i{font-style:normal;font-size:10px;opacity:.7}
+.dim .cl,.dim .rl{opacity:.45}
+.cl.mood{background:transparent;border:1px dashed #D8CCBC;color:#6A5A4C;font-style:italic}
+.rleg{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px;align-items:center}
+.rleg span{border-radius:6px;padding:1px 8px}
+.rnote{font-size:11.5px;color:#9A6A3A;margin-top:4px}
+.pop{position:fixed;inset:0;background:rgba(40,30,20,.35);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.pop[hidden]{display:none}
+.pb{background:var(--card);border-radius:16px;max-width:460px;width:100%;max-height:80dvh;overflow:auto;padding:16px 18px;font-size:14px;line-height:1.6}
+.pb h3{margin:0 0 8px;font:600 16px "Songti TC",serif}
+.pb .it{border-top:1px solid var(--line);padding:7px 0}
+.pb .it b{font-weight:600}.pb .it small{display:block;color:var(--muted);font-size:12px}
+.pb .src{font-size:11px;border-radius:999px;padding:0 7px;margin-right:4px;background:var(--soft);color:#6A5A4C}
+.pb .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.pb .row button,.pb .row a{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;font-size:13px;text-decoration:none;color:var(--ink)}
+.pb .row .nx{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
+.pb select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px;background:#FFFEFA}
+.rk{margin-top:12px;font-size:12.5px;line-height:1.6}
+.rk b{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.rk span{display:inline-block;background:var(--soft);border-radius:999px;padding:1px 9px;margin:2px 4px 2px 0}
 .pr{display:none}
-@media print{.back,.years,.steps,.ground,.nav,.tools,#cards{display:none!important}.pr{display:block}.pr .card{break-inside:avoid;margin-bottom:10px}body{background:#fff}.pr pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:2px 0 8px}}
+@media print{.ring,.back,.years,.steps,.ground,.nav,.tools,#cards{display:none!important}.pr{display:block}.pr .card{break-inside:avoid;margin-bottom:10px}body{background:#fff}.pr pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:2px 0 8px}}
 </style></head><body>
 <div class="wrap">
   <a class="back" href="../me/">← 日晷</a>
@@ -72,6 +108,7 @@ textarea:focus,input:focus{outline:2px solid color-mix(in srgb,var(--c,#8E2B2B) 
     <div class="img">照我的五級走一次</div>
     <div class="years" id="years"></div>
   </div>
+  <div class="ring" id="ring"></div>
   <div class="steps" id="steps"></div>
   <div class="ground"></div>
   <div id="cards"></div>
@@ -81,6 +118,7 @@ textarea:focus,input:focus{outline:2px solid color-mix(in srgb,var(--c,#8E2B2B) 
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="pop" id="pop" hidden><div class="pb" id="pb"></div></div>
 <script>
 if(window.top!==window.self)document.documentElement.classList.add("in-frame");
 const KEY="origina.annual.v1";
@@ -125,7 +163,7 @@ let D;try{D=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
 if(!D||!D.years){D={cur:"2026",years:{"2026":blank()}};LV.forEach(l=>D.years["2026"].lv[l.k]={a:"",b:SEED2026[l.k],stuck:"",score:0,next:""});}
 let step=D.step||0;
 const $=id=>document.getElementById(id);
-const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s||"").replace(/藝能大賞/g,"Teresa").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));const mk="origina-sync-meta:annual",m=JSON.parse(localStorage.getItem(mk)||"{}");m.dirty=true;m.localAt=Date.now();localStorage.setItem(mk,JSON.stringify(m));}catch(e){}}
 const Y=()=>D.years[D.cur];
 const L=k=>{const y=Y();y.lv[k]=y.lv[k]||{a:"",b:"",stuck:"",score:0,next:""};return y.lv[k];};
@@ -139,7 +177,7 @@ function years(){
 function steps(){
   const all=[...LV,END];
   $("steps").innerHTML=all.map((l,i)=>{const done=i<5?!!(L(l.k).next||L(l.k).score):!!(Y().end.line);
-    return `<button class="sp" data-i="${i}" aria-pressed="${i===step}" style="--c:${l.c}"><div class="t">${i<5?`<i>${i+1}</i>`:""}${l.n}${done?"<u>✓</u>":""}</div>${i<5?`<div class="bk" style="height:${18+i*14}px"></div>`:`<div class="bk" style="height:8px"></div>`}</button>`;}).join("");
+    return `<button class="sp" data-i="${i}" aria-pressed="${i===step}" style="--c:${l.c}"><div class="t">${i<5?`<i>${i+1}</i>`:""}${l.n}${i<5&&Y().focus===i+1?"<u style=\"color:#8E2B2B\">重心</u>":""}${done?"<u>✓</u>":""}</div>${i<5?`<div class="bk" style="height:${18+i*14}px"></div>`:`<div class="bk" style="height:8px"></div>`}</button>`;}).join("");
   $("steps").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{step=+b.dataset.i;D.step=step;save();draw();});}
 function card(){
   if(step===5)return endCard();
@@ -150,7 +188,7 @@ function card(){
    :`<textarea data-f="b" placeholder="這一年在這一級發生了什麼，一行一件">${esc(v.b)}</textarea>`;
   return `<div class="card" style="--c:${l.c}">
    <div class="ch"><b>${step+1}・${l.n}</b><span>${l.f}</span></div>
-   <div class="soft">軟軟的性感：${l.soft}</div>${lastBox}
+   <div class="soft">軟軟的性感：${l.soft}</div>${lastBox}${(()=>{const st=starsFor(step+1);return st.length?`<div class="rk"><b>年輪裡選上來的</b>${st.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:"";})()}
    <div class="q"><label>這一年發生了什麼${split()?"":" <small>一行一件</small>"}</label>${rec}</div>
    <div class="q"><label>卡住的地方 <small>不是怪自己，是看哪個流程要改</small></label><textarea data-f="stuck" style="min-height:70px">${esc(v.stuck)}</textarea></div>
    <div class="q"><label>這一級今年有幾分像「軟軟的性感」</label><div class="dots">${[1,2,3,4,5].map(n=>`<button data-sc="${n}" class="${v.score>=n?"on":""}">${n}</button>`).join("")}<span>${["還沒選","很遠","有一點","一半","快到了","就是這樣"][v.score||0]}</span></div></div>
@@ -165,10 +203,72 @@ function endCard(){
    <div class="q"><label>給 ${D.cur} 的一句話</label><input type="text" data-e="line" value="${esc(e.line)}"></div>
    <div class="q"><label>給 ${+D.cur+1} 的一句話</label><input type="text" data-e="nline" value="${esc(e.nline)}"></div>
    <div class="nav"><button data-go="-1">← 歸屬</button><span></span></div></div>`;}
+
+/* ===== 總年輪 ===== */
+const HUB="https://fuwei0618-cmd.github.io";
+const RINGS=[
+ {k:"venus",n:"維納斯",key:"origina.venus.rings.v1",page:"../venus/rings.html",def:1},
+ {k:"cathay",n:"Cathay",key:"origina.cathay.rings.v1",page:HUB+"/Insurance/rings.html",def:2},
+ {k:"vocal",n:"Vocal",key:"origina.vocal.rings.v1",page:HUB+"/Vocal/rings.html",def:3}];
+const SRC={1:"維納斯年輪",2:"Cathay 年輪",3:"Vocal 年輪",4:"日曆＋自己寫",5:"日曆＋自己寫"};
+const STN={done:"完成",doing:"進行中",stuck:"卡住",todo:"還沒開始"};
+const RD={};
+async function loadRings(){
+  await Promise.all(RINGS.map(async r=>{
+    let d=null;try{d=JSON.parse(localStorage.getItem(r.key)||"null");}catch(e){}
+    if(d&&d.cols){RD[r.k]={d,seed:false};return;}
+    try{const t=await (await fetch(r.page+"?_="+Date.now(),{cache:"no-store"})).text();const m=/const SEED=(\{[\s\S]*?\});\n/.exec(t);if(m)RD[r.k]={d:JSON.parse(m[1]),seed:true};}catch(e){}}));
+  draw();}
+function ringCols(){
+  const base=(RD.venus||RD.cathay||RD.vocal);if(!base)return [];
+  const y=D.cur,nx=String(+y+1);
+  return base.d.cols.filter(c=>(c.from||"").slice(0,4)===y||(c.from||"").slice(0,4)===nx).map(c=>({...c,fut:(c.from||"").slice(0,4)===nx}));}
+function itemsAt(lv,ck){
+  const out=[];
+  RINGS.forEach(r=>{const x=RD[r.k];if(!x)return;const d=x.d;
+    (d.groups||[]).forEach(g=>(g.rows||[]).forEach(row=>{const L=row.level||r.def;if(L!==lv)return;const c=(d.cells||{})[row.id+"|"+ck];if(c&&(c.t||c.d))out.push({src:r,row:row.name,g:g.name,...c});}));});
+  const own=(Y().own||{})[lv+"|"+ck];if(own&&own.t)out.push({src:{n:"自己寫",k:"own"},row:"",own:true,...own});
+  return out;}
+function pick(list){
+  const star=list.filter(x=>x.star||x.own);if(star.length)return star;
+  const imp=list.filter(x=>x.s==="stuck"||x.s==="done");return (imp.length?imp:list).slice(0,1);}
+function tone(list){if(list.some(x=>x.s==="stuck"))return "stuck";if(list.some(x=>x.s==="doing"))return "doing";if(list.some(x=>x.s==="done"))return "done";if(list.length)return "todo";return "";}
+function ring(){
+  const cols=ringCols(),el=$("ring");
+  if(!cols.length){el.innerHTML=`<div class="rh"><b>總年輪</b><span>${Object.keys(RD).length?`三個年輪還沒有 ${D.cur} 的月份欄`:"讀取三個年輪中…"}</span></div>`;return;}
+  const focus=Y().focus||0;
+  let h=`<div class="rh"><b>總年輪</b><span>點級數＝標今年重心・點格子看細節或自己寫</span></div><div class="rw"><div class="rg${focus?" dim-on":""}" style="--n:${cols.length}"><div></div>`+cols.map(c=>`<div class="rc${c.fut?" fut":""}">${esc(c.l)}</div>`).join("");
+  LV.forEach((l,i)=>{const n=i+1,dim=focus&&focus!==n;
+    h+=`<button class="rl${focus===n?" focus":""}" data-fo="${n}" style="--c:${l.c};${dim?"opacity:.5":""}">${n} ${l.n}${focus===n?"<em>重心</em>":""}<small>${SRC[n]}</small></button>`;
+    cols.forEach(c=>{const all=itemsAt(n,c.k),sh=pick(all),more=all.length-sh.length;
+      h+=`<button class="cl ${tone(sh.length?sh:all)}${c.fut?" fut":""}" data-cell="${n}|${c.k}" style="${dim?"opacity:.45":""}">${sh.map(x=>`${x.star?"★":""}${esc(x.t||x.row)}`).join("<br>")||""}${more>0?` <i>＋${more}</i>`:""}</button>`;});});
+  h+=`<div class="rl" style="--c:#D8CCBC">這個時候的我<small>三個年輪的心情</small></div>`;
+  cols.forEach(c=>{const ms=RINGS.map(r=>RD[r.k]&&(RD[r.k].d.mood||{})[c.k]).filter(m=>m&&m.t);const own=(Y().ownMood||{})[c.k];
+    h+=`<button class="cl mood" data-mood="${c.k}">${own?esc(own):ms.map(m=>esc(m.t)).join("<br>")}</button>`;});
+  h+=`</div></div><div class="rleg"><span class="cl done" style="min-height:0">完成</span><span class="cl doing" style="min-height:0">進行中</span><span class="cl stuck" style="min-height:0">卡住</span><span>★ ＝你在年輪裡選上來的</span>${RINGS.map(r=>`<a href="${r.page}" style="color:var(--red);text-decoration:none">${r.n} 年輪 ›</a>`).join("　")}</div>`;
+  const seeds=RINGS.filter(r=>RD[r.k]&&RD[r.k].seed).map(r=>r.n);
+  if(seeds.length)h+=`<div class="rnote">這台裝置還沒打開過 ${seeds.join("、")} 年輪，先顯示預設內容；打開一次就會換成你改過的版本。</div>`;
+  el.innerHTML=h;
+  el.querySelectorAll("[data-fo]").forEach(b=>b.onclick=()=>{const n=+b.dataset.fo;Y().focus=Y().focus===n?0:n;save();draw();});
+  el.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>cellPop(...b.dataset.cell.split("|")));
+  el.querySelectorAll("[data-mood]").forEach(b=>b.onclick=()=>moodPop(b.dataset.mood));}
+function openPop(h){$("pb").innerHTML=h;$("pop").hidden=false;}
+$("pop").onclick=e=>{if(e.target.id==="pop"||e.target.closest("[data-close]"))$("pop").hidden=true;};
+function cellPop(n,ck){n=+n;const c=ringCols().find(x=>x.k===ck),l=LV[n-1],all=itemsAt(n,ck).filter(x=>!x.own);
+  const own=((Y().own||{})[n+"|"+ck])||{t:"",s:"done"};
+  openPop(`<h3>${n}・${l.n}　${esc(c?c.l:"")}</h3>`+(all.length?all.map(x=>`<div class="it"><span class="src">${esc(x.src.n)}</span><b>${x.star?"★ ":""}${esc(x.t)}</b>　<small style="display:inline">${esc(x.row)}・${STN[x.s]||""}</small>${x.d?`<small>${esc(x.d)}</small>`:""}</div>`).join(""):`<p style="color:var(--muted)">年輪裡這一格沒有東西。</p>`)+
+   `<div class="it"><b>自己寫一句</b><small>${n>=4?"從日曆看這個月，挑一件就好":"年輪以外想補的"}</small><input type="text" id="ot" value="${esc(own.t)}" style="margin-top:4px"><div style="margin-top:6px"><select id="os">${Object.entries(STN).map(([k,v])=>`<option value="${k}"${own.s===k?" selected":""}>${v}</option>`).join("")}</select></div></div>
+   <div class="row">${all.length?`<a href="${all[0].src.page}">打開 ${esc(all[0].src.n)} 年輪</a>`:""}<button data-close>關閉</button><button class="nx" id="osv">存</button></div>`);
+  $("osv").onclick=()=>{const y=Y();y.own=y.own||{};const t=$("ot").value.trim();if(t)y.own[n+"|"+ck]={t,s:$("os").value};else delete y.own[n+"|"+ck];save();$("pop").hidden=true;draw();};}
+function moodPop(ck){const c=ringCols().find(x=>x.k===ck);const ms=RINGS.map(r=>({r,m:RD[r.k]&&(RD[r.k].d.mood||{})[ck]})).filter(x=>x.m&&x.m.t);const own=(Y().ownMood||{})[ck]||"";
+  openPop(`<h3>這個時候的我　${esc(c?c.l:"")}</h3>`+ms.map(x=>`<div class="it"><span class="src">${esc(x.r.n)}</span><b>${esc(x.m.t)}</b>${x.m.d?`<small>${esc(x.m.d)}</small>`:""}</div>`).join("")+
+   `<div class="it"><b>總頁上的一句</b><small>空白就照年輪的心情顯示</small><input type="text" id="mt" value="${esc(own)}" style="margin-top:4px"></div><div class="row"><button data-close>關閉</button><button class="nx" id="msv">存</button></div>`);
+  $("msv").onclick=()=>{const y=Y();y.ownMood=y.ownMood||{};const t=$("mt").value.trim();if(t)y.ownMood[ck]=t;else delete y.ownMood[ck];save();$("pop").hidden=true;draw();};}
+function starsFor(n){const out=[];ringCols().forEach(c=>itemsAt(n,c.k).forEach(x=>{if(x.star||x.own)out.push(`${c.l.replace(/\s/g,"")}・${x.t}`);}));return out;}
 function print(){
   const y=Y();
   $("pr").innerHTML=`<h1 style="font-family:'Songti TC',serif;text-align:center">${D.cur} 年度整理</h1>`+LV.map((l,i)=>{const v=L(l.k);return `<div class="card" style="--c:${l.c}"><div class="ch"><b>${i+1}・${l.n}</b><span>${v.score?v.score+" 分":""}</span></div>${split()&&v.a?`<b>一～八月</b><pre>${esc(v.a)}</pre>`:""}<b>${split()?"九～十二月":"這一年"}</b><pre>${esc(v.b)}</pre>${v.stuck?`<b>卡住的地方</b><pre>${esc(v.stuck)}</pre>`:""}<b>${+D.cur+1} 年的一件事</b><pre>${esc(v.next)}</pre></div>`;}).join("")+`<div class="card"><b>最大的一件事</b><pre>${esc(y.end.big)}</pre><b>給 ${D.cur}</b><pre>${esc(y.end.line)}</pre><b>給 ${+D.cur+1}</b><pre>${esc(y.end.nline)}</pre></div>`;}
-function draw(){years();steps();$("cards").innerHTML=card();bind();print();}
+function draw(){years();ring();steps();$("cards").innerHTML=card();bind();print();}
 function bind(){
   const c=$("cards");
   c.querySelectorAll("[data-f]").forEach(t=>t.oninput=()=>{L(LV[step].k)[t.dataset.f]=t.value;save();});
@@ -177,9 +277,9 @@ function bind(){
   c.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{step=Math.max(0,Math.min(5,step+ +b.dataset.go));D.step=step;save();draw();window.scrollTo({top:0,behavior:"smooth"});});}
 $("print").onclick=()=>{print();window.print();};
 function toast(m){const t=$("toast");t.innerHTML=`<span>${esc(m)}</span>`;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,4000);}
-window.addEventListener("storage",e=>{if(e.key===KEY){try{D=JSON.parse(e.newValue);draw();}catch(x){}}});
-draw();
-const PAGE_V="202612120830";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+window.addEventListener("storage",e=>{if(RINGS.some(r=>r.key===e.key)){loadRings();return;}if(e.key===KEY){try{D=JSON.parse(e.newValue);draw();}catch(x){}}});
+draw();loadRings();
+const PAGE_V="202612122240";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 <script src="../sync/origina-sync.js" data-app="annual" data-folder="Annual" data-keys="origina.annual.v1" data-pos="br" data-offset="18"></script>
 </body></html>

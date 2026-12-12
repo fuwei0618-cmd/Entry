@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F0E6">
+<title>年度整理</title>
+<style>
+/* 12/12：每年十二月照「我的五級」走一次。1 身體 → 2 錢 → 3 共鳴 → 4 享受人生 → 5 歸屬，最後收尾。
+   資料：localStorage「origina.annual.v1」，OneDrive 同步資料夾 Annual。2026 分成「一～八月（自己補）」和「九～十二月」兩格，之後每年一格。 */
+:root{--bg:#F6F0E6;--card:#FFFCF6;--ink:#3A2F27;--muted:#8A7B6C;--line:#E6DCCD;--soft:#EFE6D8;--red:#8E2B2B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px 60px}
+.back{display:inline-block;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px}
+.in-frame .back{display:none}
+.head{text-align:center;margin:6px 0 14px}
+.head h1{font:600 22px "Songti TC","Noto Serif TC",serif;letter-spacing:.3em;margin:0}
+.head .img{display:inline-block;margin-top:8px;font:500 13.5px "Songti TC",serif;letter-spacing:.2em;color:var(--red)}
+.head .img:before,.head .img:after{content:"";display:inline-block;width:30px;height:1px;background:#D9B3AA;vertical-align:middle;margin:0 10px}
+.years{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.years button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px;font-size:14px}
+.years button[aria-pressed="true"]{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
+.years .add{color:var(--muted);border-style:dashed;background:transparent}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:16px 0 14px;align-items:end}
+.sp{border:0;background:transparent;padding:0 4px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end}
+.sp .t{font:600 14px "Songti TC",serif;letter-spacing:.08em;padding:0 2px 6px;display:flex;align-items:center;gap:6px}
+.sp .t i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--c);color:var(--c);font-size:11px;flex:none}
+.sp .t u{text-decoration:none;font-size:11px;color:#7E8E5E}
+.sp .bk{border-top:2px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#F6F0E6);border-radius:4px 4px 0 0;opacity:.55}
+.sp[aria-pressed="true"] .bk{opacity:1;background:color-mix(in srgb,var(--c) 30%,#F6F0E6)}
+.sp[aria-pressed="true"] .t i{background:var(--c);color:#fff}
+.ground{height:1px;background:#D8CCBC;margin-top:-14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:14px 16px}
+.ch{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ch b{font:700 22px "Songti TC",serif;letter-spacing:.1em}
+.ch span{font-size:12px;color:var(--muted);letter-spacing:.06em}
+.soft{margin:6px 0 4px;font:500 14px/1.6 "Songti TC",serif;color:var(--red)}
+.last{margin:10px 0 0;background:var(--soft);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.6}
+.last b{font-size:12px;color:var(--muted);font-weight:500;display:block}
+.q{margin-top:14px}
+.q label{display:block;font-size:14px;font-weight:600;margin-bottom:2px}
+.q label small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:700px){.two{grid-template-columns:1fr}.steps{grid-template-columns:repeat(3,1fr);row-gap:10px}.sp .bk{display:none}.ground{display:none}}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);background:#FFFEFA;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;line-height:1.7;color:var(--ink);resize:vertical}
+textarea{min-height:96px}
+textarea:focus,input:focus{outline:2px solid color-mix(in srgb,var(--c,#8E2B2B) 40%,transparent);border-color:transparent}
+.dots{display:flex;gap:8px;align-items:center;margin-top:4px}
+.dots button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--c);background:transparent;font-size:12px;color:var(--c)}
+.dots button.on{background:var(--c);color:#fff}
+.dots span{font-size:12.5px;color:var(--muted);margin-left:4px}
+.nav{display:flex;justify-content:space-between;margin-top:16px;gap:8px}
+.nav button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 16px;font-size:14px}
+.nav .nx{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
+.sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+@media (max-width:700px){.sum{grid-template-columns:1fr}}
+.sum div{background:color-mix(in srgb,var(--c) 10%,#FFFCF6);border-top:2px solid var(--c);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.55}
+.sum div b{display:block;font:600 14px "Songti TC",serif}
+.sum div small{color:var(--muted)}
+.tools{display:flex;gap:8px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.tools button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 14px;font-size:12.5px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3A2A24;color:#FFF;border-radius:999px;padding:8px 16px;font-size:13px;display:flex;gap:12px;align-items:center}
+.toast[hidden]{display:none}
+.toast button{border:0;background:transparent;color:#FFE7C2;font-weight:600}
+.pr{display:none}
+@media print{.back,.years,.steps,.ground,.nav,.tools,#cards{display:none!important}.pr{display:block}.pr .card{break-inside:avoid;margin-bottom:10px}body{background:#fff}.pr pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:2px 0 8px}}
+</style></head><body>
+<div class="wrap">
+  <a class="back" href="../me/">← 日晷</a>
+  <div class="head">
+    <h1>年度整理</h1>
+    <div class="img">照我的五級走一次</div>
+    <div class="years" id="years"></div>
+  </div>
+  <div class="steps" id="steps"></div>
+  <div class="ground"></div>
+  <div id="cards"></div>
+  <div class="pr" id="pr"></div>
+  <div class="tools">
+    <button id="print">列印這一年</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script>
+if(window.top!==window.self)document.documentElement.classList.add("in-frame");
+const KEY="origina.annual.v1";
+/* 五級：和「我的五級」同一組顏色與意象 */
+const LV=[
+ {k:"body",n:"身體",f:"VITALITY・維納斯",c:"#7E8E5E",soft:"鬆弛、不痛，線條自己柔軟下來"},
+ {k:"money",n:"錢",f:"ABUNDANCE・Chiara",c:"#B8913E",soft:"不急不搶的從容，有餘裕才軟得下來"},
+ {k:"res",n:"共鳴",f:"RESONANCE・Teresa",c:"#C8634E",soft:"不用力撐場，讓人自己靠過來"},
+ {k:"enjoy",n:"享受人生",f:"DESIRE・Elva",c:"#C07A90",soft:"被偏愛、被抱著，慢慢地享受"},
+ {k:"home",n:"歸屬",f:"家",c:"#7A3238",soft:"一個軟軟的、讓人想窩著不走的家"}];
+const END={k:"end",n:"收尾",c:"#3A2F27"};
+/* 2026：九月開始和 Claude 一起做，九月以後先幫你寫好，可以改可以刪 */
+const SEED2026={
+ body:`・開始在家做瑜伽：起床一次、睡前一次，慢慢往劈腿練
+・看清楚自己的體態：圓肩駝背、骨盆前傾、膝超伸、X腿、肋骨外翻
+・試過物理治療、重訓教練、美式整復，都不滿意；想找一個信得過的人
+・為正顎做準備，做了正顎手冊
+・維納斯定下「軟軟的性感」；穿搭走盡簡衣櫥、打扮五分鐘
+・睡覺改成頭朝外、腳靠牆，睡前靠牆拉腿後直接躺平`,
+ money:`・國泰：守住每月最低考核，想通「國泰是讓我休息的地方，不是讓我努力的地方」
+・開始幫哥哥的店做行銷
+・上投資課，台股、美股小額試單
+・做了富偉金庫配置表，開始排明年的預算
+・決定存百萬環遊世界一年，每月固定存一筆`,
+ res:`・在桃園街頭表演
+・合唱團繼續上
+・不專業音樂電台先停下來
+・唱歌放到比較輕的位置，不再逼自己
+・做了 Vocal、街演、高跟鞋筆記這幾個 App`,
+ enjoy:`・定下最高原則：享受人生
+・承認自己最核心還是戀愛腦，想被偏愛
+・不再一年出國一次，改成存錢環遊世界一年
+・去了重慶
+・三個做事原則：無痛・輕量、第一性原理、開心`,
+ home:`・五年後的家：老宅Home
+・還沒領養就先做了 Lucky 手冊
+・SHIHgood：開始寫給爸爸、媽媽、哥哥的感謝
+・斷捨離
+・蓋了 Origina，一個可以走進去的家`};
+const blank=()=>({lv:{},end:{}});
+let D;try{D=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+if(!D||!D.years){D={cur:"2026",years:{"2026":blank()}};LV.forEach(l=>D.years["2026"].lv[l.k]={a:"",b:SEED2026[l.k],stuck:"",score:0,next:""});}
+let step=D.step||0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));const mk="origina-sync-meta:annual",m=JSON.parse(localStorage.getItem(mk)||"{}");m.dirty=true;m.localAt=Date.now();localStorage.setItem(mk,JSON.stringify(m));}catch(e){}}
+const Y=()=>D.years[D.cur];
+const L=k=>{const y=Y();y.lv[k]=y.lv[k]||{a:"",b:"",stuck:"",score:0,next:""};return y.lv[k];};
+const split=()=>D.cur==="2026";
+const prevYear=()=>{const p=String(+D.cur-1);return D.years[p]||null;};
+function years(){
+  const ks=Object.keys(D.years).sort();
+  $("years").innerHTML=ks.map(k=>`<button data-y="${k}" aria-pressed="${k===D.cur}">${k}</button>`).join("")+`<button class="add" id="addY">＋ ${+ks[ks.length-1]+1}</button>`;
+  $("years").querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>{D.cur=b.dataset.y;save();draw();});
+  $("addY").onclick=()=>{const n=String(+ks[ks.length-1]+1);D.years[n]=blank();D.cur=n;step=0;D.step=0;save();draw();toast(`開了 ${n}，去年說好的會放在每一級最上面`);};}
+function steps(){
+  const all=[...LV,END];
+  $("steps").innerHTML=all.map((l,i)=>{const done=i<5?!!(L(l.k).next||L(l.k).score):!!(Y().end.line);
+    return `<button class="sp" data-i="${i}" aria-pressed="${i===step}" style="--c:${l.c}"><div class="t">${i<5?`<i>${i+1}</i>`:""}${l.n}${done?"<u>✓</u>":""}</div>${i<5?`<div class="bk" style="height:${18+i*14}px"></div>`:`<div class="bk" style="height:8px"></div>`}</button>`;}).join("");
+  $("steps").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{step=+b.dataset.i;D.step=step;save();draw();});}
+function card(){
+  if(step===5)return endCard();
+  const l=LV[step],v=L(l.k),py=prevYear(),pv=py&&py.lv[l.k];
+  const lastBox=pv&&(pv.next||pv.score)?`<div class="last"><b>去年（${+D.cur-1}）說好的</b>${esc(pv.next)||"（沒寫）"}${pv.score?`　・去年給自己 ${pv.score} 分`:""}</div>`:"";
+  const rec=split()
+   ?`<div class="two"><div><label>一～八月 <small>你自己補</small></label><textarea data-f="a" placeholder="想到什麼寫什麼，一行一件" style="min-height:220px">${esc(v.a)}</textarea></div><div><label>九～十二月 <small>先幫你寫好了，可以改</small></label><textarea data-f="b" style="min-height:220px">${esc(v.b)}</textarea></div></div>`
+   :`<textarea data-f="b" placeholder="這一年在這一級發生了什麼，一行一件">${esc(v.b)}</textarea>`;
+  return `<div class="card" style="--c:${l.c}">
+   <div class="ch"><b>${step+1}・${l.n}</b><span>${l.f}</span></div>
+   <div class="soft">軟軟的性感：${l.soft}</div>${lastBox}
+   <div class="q"><label>這一年發生了什麼${split()?"":" <small>一行一件</small>"}</label>${rec}</div>
+   <div class="q"><label>卡住的地方 <small>不是怪自己，是看哪個流程要改</small></label><textarea data-f="stuck" style="min-height:70px">${esc(v.stuck)}</textarea></div>
+   <div class="q"><label>這一級今年有幾分像「軟軟的性感」</label><div class="dots">${[1,2,3,4,5].map(n=>`<button data-sc="${n}" class="${v.score>=n?"on":""}">${n}</button>`).join("")}<span>${["還沒選","很遠","有一點","一半","快到了","就是這樣"][v.score||0]}</span></div></div>
+   <div class="q"><label>${+D.cur+1} 年，這一級只要一件事</label><input type="text" data-f="next" value="${esc(v.next)}" placeholder="一句話就好"></div>
+   <div class="nav"><button data-go="-1" ${step===0?"style='visibility:hidden'":""}>← ${step?LV[step-1].n:""}</button><button class="nx" data-go="1">${step<4?LV[step+1].n:"收尾"} →</button></div></div>`;}
+function endCard(){
+  const e=Y().end;
+  return `<div class="card" style="--c:#3A2F27">
+   <div class="ch"><b>收尾</b><span>${D.cur} 一整年</span></div>
+   <div class="sum">${LV.map(l=>{const v=L(l.k);return `<div style="--c:${l.c}"><b>${l.n}　${v.score?"●".repeat(v.score):"<small>未選</small>"}</b>${esc(v.next)||"<small>明年的一件事還沒寫</small>"}</div>`;}).join("")}</div>
+   <div class="q"><label>這一年最大的一件事</label><input type="text" data-e="big" value="${esc(e.big)}" placeholder="${D.cur==="2026"?"例如：蓋了 Origina":""}"></div>
+   <div class="q"><label>給 ${D.cur} 的一句話</label><input type="text" data-e="line" value="${esc(e.line)}"></div>
+   <div class="q"><label>給 ${+D.cur+1} 的一句話</label><input type="text" data-e="nline" value="${esc(e.nline)}"></div>
+   <div class="nav"><button data-go="-1">← 歸屬</button><span></span></div></div>`;}
+function print(){
+  const y=Y();
+  $("pr").innerHTML=`<h1 style="font-family:'Songti TC',serif;text-align:center">${D.cur} 年度整理</h1>`+LV.map((l,i)=>{const v=L(l.k);return `<div class="card" style="--c:${l.c}"><div class="ch"><b>${i+1}・${l.n}</b><span>${v.score?v.score+" 分":""}</span></div>${split()&&v.a?`<b>一～八月</b><pre>${esc(v.a)}</pre>`:""}<b>${split()?"九～十二月":"這一年"}</b><pre>${esc(v.b)}</pre>${v.stuck?`<b>卡住的地方</b><pre>${esc(v.stuck)}</pre>`:""}<b>${+D.cur+1} 年的一件事</b><pre>${esc(v.next)}</pre></div>`;}).join("")+`<div class="card"><b>最大的一件事</b><pre>${esc(y.end.big)}</pre><b>給 ${D.cur}</b><pre>${esc(y.end.line)}</pre><b>給 ${+D.cur+1}</b><pre>${esc(y.end.nline)}</pre></div>`;}
+function draw(){years();steps();$("cards").innerHTML=card();bind();print();}
+function bind(){
+  const c=$("cards");
+  c.querySelectorAll("[data-f]").forEach(t=>t.oninput=()=>{L(LV[step].k)[t.dataset.f]=t.value;save();});
+  c.querySelectorAll("[data-e]").forEach(t=>t.oninput=()=>{Y().end[t.dataset.e]=t.value;save();});
+  c.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{const v=L(LV[step].k),n=+b.dataset.sc;v.score=v.score===n?0:n;save();draw();});
+  c.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{step=Math.max(0,Math.min(5,step+ +b.dataset.go));D.step=step;save();draw();window.scrollTo({top:0,behavior:"smooth"});});}
+$("print").onclick=()=>{print();window.print();};
+function toast(m){const t=$("toast");t.innerHTML=`<span>${esc(m)}</span>`;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,4000);}
+window.addEventListener("storage",e=>{if(e.key===KEY){try{D=JSON.parse(e.newValue);draw();}catch(x){}}});
+draw();
+const PAGE_V="202612120830";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+</script>
+<script src="../sync/origina-sync.js" data-app="annual" data-folder="Annual" data-keys="origina.annual.v1" data-pos="br" data-offset="18"></script>
+</body></html>

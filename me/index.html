@@ -58,6 +58,7 @@ const scrollTo=(w,sel)=>setTimeout(()=>{try{const el=w.document.querySelector(se
 const TABS=[
  {k:"id",n:"身份",d:"迪爾茨：使命・身份　｜　馬斯洛：自我實現",subs:[
    {n:"我的五級",src:"../ladder/"},
+   {n:"年度整理",src:"../annual/"},
    {n:"三個我",src:"../mission/#me",go:w=>ev(w,'tab="me";meView="venn";render()')},
    {n:"類型×方位",src:"../mission/#me",go:w=>ev(w,'tab="me";meView="grid";render()')},
    {n:"地圖",src:"../mission/#me",go:w=>ev(w,'tab="me";meView="map";render()')},
@@ -111,6 +112,6 @@ $("qbtn").onclick=()=>modal(`<h3>這四頁怎麼讀</h3>
 <p>地基不穩，就先補地基，不要硬往上爬。</p>
 <table><tr><th>分頁</th><th>迪爾茨</th><th>馬斯洛</th></tr><tr><td>身份</td><td>使命・身份</td><td>自我實現</td></tr><tr><td>信念</td><td>信念與價值</td><td>尊重・愛與歸屬</td></tr><tr><td>行動</td><td>能力・行為</td><td>每天照顧好自己</td></tr><tr><td>地基</td><td>環境</td><td>生理・安全</td></tr></table>`);
 draw();go();
-const PAGE_V="202612112330";if(/[?&]_v=/.test(location.search))history.replaceState(null,"",location.pathname+location.hash);(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.replace(location.pathname+"?_v="+m[1]+location.hash);}}catch(e){}})();
+const PAGE_V="202612120830";if(/[?&]_v=/.test(location.search))history.replaceState(null,"",location.pathname+location.hash);(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.replace(location.pathname+"?_v="+m[1]+location.hash);}}catch(e){}})();
 </script>
 </body></html>

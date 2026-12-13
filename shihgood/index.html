@@ -67,6 +67,17 @@ html.inframe body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;o
 .gs{break-inside:avoid;margin:0 0 16px;display:inline-block;width:100%}
 .gs h3{font-size:16px;margin:0 0 8px;display:flex;align-items:baseline;gap:8px}.gs h3 small{font-size:12px;color:var(--mute);font-weight:400}
 .vw{flex-wrap:wrap}
+.mx{display:grid;grid-template-columns:64px repeat(var(--n),minmax(0,1fr));gap:4px;max-width:1200px;margin:0 auto}
+.mh{font-size:13px;font-weight:700;text-align:center;padding:4px 2px;background:var(--soft);border-radius:8px;line-height:1.3}
+.mh small{display:block;font-size:11px;color:var(--mute);font-weight:400;min-height:14px}
+.mp{font-size:14px;font-weight:700;color:var(--c);border-left:4px solid var(--c);padding:6px 4px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.mpa{font:inherit;font-size:13px;border:1px dashed var(--line);background:transparent;color:var(--mute);border-radius:8px;width:28px;height:26px;cursor:pointer}
+.mc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;min-height:44px;display:flex;flex-direction:column;gap:3px}
+.mi{display:flex;gap:4px;align-items:flex-start;padding:4px 5px;border-top:0;border-radius:7px;background:color-mix(in srgb,var(--c) 7%,#FFFCF6);font-size:12.5px;line-height:1.4}
+.mi .me{flex:none;font-size:14px;line-height:1.3}
+.mi .mt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.mi .fd:not(.open) .fdb{font-size:10.5px;padding:0 6px}
+@media (max-width:700px){.mx{grid-template-columns:44px repeat(var(--n),minmax(0,1fr))}.mi .me{display:none}.mi{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -123,11 +134,25 @@ function card(i){const w=WHO.find(x=>x[0]===i.who)||WHO[0];return `<div class="t
 function groupHTML(names,fn,note){const L=D.items.slice().sort((a,b)=>rank(a.age)-rank(b.age));if(!L.length)return `<div class="empty">還沒寫</div>`;
   const all=[...names,...new Set(L.map(fn).filter(n=>!names.includes(n)))];
   return `<p class="gnote">${note}</p><div class="gp">`+all.map(n=>{const G=L.filter(i=>fn(i)===n);if(!G.length)return "";return `<section class="gs"><h3>${esc(n)}<small>${G.length} 則</small></h3>${G.map(card).join("")}</section>`;}).join("")+`</div><div class="tadd" style="padding-left:0">${WHO.map(([k,n])=>`<button class="add" data-add="${k}">＋ ${n}</button>`).join("")}</div>`;}
+
+/* 12/13：時間線・場景・給了我什麼 都改成一頁：三排（爸爸／媽媽／哥哥）× 欄 */
+function matrixHTML(cols,fn,note){
+  const L=D.items.slice().sort((a,b)=>rank(a.age)-rank(b.age));
+  if(!L.length)return `<div class="empty">還沒寫</div><div class="tadd" style="padding-left:0">${WHO.map(([k,n])=>`<button class="add" data-add="${k}">＋ ${n}</button>`).join("")}</div>`;
+  const extra=[...new Set(L.map(fn))].filter(c=>!cols.includes(c));
+  const C=[...cols,...extra];
+  let h=`<p class="gnote">${note}</p><div class="mx" style="--n:${C.length}"><div></div>`+C.map(c=>`<div class="mh">${esc(c)}<small>${L.filter(i=>fn(i)===c).length||""}</small></div>`).join("");
+  WHO.forEach(([k,n,col])=>{
+    h+=`<div class="mp" style="--c:${col}">${n}<button class="mpa" data-add="${k}" aria-label="加一則">＋</button></div>`;
+    C.forEach(c=>{const G=L.filter(i=>i.who===k&&fn(i)===c);
+      h+=`<div class="mc" style="--c:${col}">${G.map(i=>`<div class="mi it" data-id="${i.id}"><span class="me">${scene(i.text)}</span><span class="mt">${tx(i.text)}</span></div>`).join("")}</div>`;});});
+  return h+`</div>`;}
+const stagesOf=()=>[...new Set(D.items.slice().sort((a,b)=>rank(a.age)-rank(b.age)).map(i=>i.age||"其他"))];
 function render(){D.view=D.view||"tl";
   $("vw").innerHTML=[["tl","時間線"],["col","三欄"],["sc","場景"],["kd","給了我什麼"]].map(([k,n])=>`<button data-vw="${k}" aria-pressed="${D.view===k}">${n}</button>`).join("")+`<button class="paste" data-paste>貼上連結加入</button>`;
-  if(D.view==="tl"){$("cols").className="";$("cols").innerHTML=tlHTML();return;}
-  if(D.view==="sc"){$("cols").className="";$("cols").innerHTML=groupHTML(SCG.map(x=>x[0]).concat("其他"),i=>sceneG(i.text),"照發生的場景自動分，不用標。");return;}
-  if(D.view==="kd"){$("cols").className="";$("cols").innerHTML=groupHTML(KINDS,kindOf,"先自動猜，猜錯就點那一則，在下面選對的那一種。");return;}
+  if(D.view==="tl"){$("cols").className="";$("cols").innerHTML=matrixHTML(stagesOf(),i=>i.age||"其他","照年紀從左到右，點一則可以改。");return;}
+  if(D.view==="sc"){$("cols").className="";$("cols").innerHTML=matrixHTML([],i=>sceneG(i.text),"照發生的場景自動分，不用標。");return;}
+  if(D.view==="kd"){$("cols").className="";$("cols").innerHTML=matrixHTML(KINDS,kindOf,"先自動猜，猜錯就點那一則，在編輯框最下面選對的那一種。");return;}
   $("cols").className="cols";
   $("cols").innerHTML=WHO.map(([k,n,c])=>{const L=D.items.filter(i=>i.who===k);
     return `<section class="col" style="--c:${c}"><h2>${n}<small>${L.length?L.length+" 則":""}</small></h2>${L.length?L.map(i=>`<div class="it" data-id="${i.id}"><span class="age">${esc(i.age)}</span><span class="tx">${tx(i.text)}</span></div>`).join(""):`<div class="empty">還沒寫</div>`}<button class="add" data-add="${k}">＋ 想到一件</button></section>`;}).join("");}
@@ -144,7 +169,7 @@ function edit(it,who){const isNew=!it;it=it||{who,age:"",text:""};const P=$("pp"
 document.addEventListener("click",e=>{const fd=e.target.closest("[data-fd]");if(fd){e.stopPropagation();const w=fd.parentElement;w.classList.toggle("open");fd.textContent=w.classList.contains("open")?"收起":"⋯ 收起來的";return;}if(e.target.closest("[data-paste]")){const v=prompt("把連結整條貼在這裡：");if(v){if(importAdd(v.trim()))render();else toast("這條連結看不懂，再複製一次試試");}return;}const v=e.target.closest("[data-vw]");if(v){D.view=v.dataset.vw;save();render();return;}const a=e.target.closest("[data-add]");if(a){edit(null,a.dataset.add);return;}const i=e.target.closest(".it");if(i)edit(D.items.find(x=>x.id===i.dataset.id));});
 function toast(m,undo){const t=$("toast");t.innerHTML=`<span>${esc(m)}</span>${undo?"<button>復原</button>":""}`;t.hidden=false;if(undo)t.querySelector("button").onclick=()=>{undo();t.hidden=true;};clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6000);}
 render();
-const PAGE_V="202612130000";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612132230";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 <script src="../sync/origina-sync.js"></script>
 <script>

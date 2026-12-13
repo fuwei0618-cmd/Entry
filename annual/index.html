@@ -71,6 +71,7 @@ textarea:focus,input:focus{outline:2px solid color-mix(in srgb,var(--c,#8E2B2B) 
 .rg{display:grid;grid-template-columns:96px repeat(var(--n),minmax(78px,1fr));gap:3px;min-width:calc(100px + var(--n)*82px)}
 .rc{font-size:11.5px;color:var(--muted);text-align:center;padding:3px 0}
 .rc.fut{color:#B5A898}
+.rc.rest{color:#5E7A55;font-weight:600}.cl.rest{box-shadow:inset 0 0 0 1px #C9D6BC}
 .rl{border:0;background:var(--card);text-align:left;padding:5px 6px;border-left:3px solid var(--c);font-size:13px;font-weight:600;position:sticky;left:0;z-index:1;line-height:1.3}
 .rl small{display:block;font-weight:400;font-size:10.5px;color:var(--muted)}
 .rl em{font-style:normal;font-size:10px;background:var(--red);color:#fff;border-radius:999px;padding:0 6px;margin-left:4px}
@@ -222,7 +223,10 @@ async function loadRings(){
 function ringCols(){
   const base=(RD.venus||RD.cathay||RD.vocal);if(!base)return [];
   const y=D.cur,nx=String(+y+1);
-  return base.d.cols.filter(c=>(c.from||"").slice(0,4)===y||(c.from||"").slice(0,4)===nx).map(c=>({...c,fut:(c.from||"").slice(0,4)===nx}));}
+  const out=base.d.cols.filter(c=>(c.from||"").slice(0,4)===y||(c.from||"").slice(0,4)===nx).map(c=>({...c,fut:(c.from||"").slice(0,4)===nx}));
+  /* 12/13：正顎後的休養期自成一欄（年輪裡如果也有 rest 欄就一起讀） */
+  if(y==="2026"&&!out.some(c=>c.k==="rest")){const i=out.findIndex(c=>c.k==="c12");out.splice(i<0?out.length:i+1,0,{k:"rest",l:"休養期",from:"2026-12-17",to:"2027-01-03",rest:true});}
+  return out;}
 function itemsAt(lv,ck){
   const out=[];
   RINGS.forEach(r=>{const x=RD[r.k];if(!x)return;const d=x.d;
@@ -237,11 +241,11 @@ function ring(){
   const cols=ringCols(),el=$("ring");
   if(!cols.length){el.innerHTML=`<div class="rh"><b>總年輪</b><span>${Object.keys(RD).length?`三個年輪還沒有 ${D.cur} 的月份欄`:"讀取三個年輪中…"}</span></div>`;return;}
   const focus=Y().focus||0;
-  let h=`<div class="rh"><b>總年輪</b><span>點級數＝標今年重心・點格子看細節或自己寫</span></div><div class="rw"><div class="rg${focus?" dim-on":""}" style="--n:${cols.length}"><div></div>`+cols.map(c=>`<div class="rc${c.fut?" fut":""}">${esc(c.l)}</div>`).join("");
+  let h=`<div class="rh"><b>總年輪</b><span>點級數＝標今年重心・點格子看細節或自己寫</span></div><div class="rw"><div class="rg${focus?" dim-on":""}" style="--n:${cols.length}"><div></div>`+cols.map(c=>`<div class="rc${c.fut?" fut":""}${c.rest?" rest":""}">${esc(c.l)}${c.rest?"<br><small>12/17–1/3</small>":""}</div>`).join("");
   LV.forEach((l,i)=>{const n=i+1,dim=focus&&focus!==n;
     h+=`<button class="rl${focus===n?" focus":""}" data-fo="${n}" style="--c:${l.c};${dim?"opacity:.5":""}">${n} ${l.n}${focus===n?"<em>重心</em>":""}<small>${SRC[n]}</small></button>`;
     cols.forEach(c=>{const all=itemsAt(n,c.k),sh=pick(all),more=all.length-sh.length;
-      h+=`<button class="cl ${tone(sh.length?sh:all)}${c.fut?" fut":""}" data-cell="${n}|${c.k}" style="${dim?"opacity:.45":""}">${sh.map(x=>`${x.star?"★":""}${esc(x.t||x.row)}`).join("<br>")||""}${more>0?` <i>＋${more}</i>`:""}</button>`;});});
+      h+=`<button class="cl ${tone(sh.length?sh:all)}${c.fut?" fut":""}${c.rest?" rest":""}" data-cell="${n}|${c.k}" style="${dim?"opacity:.45":""}">${sh.map(x=>`${x.star?"★":""}${esc(x.t||x.row)}`).join("<br>")||""}${more>0?` <i>＋${more}</i>`:""}</button>`;});});
   h+=`<div class="rl" style="--c:#D8CCBC">這個時候的我<small>三個年輪的心情</small></div>`;
   cols.forEach(c=>{const ms=RINGS.map(r=>RD[r.k]&&(RD[r.k].d.mood||{})[c.k]).filter(m=>m&&m.t);const own=(Y().ownMood||{})[c.k];
     h+=`<button class="cl mood" data-mood="${c.k}">${own?esc(own):ms.map(m=>esc(m.t)).join("<br>")}</button>`;});
@@ -279,7 +283,7 @@ $("print").onclick=()=>{print();window.print();};
 function toast(m){const t=$("toast");t.innerHTML=`<span>${esc(m)}</span>`;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,4000);}
 window.addEventListener("storage",e=>{if(RINGS.some(r=>r.key===e.key)){loadRings();return;}if(e.key===KEY){try{D=JSON.parse(e.newValue);draw();}catch(x){}}});
 draw();loadRings();
-const PAGE_V="202612122240";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612132230";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 <script src="../sync/origina-sync.js" data-app="annual" data-folder="Annual" data-keys="origina.annual.v1" data-pos="br" data-offset="18"></script>
 </body></html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F0E6">
+<title>康復計畫</title>
+<style>
+/* 12/22：正顎後的康復計畫，一頁看完。橫＝月份（上面一條是 OGS 的術後階段），直＝錢進來／固定開銷／要買的／療養・身體／課程・活動／Lucky。
+   資料：localStorage「origina.recovery.v1」，OneDrive 資料夾 Recovery。種子只在沒有資料時顯示，你第一次改才存。 */
+:root{--bg:#F6F0E6;--card:#FFFCF6;--ink:#3A2F27;--muted:#8A7B6C;--line:#E6DCCD;--soft:#EFE6D8;--red:#8E2B2B;--green:#5E7A55}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+html.inframe{height:100%;overflow:hidden}
+html.inframe body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px 60px}
+.head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.head h1{font:600 21px "Songti TC","Noto Serif TC",serif;letter-spacing:.25em;margin:0}
+.head span{font-size:13px;color:var(--muted)}
+.head a{margin-left:auto;font-size:13px;color:var(--red);text-decoration:none}
+.grid{display:grid;grid-template-columns:92px repeat(var(--n),minmax(0,1fr));gap:4px}
+.mh{text-align:center;padding:6px 2px 4px;border-radius:10px 10px 0 0;background:var(--soft)}
+.mh b{display:block;font:600 15px "Songti TC",serif}
+.mh.now{background:var(--ink);color:#FFFCF6}
+.st{font-size:11px;line-height:1.35;padding:5px 6px;background:repeating-linear-gradient(45deg,#EAF0DF 0 5px,#F3F6EC 5px 10px);color:#3E5320;border-radius:0 0 8px 8px;min-height:38px}
+.st.full{background:#EAF0DF}
+.rl{padding:6px 6px;font-size:13.5px;font-weight:700;border-left:4px solid var(--c);display:flex;flex-direction:column;gap:2px;justify-content:center}
+.rl small{font-weight:400;font-size:11px;color:var(--muted)}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;min-height:54px;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.cell.now{border-color:#3A2F27}
+.it{border:0;text-align:left;border-radius:7px;padding:4px 6px;font-size:12.5px;line-height:1.35;background:color-mix(in srgb,var(--c) 10%,#FFFCF6);border-left:3px solid var(--c)}
+.it .a{display:block;font-size:11.5px;color:var(--muted)}
+.it.in .a{color:var(--green);font-weight:600}
+.it.out .a{color:#7A3238}
+.it.cont{opacity:.55;border-left-style:dotted}
+.it.done{text-decoration:line-through;opacity:.5}
+.it.ok{box-shadow:inset 0 0 0 1px var(--c)}
+.it i{font-style:normal;font-size:10px;border-radius:999px;padding:0 5px;margin-left:3px;background:#fff;color:var(--muted)}
+.tot{font-size:12px;line-height:1.5;padding:6px;border-radius:8px;background:var(--soft);text-align:right}
+.tot .p{color:var(--green);font-weight:600}.tot .m{color:#7A3238;font-weight:600}.tot .s{color:#4A5E8A}
+.tot b{display:block;font-size:13px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 2px}
+.leg span{display:inline-flex;gap:5px;align-items:center}
+.wrapx{overflow-x:auto}
+.inner{min-width:860px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:14px}
+.nt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.6}
+.nt b{font-family:"Songti TC",serif;font-size:14.5px}
+.pop{position:fixed;inset:0;background:rgba(40,30,20,.35);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.pop[hidden]{display:none}
+.pb{background:var(--card);border-radius:16px;max-width:440px;width:100%;max-height:88dvh;overflow:auto;padding:16px 18px}
+.pb h3{margin:0 0 10px;font:600 16px "Songti TC",serif}
+.pb label{display:block;font-size:12.5px;color:var(--muted);margin-top:9px}
+.pb input,.pb select,.pb textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#FFFEFA;font-size:15px;margin-top:3px}
+.pb textarea{min-height:60px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:13px}
+.seg button.on{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
+.row{display:flex;gap:8px;justify-content:space-between;margin-top:14px}
+.row button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px;font-size:14px}
+.row .nx{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
+.row .del{color:var(--red);border-color:#E7C9C2}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3A2A24;color:#FFF;border-radius:999px;padding:8px 16px;font-size:13px;display:flex;gap:12px}
+.toast[hidden]{display:none}.toast button{border:0;background:transparent;color:#FFE7C2;font-weight:600}
+</style></head><body>
+<div class="wrap">
+  <div class="head"><h1>康復計畫</h1><span>錢・療養・課程・消費・Lucky，一頁看完。點格子空白處加一件，點一件可以改。</span><a href="https://fuwei0618-cmd.github.io/OGS/" target="_blank">OGS 能做什麼 ›</a></div>
+  <div class="wrapx"><div class="inner"><div class="grid" id="g"></div></div></div>
+  <div class="leg"><span><b style="color:var(--green)">＋</b>進來的錢</span><span><b style="color:#7A3238">－</b>花出去</span><span><b style="color:#4A5E8A">存</b>存下來</span><span>淡色虛線＝上個月延續下來的固定項目</span><span>外框＝確定了</span><span>刪除線＝做完了</span></div>
+  <div class="notes" id="notes"></div>
+</div>
+<div class="pop" id="pop" hidden><div class="pb" id="pb"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+if(window.top!==window.self)document.documentElement.classList.add("inframe");
+const KEY="origina.recovery.v1";
+const MONTHS=["2026-12","2027-01","2027-02","2027-03","2027-04","2027-05","2027-06"];
+const ML=m=>+m.slice(5)+" 月";
+/* OGS 的術後階段（12/18 開刀）放在每個月上面 */
+const STAGE={"2026-12":["術後 1 個月內：只散步、不唱、只保濕",1],"2027-01":["1/17 前同上・1/18 起輕度有氧、可以騎車、閉嘴輕哼、淡妝",0],"2027-02":["6 週～3 個月：回診確認後極輕量運動、小聲唱、練編髮・底妝、可以燙染",1],"2027-03":["3/17 前同上・3/18 起慢慢恢復重訓、正常練唱、短場街演",0],"2027-04":["3 個月以後：大多恢復，醫美再等",1],"2027-05":["3 個月以後",1],"2027-06":["半年：醫美可以問醫師",1]};
+const ROWS=[["money","錢進來／存","還錢、理賠、存款","#5E7A55"],["fixed","固定開銷","每個月都會扣的","#8A6A3E"],["buy","要買的","按摩椅墊、套裝、粉底…","#B5546F"],["heal","療養・身體","回診、物理治療、養髮","#5E8C8A"],["class","課程・活動","合唱團、唱歌、高跟鞋","#C9705A"],["lucky","Lucky","什麼時候接、花多少","#D9A23A"]];
+const SEED=[
+ {r:"money",n:"朋友還錢",t:"in",a:0,f:"2027-01",note:"金額自己填；拿到了按「做完了」"},
+ {r:"money",n:"保險理賠",t:"in",a:0,f:"2027-03",note:"先不算進預算，拿到了才算意外收入"},
+ {r:"money",n:"百萬一年存款",t:"save",a:20000,f:"2027-01",to:"2027-06",note:"休養期要不要照存，自己決定"},
+ {r:"fixed",n:"正顎分期",t:"out",a:30000,f:"2026-12",to:"2027-06",note:"共 12 期；確認最後一期是哪個月，把「到」改掉"},
+ {r:"fixed",n:"WorldGym 月費",t:"out",a:1188,f:"2027-03",to:"2027-06",note:"休養期請假中；3/18 醫師確認後回去"},
+ {r:"buy",n:"按摩椅墊",t:"out",a:0,f:"2026-12",note:"休養期就可以用，現在可以買"},
+ {r:"buy",n:"粉底",t:"out",a:0,f:"2027-02",note:"1/18 起可以淡妝；1/29 起練底妝，那時再買才試得準顏色"},
+ {r:"buy",n:"工作套裝",t:"out",a:0,f:"2027-02",note:"消腫後臉型、肩頸才定，試穿比較準"},
+ {r:"buy",n:"假人頭（練編髮）",t:"out",a:500,f:"2027-02",note:"1/29 起練編髮"},
+ {r:"heal",n:"6～8 週回診",t:"none",a:0,f:"2027-02",note:"約 1/29–2/12；問：可以運動、燙染、唱歌、吃養髮藥了嗎"},
+ {r:"heal",n:"3 個月回診",t:"none",a:0,f:"2027-03",note:"約 3/18；問重訓、正常唱歌"},
+ {r:"heal",n:"物理治療（唯心）",t:"out",a:2000,f:"2027-02",to:"2027-06",note:"一個月一次，醫師說可以運動之後；去三次打分數再決定留不留"},
+ {r:"heal",n:"養髮（皮膚科＋藥）",t:"out",a:1750,f:"2027-02",to:"2027-06",note:"1/29 起掛皮膚科；藥等正顎醫師同意"},
+ {r:"heal",n:"燙髮",t:"out",a:0,f:"2027-03",note:"回診確認後；選能坐著或側躺洗頭的店"},
+ {r:"heal",n:"腰椎 MRI（還痛才做）",t:"out",a:12000,f:"2027-04",note:"3/18 後還不舒服再做，自費一萬多",k:"maybe"},
+ {r:"class",n:"合唱團・單次",t:"out",a:300,f:"2027-02",to:"2027-03",note:"回診確認後小聲唱；先單次 300，不綁約"},
+ {r:"class",n:"合唱團・半年繳",t:"out",a:5000,f:"2027-04",note:"4–9 月；平均一個月 833，比月繳省"},
+ {r:"class",n:"街演第一場（短場）",t:"none",a:0,f:"2027-04",note:"30–60 分鐘、全唱熟歌"},
+ {r:"class",n:"高跟鞋課程",t:"none",a:0,f:"2027-06",note:"11 月決定 2027 先不上、錢給養髮；身體好了再決定要不要提早",k:"maybe"},
+ {r:"lucky",n:"決定要不要接 Lucky",t:"none",a:0,f:"2027-04",note:"條件：理賠有下來、3 個月回診 OK、腰不痛了"},
+ {r:"lucky",n:"買 Lucky",t:"out",a:30000,f:"2027-05",note:"一次",k:"maybe"},
+ {r:"lucky",n:"養 Lucky",t:"out",a:5000,f:"2027-05",to:"2027-06",note:"養 Lucky 的話，皮拉提斯和物理治療可能要擇一",k:"maybe"}];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+let D;try{D=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+const fresh=!D;
+if(!D)D={items:SEED.map((x,i)=>({id:"s"+i,st:"plan",...x}))};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString("zh-TW");
+const cur=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");})();
+const covers=(x,m)=>m>=x.f&&m<=(x.to||x.f);
+function draw(){
+  const N=MONTHS.length;$("g").style.setProperty("--n",N);
+  let h=`<div></div>`+MONTHS.map(m=>`<div class="mh${m===cur?" now":""}"><b>${ML(m)}</b><small>${m.slice(0,4)}</small></div>`).join("");
+  h+=`<div class="rl" style="--c:#86B3B3">術後階段<small>OGS</small></div>`+MONTHS.map(m=>`<div class="st${STAGE[m][1]?" full":""}">${esc(STAGE[m][0])}</div>`).join("");
+  ROWS.forEach(([k,n,sub,c])=>{
+    h+=`<div class="rl" style="--c:${c}">${n}<small>${sub}</small></div>`;
+    MONTHS.forEach(m=>{
+      const L=D.items.filter(x=>x.r===k&&covers(x,m));
+      h+=`<div class="cell${m===cur?" now":""}" data-add="${k}|${m}" style="--c:${c}">${L.map(x=>{const cont=x.f!==m;const sign=x.t==="in"?"＋":x.t==="out"?"－":x.t==="save"?"存 ":"";
+        return `<button class="it ${x.t}${cont?" cont":""}${x.st==="done"?" done":""}${x.st==="ok"?" ok":""}" data-id="${x.id}">${esc(x.n)}${x.k==="maybe"?"<i>還在想</i>":""}${x.a?`<span class="a">${sign}${fmt(x.a)}${x.to&&x.to!==x.f?"/月":""}</span>`:(x.t==="in"||x.t==="out")?`<span class="a">金額？</span>`:""}</button>`;}).join("")}</div>`;});});
+  h+=`<div class="rl" style="--c:#3A2F27">每月合計<small>還在想的不算</small></div>`+MONTHS.map(m=>{
+    const L=D.items.filter(x=>covers(x,m)&&x.k!=="maybe");const s=t=>L.filter(x=>x.t===t).reduce((a,x)=>a+(+x.a||0),0);
+    const i=s("in"),o=s("out"),v=s("save");
+    return `<div class="tot">${i?`<span class="p">＋${fmt(i)}</span><br>`:""}<span class="m">－${fmt(o)}</span>${v?`<br><span class="s">存 ${fmt(v)}</span>`:""}<b>${i-o-v>=0?"":"－"}${fmt(Math.abs(i-o-v))}</b></div>`;}).join("");
+  $("g").innerHTML=h;
+  $("notes").innerHTML=NOTES.map(([t,b])=>`<div class="nt"><b>${t}</b><br>${b}</div>`).join("");}
+const NOTES=[
+ ["什麼時候可以接 Lucky","最早 4 月再決定。那時理賠有沒有下來、3 個月回診是否 OK、腰還痛不痛都知道了。接了之後每月多 5,000，第一筆 30,000。"],
+ ["合唱團怎麼繳","2、3 月身體還在恢復，先用單次 300，不綁約。4 月起確定要上，就繳半年 5,000，平均一個月 833，比月繳 1,000 省。年繳 10,000 要上滿 12 個月才划算。"],
+ ["高跟鞋課程","11 月你決定 2027 先不上，把那筆錢給養髮。現在又放進清單了，我先標「還在想」放在 6 月，不算進總數。"],
+ ["底下那一列怎麼看","每個月：進來的錢－花出去－存下來。「還在想」的不算，金額沒填的也不算，填了就會自動算進去。"]];
+let editing=null;
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".it");if(b){e.stopPropagation();openEdit(D.items.find(x=>x.id===b.dataset.id));return;}
+  const c=e.target.closest("[data-add]");if(c){const [r,m]=c.dataset.add.split("|");openEdit({id:uid(),r,n:"",t:r==="money"?"in":"out",a:0,f:m,st:"plan"},true);return;}
+  if(e.target.id==="pop")$("pop").hidden=true;});
+function openEdit(x,isNew){
+  editing={...x};const T=[["in","進來"],["out","花出去"],["save","存下來"],["none","不算錢"]],S=[["plan","計畫"],["ok","確定了"],["done","做完了"]];
+  $("pb").innerHTML=`<h3>${isNew?"加一件":"改一件"}</h3>
+  <label>名稱<input id="en" value="${esc(x.n)}" placeholder="例如：按摩椅墊"></label>
+  <label>放在哪一排<select id="er">${ROWS.map(([k,n])=>`<option value="${k}"${k===x.r?" selected":""}>${n}</option>`).join("")}</select></label>
+  <label>錢<div class="seg" id="et">${T.map(([k,n])=>`<button data-t="${k}" class="${x.t===k?"on":""}">${n}</button>`).join("")}</div></label>
+  <label>金額（每個月／一次）<input id="ea" inputmode="numeric" value="${x.a||""}" placeholder="0"></label>
+  <div class="two"><label>從<select id="ef">${MONTHS.map(m=>`<option value="${m}"${m===x.f?" selected":""}>${ML(m)}</option>`).join("")}</select></label>
+  <label>到（只有一個月就一樣）<select id="eto">${MONTHS.map(m=>`<option value="${m}"${m===(x.to||x.f)?" selected":""}>${ML(m)}</option>`).join("")}</select></label></div>
+  <label>狀態<div class="seg" id="es">${S.map(([k,n])=>`<button data-s="${k}" class="${(x.st||"plan")===k?"on":""}">${n}</button>`).join("")}<button data-k class="${x.k==="maybe"?"on":""}">還在想（不算）</button></div></label>
+  <label>備註<textarea id="eno">${esc(x.note)}</textarea></label>
+  <div class="row">${isNew?"<span></span>":`<button class="del" id="edel">刪掉</button>`}<span style="display:flex;gap:8px"><button id="ecx">取消</button><button class="nx" id="eok">存</button></span></div>`;
+  $("pop").hidden=false;
+  $("et").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;editing.t=b.dataset.t;$("et").querySelectorAll("button").forEach(z=>z.classList.toggle("on",z===b));};
+  $("es").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.k!==undefined){editing.k=editing.k==="maybe"?"":"maybe";b.classList.toggle("on");return;}editing.st=b.dataset.s;$("es").querySelectorAll("[data-s]").forEach(z=>z.classList.toggle("on",z===b));};
+  $("ecx").onclick=()=>$("pop").hidden=true;
+  $("eok").onclick=()=>{const n=$("en").value.trim();if(!n){$("en").focus();return;}
+    let f=$("ef").value,to=$("eto").value;if(to<f)[f,to]=[to,f];
+    Object.assign(editing,{n,r:$("er").value,a:+String($("ea").value).replace(/[^\d.]/g,"")||0,f,to:to===f?undefined:to,note:$("eno").value.trim()});
+    const i=D.items.findIndex(z=>z.id===editing.id);if(i<0)D.items.push(editing);else D.items[i]=editing;save();$("pop").hidden=true;draw();};
+  if(!isNew)$("edel").onclick=()=>{const i=D.items.findIndex(z=>z.id===x.id),old=D.items[i];D.items.splice(i,1);save();$("pop").hidden=true;draw();toast("刪掉了「"+old.n+"」",()=>{D.items.splice(i,0,old);save();draw();});};
+  if(isNew)setTimeout(()=>$("en").focus(),50);}
+function toast(m,undo){const t=$("toast");t.innerHTML=`<span>${esc(m)}</span>${undo?"<button>復原</button>":""}`;t.hidden=false;if(undo)t.querySelector("button").onclick=()=>{undo();t.hidden=true;};clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,5000);}
+window.addEventListener("storage",e=>{if(e.key===KEY){try{D=JSON.parse(e.newValue)||D;draw();}catch(x){}}});
+draw();
+const PAGE_V="202612222300";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+</script>
+<script src="../sync/origina-sync.js" data-app="recovery" data-folder="Recovery" data-keys="origina.recovery.v1" data-pos="br" data-offset="18"></script>
+</body></html>

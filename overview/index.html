@@ -287,11 +287,40 @@ html,body{overflow:auto}
 .wg .dtn.wh{font-weight:700;color:var(--ink);background:var(--soft);border:0;border-radius:6px;font:inherit;font-size:12.5px;cursor:pointer}
 .dadd2{height:22px;padding:0 8px}
 .nhh b{color:var(--ink)}
+
+/* 12/22：月份看法（原本的康復計畫併進來）：直＝三殿＋跟在你身邊，橫＝月份，上面一條 OGS 術後階段 */
+body.mv #wkbox,body.mv #vbox,body.mv #rows,body.mv #tot,body.mv #pies,body.mv #show,body.mv .note{display:none!important}
+#mgrid{display:none}body.mv #mgrid{display:block}
+.per .mvb{margin-left:8px}
+.mvh{display:flex;align-items:center;gap:8px;justify-content:center;margin:0 0 8px;font-size:13px;color:var(--muted)}
+.mvh button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.mvx{overflow-x:auto}
+.mg{display:grid;grid-template-columns:104px repeat(7,minmax(108px,1fr));gap:4px;min-width:880px}
+.mgm{text-align:center;padding:6px 2px 4px;border-radius:10px 10px 0 0;background:#EFE6D8}
+.mgm b{display:block;font:600 15px "Songti TC","Noto Serif TC",serif}.mgm small{font-size:11px;color:var(--muted)}
+.mgm.now{background:var(--ink);color:#FFFCF6}.mgm.now small{color:#E6DCCD}
+.mgs{font-size:11px;line-height:1.35;padding:5px 6px;background:#EAF0DF;color:#3E5320;border-radius:0 0 8px 8px;min-height:36px}
+.mgs.half{background:repeating-linear-gradient(45deg,#EAF0DF 0 5px,#F3F6EC 5px 10px)}
+.mgl{padding:5px 6px;font-size:13px;font-weight:700;border-left:4px solid var(--c);display:flex;flex-direction:column;justify-content:center;line-height:1.3}
+.mgl small{font-weight:400;font-size:11px;color:var(--muted)}
+.mgl.sub{font-weight:600;font-size:12.5px;border-left-width:2px;padding-left:12px}
+.mgc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;min-height:44px;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.mgc.now{border-color:var(--ink)}
+.mgi{border:0;text-align:left;border-radius:7px;padding:4px 6px;font:inherit;font-size:12.5px;line-height:1.35;background:color-mix(in srgb,var(--c) 10%,#FFFCF6);border-left:3px solid var(--c);cursor:pointer;color:var(--ink)}
+.mgi .a{display:block;font-size:11.5px;color:#7A3238}.mgi.in .a{color:#5E7A55;font-weight:600}
+.mgi.cont{opacity:.55;border-left-style:dotted}.mgi.off{opacity:.5}.mgi.off .a{text-decoration:line-through}
+.mgi em{font-style:normal;font-size:10px;background:#fff;border-radius:999px;padding:0 5px;margin-left:3px;color:var(--muted)}
+.mgt{font-size:12px;line-height:1.5;padding:6px;border-radius:8px;background:#EFE6D8;text-align:right}
+.mgt .p{color:#5E7A55;font-weight:600}.mgt .m{color:#7A3238;font-weight:600}.mgt b{display:block;font-size:13px}
+.mun{margin-top:12px;font-size:13px}
+.mun summary{cursor:pointer;color:var(--muted)}
+.mun .fl2{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.mun button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink);border-left:3px solid var(--c)}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="../me/">← 日晷</a>
 <div class="bar"><div class="per" id="per"></div><div class="show" id="show"></div><div class="tgb" id="tgb"></div><div class="mp" id="pies"></div></div>
-<div class="m2"><div id="wkbox"></div><div id="vbox"></div></div><div class="cols" id="rows"></div><div class="totbar" id="tot"></div>
+<div class="m2"><div id="wkbox"></div><div id="vbox"></div></div><div class="cols" id="rows"></div><div class="totbar" id="tot"></div><div id="mgrid"></div>
 <p class="note">點細項改數字，也可以設成「保留・不算」或「預備買・不算」，劃掉的不加進合計和圓餅。每一項只填它本來的節奏（每天、每週、每月、每年），上面切換時自己換算。<br>一次性的花費（買 Lucky、吹風機）算在「每年」，平均攤開。</p>
 </div>
 <div class="ov" id="ov"><div class="box" id="box"></div></div>
@@ -316,7 +345,7 @@ const SEED=[
  {g:"o",n:"養 Lucky",m:5000,mu:"m",h:0,hu:"d"},{g:"o",n:"買 Lucky",m:30000,mu:"y",h:0,hu:"w",note:"一次"},
  {g:"o",n:"百萬一年存款",m:20000,mu:"m",h:0,hu:"w",note:"環遊世界基金"}];
 const KIND={"":["列入計算",""],keep:["保留・不算","保留"],pre:["預備買・不算","預備買"]};
-const counted=x=>!x.k;
+const counted=x=>!x.k&&x.io!=="in";
 const KEY="origina.overview";
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
 if(!D)D={per:"m",open:{},items:SEED.map((x,i)=>Object.assign({id:"s"+i},x))};
@@ -365,7 +394,7 @@ function mpie(vals,label,v){const tot=vals.reduce((a,b)=>a+b[1],0);const R=13,C=
   const segs=tot?vals.filter(x=>x[1]>0).map(([col,x])=>{const len=x/tot*C;const q=`<circle r="${R}" cx="17" cy="17" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 17 17)"/>`;off+=len;return q;}).join(""):`<circle r="${R}" cx="17" cy="17" fill="none" stroke="#E6DCCD" stroke-width="7"/>`;
   return `<span class="mpi"><svg viewBox="0 0 34 34">${segs}</svg>${label} <b>${v}</b></span>`;}
 function draw(){
-  $("per").innerHTML=PER.map(p=>`<button data-p="${p[0]}" aria-pressed="${p[0]===D.per}">${p[1]}</button>`).join("");
+  $("per").innerHTML=PER.map(p=>`<button data-p="${p[0]}" aria-pressed="${!D.mv&&p[0]===D.per}">${p[1]}</button>`).join("")+`<button class="mvb" data-mv aria-pressed="${!!D.mv}">📅 月份</button>`;document.body.classList.toggle("mv",!!D.mv);
   $("show").innerHTML=[["all","全部"],["in","列入計算"],["out","不算的"]].map(([k,n])=>`<button data-show="${k}" aria-pressed="${D.show===k}">${n}</button>`).join("");
   const sum=GROUPS.map(([k,n,col])=>{const A=ALL().filter(x=>x.g===k),C=A.filter(counted);const L=D.show==="all"?A:D.show==="in"?C:A.filter(x=>!counted(x));return {k,n,col,L,m:C.reduce((a,x)=>a+conv(x.m,x.mu),0),h:C.reduce((a,x)=>a+conv(x.h,x.hu),0)};});
   const TM=sum.reduce((a,s)=>a+s.m,0),TH=sum.reduce((a,s)=>a+s.h,0);const pn=PER.find(p=>p[0]===D.per)[1];
@@ -391,8 +420,11 @@ document.addEventListener("click",e=>{
   const sw=e.target.closest("[data-ssw]");if(sw){D.sportOn=!D.sportOn;save();draw();rewk();return;}
   const vs=e.target.closest("[data-vsp]");if(vs){D.vsp=vs.dataset.vsp;save();draw();return;}
   const sh=e.target.closest("[data-show]");if(sh){D.show=sh.dataset.show;save();draw();return;}
-  const p=e.target.closest("[data-p]");if(p){D.per=p.dataset.p;save();draw();return;}
-  const it=e.target.closest(".ci,.mi,.fc[data-id]");if(it){const x=ALL().find(x=>x.id===it.dataset.id);if(x.sport){D.sportOn=!D.sportOn;save();draw();rewk();return;}x.lucky?editLucky(x):edit(x);return;}
+  const mvb=e.target.closest("[data-mv]");if(mvb){D.mv=!D.mv;save();draw();return;}
+  const msh=e.target.closest("[data-msh]");if(msh){D.m0=(D.m0||0)+(+msh.dataset.msh);save();draw();return;}
+  const mad=e.target.closest("[data-madd]");if(mad&&!e.target.closest(".mgi")){const [g,sp,m]=mad.dataset.madd.split("|");edit({id:"i"+Date.now(),g,sp,n:"",m:0,mu:"y",h:0,hu:"w",_new:1,_mf:m});return;}
+  const p=e.target.closest("[data-p]");if(p){D.per=p.dataset.p;D.mv=false;save();draw();return;}
+  const it=e.target.closest(".ci,.mi,.fc[data-id],.mgi[data-id],.mun button[data-id]");if(it){const x=ALL().find(x=>x.id===it.dataset.id);if(x.sport){D.sportOn=!D.sportOn;save();draw();rewk();return;}x.lucky?editLucky(x):edit(x);return;}
   const wdb=e.target.closest("[data-wd]");if(wdb){D.wd=+wdb.dataset.wd;save();draw();return;}
   const q1=e.target.closest("[data-wslot]");if(q1){editWeek(q1.dataset.wslot);return;}
   const q2=e.target.closest("[data-wfix]");if(q2){editFix(q2.dataset.wfix);return;}
@@ -413,11 +445,12 @@ const usel=(id,v)=>`<select id="${id}">${Object.entries(UNIT).map(([k,u])=>`<opt
 function editLucky(x){
   $("box").innerHTML=`<h3>${esc(x.full||x.n)}</h3><p style="font-size:13px;color:var(--muted);margin:0 0 6px">Lucky 的數字從 Lucky 手冊來，在那邊改。這裡決定整個 Lucky 要不要算進合計。</p>
    <label>Lucky 整個專案</label><div class="kb" id="ek"><button data-k="on" aria-pressed="${!!D.luckyOn}">算進來</button><button data-k="off" aria-pressed="${!D.luckyOn}">先不算</button></div>
+   <label>排在月份（月份看法用）</label><div class="r">${monSel("emf",(monOf(x)||{}).f||"",true)} 到 ${monSel("emt",(monOf(x)||{}).t||"",false)}</div>
    <div class="bt"><a href="../../Lucky/" style="margin-right:auto;font-size:13px;color:var(--muted)">打開 Lucky ›</a><button id="ecan">取消</button><button class="ok" id="eok">好</button></div>`;
   $("ov").classList.add("on");let kk=D.luckyOn?"on":"off";
   $("ek").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kk=b.dataset.k;$("ek").querySelectorAll("[data-k]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ecan").onclick=()=>$("ov").classList.remove("on");
-  $("eok").onclick=()=>{D.luckyOn=kk==="on";save();draw();rewk();$("ov").classList.remove("on");};}
+  $("eok").onclick=()=>{D.luckyOn=kk==="on";{let f=$("emf").value,t=$("emt").value||f;if(f&&t<f)[f,t]=[t,f];D.mon[x.id]=f?{f,t}:{f:""};}save();draw();rewk();$("ov").classList.remove("on");};}
 
 function edit(x){
   $("box").innerHTML=`<h3>${x._new?"加一項":"改這一項"}</h3>
@@ -429,16 +462,20 @@ function edit(x){
    <label>空間</label><div class="kb" id="esp">${["",...Object.keys(SPACE)].map(k=>`<button data-sp="${k}" aria-pressed="${(x.sp||"")===k}">${k?SPACE[k]:"不分"}</button>`).join("")}</div>
    <label>部位</label><div class="kb" id="ept">${["",...PARTS].map(k=>`<button data-pt="${k}" aria-pressed="${(x.part||"")===k}">${k||"不分"}</button>`).join("")}</div></div>
    <label>屬於</label><select class="full" id="eg">${GROUPS.map(([k,n])=>`<option value="${k}"${k===x.g?" selected":""}>${n}</option>`).join("")}</select>
+   <label>錢的方向</label><div class="kb" id="eio"><button data-io="" aria-pressed="${x.io!=="in"}">花出去</button><button data-io="in" aria-pressed="${x.io==="in"}">進來的錢</button></div>
+   <label>排在月份（月份看法用）</label><div class="r">${monSel("emf",(D.mon[x.id]||{}).f||x._mf||"",true)} 到 ${monSel("emt",(D.mon[x.id]||{}).t||(D.mon[x.id]||{}).f||x._mf||"",false)}</div>
    <label>備註</label><input class="full" id="eno" value="${esc(x.note||"")}">
    <div class="bt">${x._new?"":`<button class="del" id="edel">刪掉</button>`}<button id="ecan">取消</button><button class="ok" id="eok">好</button></div>`;
   $("ov").classList.add("on");
   let vt=x.vt||"n",pt=x.part||"",spv=x.sp||"";$("esp").querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{spv=b.dataset.sp;$("esp").querySelectorAll("[data-sp]").forEach(c=>c.setAttribute("aria-pressed",c===b));});const vb=()=>{$("vbox").style.display=$("eg").value==="v"?"":"none";};vb();$("eg").onchange=vb;
   $("evt").querySelectorAll("[data-vt]").forEach(b=>b.onclick=()=>{vt=b.dataset.vt;$("evt").querySelectorAll("[data-vt]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ept").querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{pt=b.dataset.pt;$("ept").querySelectorAll("[data-pt]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
+  let io=x.io||"";$("eio").querySelectorAll("[data-io]").forEach(b=>b.onclick=()=>{io=b.dataset.io;$("eio").querySelectorAll("[data-io]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   let kk=x.k||"";$("ek").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kk=b.dataset.k;$("ek").querySelectorAll("[data-k]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ecan").onclick=()=>$("ov").classList.remove("on");
-  if($("edel"))$("edel").onclick=()=>{D.items=D.items.filter(y=>y.id!==x.id);save();draw();$("ov").classList.remove("on");};
-  $("eok").onclick=()=>{const y={id:x.id,g:$("eg").value,n:$("en").value.trim()||"（沒有名字）",m:+$("em").value||0,mu:$("emu").value,h:+$("eh").value||0,hu:$("ehu").value,note:$("eno").value.trim(),k:kk,vt,part:pt,sp:spv};
+  if($("edel"))$("edel").onclick=()=>{delete D.mon[x.id];D.items=D.items.filter(y=>y.id!==x.id);save();draw();$("ov").classList.remove("on");};
+  $("eok").onclick=()=>{const y={id:x.id,g:$("eg").value,n:$("en").value.trim()||"（沒有名字）",m:+$("em").value||0,mu:$("emu").value,h:+$("eh").value||0,hu:$("ehu").value,note:$("eno").value.trim(),k:kk,vt,part:pt,sp:spv,io};if(!io)delete y.io;
+    {let f=$("emf").value,t=$("emt").value||f;if(f&&t<f)[f,t]=[t,f];if(f)D.mon[x.id]={f,t};else delete D.mon[x.id];}
     const i=D.items.findIndex(z=>z.id===x.id);if(i<0)D.items.push(y);else D.items[i]=y;D.open[y.g]=true;save();draw();$("ov").classList.remove("on");};}
 /* 12/6：「日」不跟著哪一天跳，放三個基本模板：五個時段＋這一天的時間和錢 */
 const DSLOT=["起床","早","中","晚","睡前"];
@@ -550,8 +587,63 @@ function editStar(id){const R=DR(),s=(R.northStars||[]).find(x=>x.id===id);if(!s
 function editSea(id){const R=DR();R.seasons=R.seasons||{};R.fish=R.fish||[];const set=fid=>{if(fid)R.seasons[id]=Object.assign(R.seasons[id]||{},{fishId:fid});else if(R.seasons[id])delete R.seasons[id].fishId;DSAVE(R);};
   const o=choose(id.replace("Q"," ").replace(/ (\d)/,(m,q)=>" "+SN[q]),[...R.fish.map(f=>({n:f.name,f:()=>set(f.id)})),{n:"清空",f:()=>set(null)}],`<label class="ppl">或新增一件<input id="ppn" placeholder="例如 北歐"></label><div class="ppa"><button class="ok" id="ppadd">加進這一季</button></div>`);
   o.querySelector("#ppadd").onclick=()=>{const n=o.querySelector("#ppn").value.trim();if(!n)return;const f={id:"f"+Date.now().toString(36),name:n,kind:"trip",status:"pool"};R.fish.push(f);o.hidden=true;set(f.id);};}
-const _draw=draw;draw=function(){_draw();week();};
+
+/* ===== 12/22：月份看法（康復計畫併進總覽） ===== */
+D.mon=D.mon||{};
+const MSTAGE={"2026-12":["術後 1 個月內：只散步、不唱、只保濕",0],"2027-01":["1/17 前同上・1/18 起輕度有氧、可以騎車、閉嘴輕哼、淡妝",1],"2027-02":["6 週～3 個月：回診確認後極輕量運動、小聲唱、練編髮・底妝、可以燙染",0],"2027-03":["3/17 前同上・3/18 起慢慢恢復重訓、正常練唱、短場街演",1],"2027-04":["3 個月以後：大多恢復，醫美再等",0],"2027-05":["3 個月以後",0],"2027-06":["半年：醫美可以問醫師",0]};
+const ymAdd=(ym,n)=>{let [y,m]=ym.split("-").map(Number);m+=n;while(m>12){m-=12;y++;}while(m<1){m+=12;y--;}return y+"-"+String(m).padStart(2,"0");};
+const ymNow=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");})();
+function monList(){const s=ymAdd(ymNow,D.m0||0);return [0,1,2,3,4,5,6].map(i=>ymAdd(s,i));}
+function monSel(id,v,blank){const L=[];for(let i=-6;i<=18;i++)L.push(ymAdd(ymNow,i));if(v&&!L.includes(v))L.push(v);L.sort();return `<select id="${id}">${blank?`<option value="">不排</option>`:`<option value="">同一個月</option>`}${L.map(m=>`<option value="${m}"${m===v?" selected":""}>${m.slice(0,4)} 年 ${+m.slice(5)} 月</option>`).join("")}</select>`;}
+/* Lucky 的項目沒在 D.items 裡，預設：一次的放 5 月，每月的 5 月起 */
+function monOf(x){const r=D.mon[x.id];if(r)return r.f?r:null;if(x.lucky)return x.mu==="y"?{f:"2027-05",t:"2027-05"}:{f:"2027-05",t:"2027-06"};return null;}
+const inMon=(x,m)=>{const r=monOf(x);return r&&m>=r.f&&m<=(r.t||r.f);};
+function mAmt(x){const v=+x.m||0;if(!v)return 0;const r=monOf(x)||{};if(x.mu==="m")return v;if(x.mu==="y")return (r.f&&(r.t||r.f)!==r.f)?v/12:v;if(x.mu==="w")return v*365/12/7;return v*365/12;}
+const MROWS=[["t","",GROUPS[0][1],"#C9705A"],["c","",GROUPS[1][1],"#A88A5C"],["v","gym","🏋️ 健身房","#B5546F"],["v","spa","🧴 保養廠","#B5546F"],["v","glam","💄 梳化間","#B5546F"],["v","","其他","#B5546F"],["o","",GROUPS[3][1],"#8C93A8"]];
+function monthView(){
+  const el=$("mgrid");if(!D.mv){el.innerHTML="";return;}
+  const M=monList(),A=ALL();
+  const rowItems=(g,sp)=>A.filter(x=>x.g===g&&(g!=="v"||(sp==="gym"||sp==="spa"||sp==="glam"?x.sp===sp:!["gym","spa","glam"].includes(x.sp))));
+  let h=`<div class="mvh"><button data-msh="-1">‹</button><span>${+M[0].slice(5)} 月～${+M[6].slice(5)} 月</span><button data-msh="1">›</button><a href="https://fuwei0618-cmd.github.io/OGS/" target="_blank" style="margin-left:10px;color:#8E2B2B;text-decoration:none">OGS 能做什麼 ›</a></div><div class="mvx"><div class="mg"><div></div>`;
+  h+=M.map(m=>`<div class="mgm${m===ymNow?" now":""}"><b>${+m.slice(5)} 月</b><small>${m.slice(0,4)}</small></div>`).join("");
+  if(M.some(m=>MSTAGE[m]))h+=`<div class="mgl" style="--c:#86B3B3">術後階段<small>OGS</small></div>`+M.map(m=>`<div class="mgs${MSTAGE[m]&&MSTAGE[m][1]?" half":""}">${esc((MSTAGE[m]||[""])[0])}</div>`).join("");
+  let vHead=false;
+  MROWS.forEach(([g,sp,n,c])=>{
+    const L=rowItems(g,sp);if(g==="v"&&sp===""&&!L.some(x=>M.some(m=>inMon(x,m))))return;
+    if(g==="v"&&!vHead){vHead=true;h+=`<div class="mgl" style="--c:${c};grid-column:1/-1;border-left-width:4px;padding:4px 6px">${GROUPS[2][1]}</div>`;}
+    h+=`<div class="mgl${g==="v"?" sub":""}" style="--c:${c}">${n}</div>`;
+    M.forEach(m=>{const C=L.filter(x=>inMon(x,m));
+      h+=`<div class="mgc${m===ymNow?" now":""}" data-madd="${g}|${sp}|${m}" style="--c:${c}">${C.map(x=>{const r=monOf(x),cont=r.f!==m,a=mAmt(x),inn=x.io==="in";
+        return `<button class="mgi${inn?" in":""}${cont?" cont":""}${counted(x)||inn&&!x.k?"":" off"}" data-id="${x.id}">${esc(x.n)}${x.k?`<em>${KIND[x.k][1]}</em>`:""}${a?`<span class="a">${inn?"＋":"－"}${fm(a)}${x.mu==="m"||(r.t&&r.t!==r.f)?"/月":""}</span>`:(inn?`<span class="a">金額？</span>`:"")}</button>`;}).join("")}</div>`;});});
+  h+=`<div class="mgl" style="--c:var(--ink)">每月合計<small>不算的不加</small></div>`+M.map(m=>{const C=A.filter(x=>inMon(x,m)&&!x.k);const i=C.filter(x=>x.io==="in").reduce((a,x)=>a+mAmt(x),0),o=C.filter(x=>x.io!=="in").reduce((a,x)=>a+mAmt(x),0);
+    const f0=n=>Math.round(n).toLocaleString("zh-TW");return `<div class="mgt">${i?`<span class="p">＋${f0(i)}</span><br>`:""}<span class="m">－${f0(o)}</span><b>${i-o>=0?"＋":"－"}${f0(Math.abs(i-o))}</b></div>`;}).join("");
+  h+=`</div></div>`;
+  const un=A.filter(x=>!monOf(x));
+  h+=`<details class="mun"><summary>還沒排月份的 ${un.length} 件（點一件就能排進去）</summary>${GROUPS.map(([k,n,c])=>{const U=un.filter(x=>x.g===k);return U.length?`<div style="margin-top:8px"><b style="font-size:12.5px">${n}</b><div class="fl2">${U.map(x=>`<button data-id="${x.id}" style="--c:${c}">${esc(x.n)}</button>`).join("")}</div></div>`:"";}).join("")}</details>`;
+  el.innerHTML=h;}
+/* 把康復計畫的內容搬進總覽（只做一次；有在康復計畫頁改過的，用改過的） */
+if(!D.recMig){
+  let R=null;try{R=JSON.parse(localStorage.getItem("origina.recovery.v1")||"null");}catch(e){}
+  const SEEDR=[["money","朋友還錢","in",0,"2027-01",,"金額自己填"],["money","保險理賠","in",0,"2027-03",,"先不算進預算，拿到了才算意外收入"],["money","百萬一年存款","save",20000,"2027-01","2027-06"],["fixed","正顎分期","out",30000,"2026-12","2027-06","共 12 期；確認最後一期是哪個月"],["fixed","WorldGym 月費","out",1188,"2027-03","2027-06","休養期請假中"],["buy","按摩椅墊","out",0,"2026-12",,"休養期就可以用"],["buy","粉底","out",0,"2027-02",,"1/29 起練底妝，那時再買才試得準顏色"],["buy","工作套裝","out",0,"2027-02",,"消腫後試穿比較準"],["buy","假人頭（練編髮）","out",500,"2027-02"],["heal","6～8 週回診","none",0,"2027-02",,"約 1/29–2/12；問運動、燙染、唱歌、養髮藥"],["heal","3 個月回診","none",0,"2027-03",,"約 3/18；問重訓、正常唱歌"],["heal","物理治療（唯心）","out",2000,"2027-02","2027-06","一個月一次，醫師說可以運動之後"],["heal","養髮（皮膚科＋藥）","out",1750,"2027-02","2027-06"],["heal","燙髮","out",0,"2027-03",,"回診確認後；選能坐著或側躺洗頭的店"],["heal","腰椎 MRI（還痛才做）","out",12000,"2027-04",,"3/18 後還不舒服再做",1],["class","合唱團・單次","out",300,"2027-02","2027-03","先單次 300，不綁約"],["class","合唱團・半年繳","out",5000,"2027-04",,"4–9 月；平均一個月 833"],["class","街演第一場（短場）","none",0,"2027-04",,"30–60 分鐘、全唱熟歌"],["class","高跟鞋課程","none",0,"2027-06",,"11 月決定 2027 先不上、錢給養髮",1],["lucky","決定要不要接 Lucky","none",0,"2027-04",,"條件：理賠有下來、3 個月回診 OK、腰不痛了"]].map(([r,n,t,a,f,to,note,mb])=>({r,n,t,a,f,to,note,k:mb?"maybe":""}));
+  const src=(R&&R.items&&R.items.length)?R.items:SEEDR;
+  const ALIAS={"假人頭（練編髮）":"假人頭","物理治療（唯心）":"物理治療","養髮（皮膚科＋藥）":"養髮（看診＋藥）","高跟鞋課程":"HH 課程"};
+  const PTM={"按摩椅墊":"體態","粉底":"臉","工作套裝":"身材","燙髮":"頭髮","6～8 週回診":"臉","3 個月回診":"臉","腰椎 MRI（還痛才做）":"體態"};
+  const SPM={"按摩椅墊":"spa","粉底":"glam","工作套裝":"glam","燙髮":"glam","6～8 週回診":"spa","3 個月回診":"spa","腰椎 MRI（還痛才做）":"spa"};
+  const GM={money:"c",fixed:"v",buy:"v",heal:"v",class:"t",lucky:"o"};
+  src.forEach((r,i)=>{
+    if(/Lucky/.test(r.n)&&/買|養/.test(r.n))return;
+    const ex=D.items.find(x=>x.n===(ALIAS[r.n]||r.n));
+    const one=!r.to||r.to===r.f;
+    if(ex){D.mon[ex.id]={f:r.f,t:r.to||r.f};if(!(+ex.m)&&r.a){ex.m=r.a;ex.mu=one?"y":"m";}return;}
+    const g=r.n==="高跟鞋課程"?"v":GM[r.r]||"v";
+    const y={id:"r"+i+"_"+Date.now().toString(36),g,n:r.n,m:r.a||0,mu:one?"y":"m",h:0,hu:"w",note:r.note||"",k:r.k==="maybe"?"pre":"",vt:/回診|MRI/.test(r.n)?"t":"n",part:PTM[r.n]||"",sp:g==="v"?(SPM[r.n]||(r.r==="buy"?"glam":r.r==="heal"?"spa":"")):""};
+    if(r.t==="in")y.io="in";
+    D.items.push(y);D.mon[y.id]={f:r.f,t:r.to||r.f};});
+  if(/[?&#]mv/.test(location.search+location.hash))D.mv=true;
+  D.recMig=1;save();}
+if(/[?&#]mv/.test(location.search+location.hash))D.mv=true;
+const _draw=draw;draw=function(){_draw();week();monthView();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612062140";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612222330";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

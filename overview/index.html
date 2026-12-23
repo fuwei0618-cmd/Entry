@@ -289,7 +289,14 @@ html,body{overflow:auto}
 .nhh b{color:var(--ink)}
 
 /* 12/22：月份看法（原本的康復計畫併進來）：直＝三殿＋跟在你身邊，橫＝月份，上面一條 OGS 術後階段 */
-body.mv #wkbox,body.mv #vbox,body.mv #rows,body.mv #tot,body.mv #pies,body.mv #show,body.mv .note{display:none!important}
+body.mv .m2,body.mv #wkbox,body.mv #vbox,body.mv #rows,body.mv #tot,body.mv #pies,body.mv #show,body.mv .note{display:none!important}
+.mgi.slim{padding:1px 6px;font-size:10.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgc.lk{flex-direction:row;flex-wrap:wrap;align-content:flex-start}
+.mgi.blk{width:auto;min-width:34px;padding:3px 6px;font-size:11px;border-left-width:0;border:1px solid color-mix(in srgb,var(--c) 45%,#fff);text-align:center;border-radius:6px}
+.mgi.blk.cont{opacity:.5;border-style:dashed}
+.mgi{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mgc.over{outline:2px dashed #3A2F27;outline-offset:-2px;background:#FFF6E8}
+body.dragging{cursor:grabbing}
 #mgrid{display:none}body.mv #mgrid{display:block}
 .per .mvb{margin-left:8px}
 .mvh{display:flex;align-items:center;gap:8px;justify-content:center;margin:0 0 8px;font-size:13px;color:var(--muted)}
@@ -590,7 +597,7 @@ function editSea(id){const R=DR();R.seasons=R.seasons||{};R.fish=R.fish||[];cons
 
 /* ===== 12/22：月份看法（康復計畫併進總覽） ===== */
 D.mon=D.mon||{};
-const MSTAGE={"2026-12":["術後 1 個月內：只散步、不唱、只保濕",0],"2027-01":["1/17 前同上・1/18 起輕度有氧、可以騎車、閉嘴輕哼、淡妝",1],"2027-02":["6 週～3 個月：回診確認後極輕量運動、小聲唱、練編髮・底妝、可以燙染",0],"2027-03":["3/17 前同上・3/18 起慢慢恢復重訓、正常練唱、短場街演",1],"2027-04":["3 個月以後：大多恢復，醫美再等",0],"2027-05":["3 個月以後",0],"2027-06":["半年：醫美可以問醫師",0]};
+const MSTAGE={"2026-12":["術後 1 個月內：只散步、不唱、只保濕",0],"2027-01":["1/17 前同上・1/18 起輕度有氧、可以騎車、閉嘴輕哼、淡妝",1],"2027-02":["2/6 農曆新年・6 週～3 個月：回診確認後極輕量運動、小聲唱、練編髮・底妝、可以燙染",0],"2027-03":["3/17 前同上・3/18 起慢慢恢復重訓、正常練唱、短場街演",1],"2027-04":["3 個月以後：大多恢復，醫美再等",0],"2027-05":["3 個月以後",0],"2027-06":["半年：醫美可以問醫師",0]};
 const ymAdd=(ym,n)=>{let [y,m]=ym.split("-").map(Number);m+=n;while(m>12){m-=12;y++;}while(m<1){m+=12;y--;}return y+"-"+String(m).padStart(2,"0");};
 const ymNow=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");})();
 function monList(){const s=ymAdd(ymNow,D.m0||0);return [0,1,2,3,4,5,6].map(i=>ymAdd(s,i));}
@@ -599,28 +606,50 @@ function monSel(id,v,blank){const L=[];for(let i=-6;i<=18;i++)L.push(ymAdd(ymNow
 function monOf(x){const r=D.mon[x.id];if(r)return r.f?r:null;if(x.lucky)return x.mu==="y"?{f:"2027-05",t:"2027-05"}:{f:"2027-05",t:"2027-06"};return null;}
 const inMon=(x,m)=>{const r=monOf(x);return r&&m>=r.f&&m<=(r.t||r.f);};
 function mAmt(x){const v=+x.m||0;if(!v)return 0;const r=monOf(x)||{};if(x.mu==="m")return v;if(x.mu==="y")return (r.f&&(r.t||r.f)!==r.f)?v/12:v;if(x.mu==="w")return v*365/12/7;return v*365/12;}
-const MROWS=[["t","",GROUPS[0][1],"#C9705A"],["c","",GROUPS[1][1],"#A88A5C"],["v","gym","🏋️ 健身房","#B5546F"],["v","spa","🧴 保養廠","#B5546F"],["v","glam","💄 梳化間","#B5546F"],["v","","其他","#B5546F"],["o","",GROUPS[3][1],"#8C93A8"]];
+const MROWS=[["t","",GROUPS[0][1],"#C9705A"],["c","",GROUPS[1][1],"#A88A5C"],["v","gym","🏋️ 健身房","#B5546F"],["v","spa","🧴 保養廠","#B5546F"],["v","glam","💄 梳化間","#B5546F"],["v","","其他","#B5546F"],["o","lucky","🐶 Lucky","#D9A23A"],["o","","其他","#8C93A8"]];
 function monthView(){
   const el=$("mgrid");if(!D.mv){el.innerHTML="";return;}
   const M=monList(),A=ALL();
-  const rowItems=(g,sp)=>A.filter(x=>x.g===g&&(g!=="v"||(sp==="gym"||sp==="spa"||sp==="glam"?x.sp===sp:!["gym","spa","glam"].includes(x.sp))));
+  const isL=x=>!!x.lucky||/Lucky/.test(x.n);
+  const rowItems=(g,sp)=>A.filter(x=>x.g===g&&(g==="o"?(sp==="lucky"?isL(x):!isL(x)):g!=="v"||(sp==="gym"||sp==="spa"||sp==="glam"?x.sp===sp:!["gym","spa","glam"].includes(x.sp))));
   let h=`<div class="mvh"><button data-msh="-1">‹</button><span>${+M[0].slice(5)} 月～${+M[6].slice(5)} 月</span><button data-msh="1">›</button><a href="https://fuwei0618-cmd.github.io/OGS/" target="_blank" style="margin-left:10px;color:#8E2B2B;text-decoration:none">OGS 能做什麼 ›</a></div><div class="mvx"><div class="mg"><div></div>`;
   h+=M.map(m=>`<div class="mgm${m===ymNow?" now":""}"><b>${+m.slice(5)} 月</b><small>${m.slice(0,4)}</small></div>`).join("");
   if(M.some(m=>MSTAGE[m]))h+=`<div class="mgl" style="--c:#86B3B3">術後階段<small>OGS</small></div>`+M.map(m=>`<div class="mgs${MSTAGE[m]&&MSTAGE[m][1]?" half":""}">${esc((MSTAGE[m]||[""])[0])}</div>`).join("");
-  let vHead=false;
+  const heads={};
   MROWS.forEach(([g,sp,n,c])=>{
-    const L=rowItems(g,sp);if(g==="v"&&sp===""&&!L.some(x=>M.some(m=>inMon(x,m))))return;
-    if(g==="v"&&!vHead){vHead=true;h+=`<div class="mgl" style="--c:${c};grid-column:1/-1;border-left-width:4px;padding:4px 6px">${GROUPS[2][1]}</div>`;}
-    h+=`<div class="mgl${g==="v"?" sub":""}" style="--c:${c}">${n}</div>`;
+    const L=rowItems(g,sp);if((g==="v"||g==="o")&&sp===""&&!L.some(x=>M.some(m=>inMon(x,m))))return;
+    if((g==="v"||g==="o")&&!heads[g]){heads[g]=1;const gc=g==="v"?"#B5546F":"#8C93A8";h+=`<div class="mgl" style="--c:${gc};grid-column:1/-1;border-left-width:4px;padding:4px 6px">${GROUPS.find(z=>z[0]===g)[1]}</div>`;}
+    h+=`<div class="mgl${g==="v"||g==="o"?" sub":""}" style="--c:${c}">${n}</div>`;
     M.forEach(m=>{const C=L.filter(x=>inMon(x,m));
+      if(sp==="lucky"){h+=`<div class="mgc lk${m===ymNow?" now":""}" data-madd="${g}|${sp}|${m}" style="--c:${c}">${C.map(x=>{const r=monOf(x),cont=r.f!==m;return `<button class="mgi blk${cont?" cont":""}${counted(x)?"":" off"}" data-id="${x.id}" data-m="${m}" title="${esc(x.full||x.n)}${mAmt(x)?"・"+fm(mAmt(x))+" 元":""}">${esc(x.n.replace(/^Lucky\s*/,""))}</button>`;}).join("")}</div>`;return;}
       h+=`<div class="mgc${m===ymNow?" now":""}" data-madd="${g}|${sp}|${m}" style="--c:${c}">${C.map(x=>{const r=monOf(x),cont=r.f!==m,a=mAmt(x),inn=x.io==="in";
-        return `<button class="mgi${inn?" in":""}${cont?" cont":""}${counted(x)||inn&&!x.k?"":" off"}" data-id="${x.id}">${esc(x.n)}${x.k?`<em>${KIND[x.k][1]}</em>`:""}${a?`<span class="a">${inn?"＋":"－"}${fm(a)}${x.mu==="m"||(r.t&&r.t!==r.f)?"/月":""}</span>`:(inn?`<span class="a">金額？</span>`:"")}</button>`;}).join("")}</div>`;});});
+        if(cont)return `<button class="mgi cont slim${counted(x)||inn&&!x.k?"":" off"}" data-id="${x.id}" data-m="${m}">${esc(x.n)}</button>`;
+        return `<button class="mgi${inn?" in":""}${counted(x)||inn&&!x.k?"":" off"}" data-id="${x.id}" data-m="${m}">${esc(x.n)}${x.k?`<em>${KIND[x.k][1]}</em>`:""}${a?`<span class="a">${inn?"＋":"－"}${fm(a)}${x.mu==="m"||(r.t&&r.t!==r.f)?"/月":""}</span>`:(inn?`<span class="a">金額？</span>`:"")}</button>`;}).join("")}</div>`;});});
   h+=`<div class="mgl" style="--c:var(--ink)">每月合計<small>不算的不加</small></div>`+M.map(m=>{const C=A.filter(x=>inMon(x,m)&&!x.k);const i=C.filter(x=>x.io==="in").reduce((a,x)=>a+mAmt(x),0),o=C.filter(x=>x.io!=="in").reduce((a,x)=>a+mAmt(x),0);
     const f0=n=>Math.round(n).toLocaleString("zh-TW");return `<div class="mgt">${i?`<span class="p">＋${f0(i)}</span><br>`:""}<span class="m">－${f0(o)}</span><b>${i-o>=0?"＋":"－"}${f0(Math.abs(i-o))}</b></div>`;}).join("");
   h+=`</div></div>`;
   const un=A.filter(x=>!monOf(x));
   h+=`<details class="mun"><summary>還沒排月份的 ${un.length} 件（點一件就能排進去）</summary>${GROUPS.map(([k,n,c])=>{const U=un.filter(x=>x.g===k);return U.length?`<div style="margin-top:8px"><b style="font-size:12.5px">${n}</b><div class="fl2">${U.map(x=>`<button data-id="${x.id}" style="--c:${c}">${esc(x.n)}</button>`).join("")}</div></div>`:"";}).join("")}</details>`;
-  el.innerHTML=h;}
+  el.innerHTML=h;if(window.__impMsg){undoToast2(window.__impMsg);window.__impMsg="";}}
+function undoToast2(msg){let t=$("ut2");if(!t){t=document.createElement("div");t.id="ut2";t.style.cssText="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#3A2A24;color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;z-index:60";document.body.appendChild(t);}t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,4000);}
+/* 拖拉：按住一件（手機、平板按住一下）拖到別的月份；同一殿裡也可以換房間 */
+(()=>{let st=null,drag=null,swallow=false,timer=null;
+  const cellAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest(".mgc");};
+  const begin=()=>{if(!st)return;drag=st;const r=st.el.getBoundingClientRect();const g=st.el.cloneNode(true);g.className+=" ghost";g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;pointer-events:none;z-index:80;opacity:.9;transform:rotate(-2deg);box-shadow:0 6px 18px rgba(0,0,0,.18)`;document.body.appendChild(g);drag.g=g;drag.dx=st.x-r.left;drag.dy=st.y-r.top;st.el.style.opacity=".3";document.body.classList.add("dragging");};
+  document.addEventListener("pointerdown",e=>{const el=e.target.closest(".mgi[data-id]");if(!el||!D.mv)return;st={el,id:el.dataset.id,m:el.dataset.m,x:e.clientX,y:e.clientY,touch:e.pointerType!=="mouse"};clearTimeout(timer);if(st.touch)timer=setTimeout(begin,260);});
+  document.addEventListener("pointermove",e=>{if(!st)return;if(!drag){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)>8){if(st.touch){clearTimeout(timer);st=null;}else begin();}return;}
+    drag.g.style.left=(e.clientX-drag.dx)+"px";drag.g.style.top=(e.clientY-drag.dy)+"px";document.querySelectorAll(".mgc.over").forEach(c=>c.classList.remove("over"));const c=cellAt(e.clientX,e.clientY);if(c)c.classList.add("over");});
+  document.addEventListener("touchmove",e=>{if(drag)e.preventDefault();},{passive:false});
+  const end=e=>{clearTimeout(timer);if(!drag){st=null;return;}const c=cellAt(e.clientX,e.clientY);drag.g.remove();drag.el.style.opacity="";document.body.classList.remove("dragging");document.querySelectorAll(".mgc.over").forEach(c=>c.classList.remove("over"));
+    swallow=true;setTimeout(()=>swallow=false,350);
+    if(c){const [g,sp,m]=c.dataset.madd.split("|");const x=ALL().find(z=>z.id===drag.id);const r=monOf(x);
+      if(x&&r){const n=(+m.slice(0,4)-+drag.m.slice(0,4))*12+(+m.slice(5)-+drag.m.slice(5));const prev=JSON.stringify(D.mon[x.id]||null),prevSp=x.sp;
+        if(n){D.mon[x.id]={f:ymAdd(r.f,n),t:ymAdd(r.t||r.f,n)};}
+        if(g===x.g&&g==="v"&&sp!==(x.sp||"")&&!x.lucky){x.sp=sp;}
+        if(n||x.sp!==prevSp){save();draw();undoToast(`「${x.n}」移到 ${+ymAdd(r.f,n).slice(5)} 月`,()=>{const p=JSON.parse(prev);if(p)D.mon[x.id]=p;else delete D.mon[x.id];x.sp=prevSp;save();draw();});}}}
+    drag=null;st=null;};
+  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",e=>{clearTimeout(timer);if(drag)end(e);st=null;});
+  document.addEventListener("click",e=>{if(swallow&&e.target.closest("#mgrid")){e.stopPropagation();e.preventDefault();swallow=false;}},true);})();
 /* 把康復計畫的內容搬進總覽（只做一次；有在康復計畫頁改過的，用改過的） */
 if(!D.recMig){
   let R=null;try{R=JSON.parse(localStorage.getItem("origina.recovery.v1")||"null");}catch(e){}
@@ -641,9 +670,24 @@ if(!D.recMig){
     D.items.push(y);D.mon[y.id]={f:r.f,t:r.to||r.f};});
   if(/[?&#]mv/.test(location.search+location.hash))D.mv=true;
   D.recMig=1;save();}
+
+/* 12/23：私人資料用連結匯入（#imp=…），不寫進公開的程式碼；匯入後先標成待同步，三天內每次打開都補一次缺的 */
+window.addEventListener("hashchange",()=>{if(/#imp=/.test(location.hash))location.reload();});
+function applyImp(P,addOnly){
+  (P.unmon||[]).forEach(n=>{if(addOnly)return;D.items.filter(x=>x.n===n).forEach(x=>delete D.mon[x.id]);});
+  (P.items||[]).forEach(it0=>{const it={...it0},mon=it.mon;delete it.mon;let ex=D.items.find(x=>x.n===it.n&&x.g===it.g)||(it.was?D.items.find(x=>x.n===it.was):null);delete it.was;
+    if(ex){if(!addOnly)Object.assign(ex,it);}else{ex=Object.assign({id:"x"+Math.random().toString(36).slice(2,9),m:0,mu:"m",h:0,hu:"w",k:"",vt:"n",part:"",sp:""},it);D.items.push(ex);}
+    if(mon&&(!addOnly||!D.mon[ex.id]))D.mon[ex.id]={f:mon[0],t:mon[1]||mon[0]};});
+  Object.entries(P.mon||{}).forEach(([n,r])=>{if(n==="@lucky"){LUCKY().forEach(x=>{if(addOnly&&D.mon[x.id])return;D.mon[x.id]=x.mu==="y"?{f:r[0],t:r[0]}:{f:r[0],t:r[1]||r[0]};});return;}
+    const ex=D.items.find(x=>x.n===n);if(!ex||(addOnly&&D.mon[ex.id]))return;D.mon[ex.id]={f:r[0],t:r[1]||r[0]};});}
+{const PK="origina.overview.pendingImp";const mm=/#imp=([A-Za-z0-9_\-]+)/.exec(location.hash);
+ try{if(mm){const P=JSON.parse(decodeURIComponent(escape(atob(mm[1].replace(/-/g,"+").replace(/_/g,"/")))));applyImp(P,false);localStorage.setItem(PK,JSON.stringify({P,at:Date.now()}));D.mv=true;save();
+     const mk="origina-sync-meta:overview",me=JSON.parse(localStorage.getItem(mk)||"{}");me.dirty=true;me.localAt=Date.now();localStorage.setItem(mk,JSON.stringify(me));
+     history.replaceState(null,"",location.pathname+"?mv=1");window.__impMsg="匯入好了：已經排進月份看法";}
+   else{const q=JSON.parse(localStorage.getItem(PK)||"null");if(q){if(Date.now()-q.at>3*864e5)localStorage.removeItem(PK);else{applyImp(q.P,true);save();}}}}catch(e){}}
 if(/[?&#]mv/.test(location.search+location.hash))D.mv=true;
 const _draw=draw;draw=function(){_draw();week();monthView();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612222330";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612231600";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

@@ -603,7 +603,9 @@ const ymNow=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMont
 function monList(){const s=ymAdd(ymNow,D.m0||0);return [0,1,2,3,4,5,6].map(i=>ymAdd(s,i));}
 function monSel(id,v,blank){const L=[];for(let i=-6;i<=18;i++)L.push(ymAdd(ymNow,i));if(v&&!L.includes(v))L.push(v);L.sort();return `<select id="${id}">${blank?`<option value="">不排</option>`:`<option value="">同一個月</option>`}${L.map(m=>`<option value="${m}"${m===v?" selected":""}>${m.slice(0,4)} 年 ${+m.slice(5)} 月</option>`).join("")}</select>`;}
 /* Lucky 的項目沒在 D.items 裡，預設：一次的放 5 月，每月的 5 月起 */
-function monOf(x){const r=D.mon[x.id];if(r)return r.f?r:null;if(x.lucky)return x.mu==="y"?{f:"2027-05",t:"2027-05"}:{f:"2027-05",t:"2027-06"};return null;}
+/* 12/25：Lucky 什麼時候回家只在 Lucky App 決定（到家準備的拖拉板），這裡直接讀 Lucky 的資料 */
+function luckyHome(){try{const c=JSON.parse(localStorage.getItem("lucky-cache")||"null");const h=c&&c.data&&c.data.docs&&c.data.docs["plan/state"]&&c.data.docs["plan/state"].homeMonth;return h||"2027-07";}catch(e){return "2027-07";}}
+function monOf(x){if(x.lucky){const h=luckyHome();return x.mu==="y"?{f:h,t:h}:{f:h,t:ymAdd(h,11)};}const r=D.mon[x.id];if(r)return r.f?r:null;return null;}
 const inMon=(x,m)=>{const r=monOf(x);return r&&m>=r.f&&m<=(r.t||r.f);};
 function mAmt(x){const v=+x.m||0;if(!v)return 0;const r=monOf(x)||{};if(x.mu==="m")return v;if(x.mu==="y")return (r.f&&(r.t||r.f)!==r.f)?v/12:v;if(x.mu==="w")return v*365/12/7;return v*365/12;}
 const MROWS=[["t","",GROUPS[0][1],"#C9705A"],["c","",GROUPS[1][1],"#A88A5C"],["v","gym","🏋️ 健身房","#B5546F"],["v","spa","🧴 保養廠","#B5546F"],["v","glam","💄 梳化間","#B5546F"],["v","","其他","#B5546F"],["o","lucky","🐶 Lucky","#D9A23A"],["o","","其他","#8C93A8"]];
@@ -643,6 +645,7 @@ function undoToast2(msg){let t=$("ut2");if(!t){t=document.createElement("div");t
   const end=e=>{clearTimeout(timer);if(!drag){st=null;return;}const c=cellAt(e.clientX,e.clientY);drag.g.remove();drag.el.style.opacity="";document.body.classList.remove("dragging");document.querySelectorAll(".mgc.over").forEach(c=>c.classList.remove("over"));
     swallow=true;setTimeout(()=>swallow=false,350);
     if(c){const [g,sp,m]=c.dataset.madd.split("|");const x=ALL().find(z=>z.id===drag.id);const r=monOf(x);
+      if(x&&x.lucky){undoToast2("Lucky 什麼時候回家，在 Lucky App 的「到家準備」裡拖");drag=null;st=null;return;}
       if(x&&r){const n=(+m.slice(0,4)-+drag.m.slice(0,4))*12+(+m.slice(5)-+drag.m.slice(5));const prev=JSON.stringify(D.mon[x.id]||null),prevSp=x.sp;
         if(n){D.mon[x.id]={f:ymAdd(r.f,n),t:ymAdd(r.t||r.f,n)};}
         if(g===x.g&&g==="v"&&sp!==(x.sp||"")&&!x.lucky){x.sp=sp;}
@@ -688,6 +691,6 @@ function applyImp(P,addOnly){
 if(/[?&#]mv/.test(location.search+location.hash))D.mv=true;
 const _draw=draw;draw=function(){_draw();week();monthView();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612231600";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612251600";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

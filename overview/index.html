@@ -412,7 +412,7 @@ function draw(){
   $("rows").innerHTML=sum.filter(s=>s.k!=="v").map(s=>`<div class="fl" style="--c:${s.col}"><div class="flh"><b>${s.n}</b><span>時間 <em>${fh(s.h)}</em>・錢 <em>${s.m?fm(s.m)+" 元":"—"}</em></span></div><div class="fli">${s.L.map(x=>`<button class="fc${counted(x)?"":" off"}" data-id="${x.id}" title="${esc(x.desc||"")}">${esc(x.n)}<small>${[x.h?fh(conv(x.h,x.hu)):"",x.m?fm(conv(x.m,x.mu))+" 元":""].filter(Boolean).join("・")||"—"}</small></button>`).join("")}<button class="fc add" data-add="${s.k}">＋</button></div></div>`).join("");
   window.SUM=sum;__tot(TH,TM,pn);}
 /* 12/6：維納斯＝縱向部位 × 橫向自然／科技（跟維納斯的桌子一樣），上面可以只看梳化、保養或健身 */
-const SPACE={glam:"💄 梳化",spa:"🧴 保養",gym:"🏋️ 健身"};
+const SPACE={glam:"💄 梳化",spa:"🧴 保養",gym:"🏋️ 健身",rehab:"🩺 腰・關節"};
 const tot=L=>{const C=L.filter(counted);return [C.reduce((a,x)=>a+conv(x.h,x.hu),0),C.reduce((a,x)=>a+conv(x.m,x.mu),0)];};
 const tt=([h,m])=>`${fh(h)}・${m?fm(m)+" 元":"—"}`;
 const IT2=x=>`<button class="mi${counted(x)?"":" off"}" data-id="${x.id}" title="${esc(x.desc||"")}"><span class="mn">${esc(x.n)}${x.k?` <em class="tag">${KIND[x.k][1]}</em>`:""}</span><span class="mv">${[x.h?fh(conv(x.h,x.hu)):"",x.m?fm(conv(x.m,x.mu))+" 元":""].filter(Boolean).join("・")||"—"}</span><span class="mo">${[x.m?UNIT[x.mu][0]+" "+fm(+x.m)+" 元":"",x.h?UNIT[x.hu][0]+" "+x.h+" 小時":""].filter(Boolean).join("・")||"&nbsp;"}</span></button>`;
@@ -608,12 +608,12 @@ function luckyHome(){try{const c=JSON.parse(localStorage.getItem("lucky-cache")|
 function monOf(x){if(x.lucky){const h=luckyHome();return x.mu==="y"?{f:h,t:h}:{f:h,t:ymAdd(h,11)};}const r=D.mon[x.id];if(r)return r.f?r:null;return null;}
 const inMon=(x,m)=>{const r=monOf(x);return r&&m>=r.f&&m<=(r.t||r.f);};
 function mAmt(x){const v=+x.m||0;if(!v)return 0;const r=monOf(x)||{};if(x.mu==="m")return v;if(x.mu==="y")return (r.f&&(r.t||r.f)!==r.f)?v/12:v;if(x.mu==="w")return v*365/12/7;return v*365/12;}
-const MROWS=[["t","",GROUPS[0][1],"#C9705A"],["c","",GROUPS[1][1],"#A88A5C"],["v","gym","🏋️ 健身房","#B5546F"],["v","spa","🧴 保養廠","#B5546F"],["v","glam","💄 梳化間","#B5546F"],["v","","其他","#B5546F"],["o","lucky","🐶 Lucky","#D9A23A"],["o","","其他","#8C93A8"]];
+const MROWS=[["t","",GROUPS[0][1],"#C9705A"],["c","",GROUPS[1][1],"#A88A5C"],["v","gym","🏋️ 健身房","#B5546F"],["v","rehab","🩺 腰・關節","#B5546F"],["v","spa","🧴 保養廠","#B5546F"],["v","glam","💄 梳化間","#B5546F"],["v","","其他","#B5546F"],["o","lucky","🐶 Lucky","#D9A23A"],["o","","其他","#8C93A8"]];
 function monthView(){
   const el=$("mgrid");if(!D.mv){el.innerHTML="";return;}
   const M=monList(),A=ALL();
   const isL=x=>!!x.lucky||/Lucky/.test(x.n);
-  const rowItems=(g,sp)=>A.filter(x=>x.g===g&&(g==="o"?(sp==="lucky"?isL(x):!isL(x)):g!=="v"||(sp==="gym"||sp==="spa"||sp==="glam"?x.sp===sp:!["gym","spa","glam"].includes(x.sp))));
+  const rowItems=(g,sp)=>A.filter(x=>x.g===g&&(g==="o"?(sp==="lucky"?isL(x):!isL(x)):g!=="v"||(sp==="gym"||sp==="spa"||sp==="glam"||sp==="rehab"?x.sp===sp:!["gym","spa","glam","rehab"].includes(x.sp))));
   let h=`<div class="mvh"><button data-msh="-1">‹</button><span>${+M[0].slice(5)} 月～${+M[6].slice(5)} 月</span><button data-msh="1">›</button><a href="https://fuwei0618-cmd.github.io/OGS/" target="_blank" style="margin-left:10px;color:#8E2B2B;text-decoration:none">OGS 能做什麼 ›</a></div><div class="mvx"><div class="mg"><div></div>`;
   h+=M.map(m=>`<div class="mgm${m===ymNow?" now":""}"><b>${+m.slice(5)} 月</b><small>${m.slice(0,4)}</small></div>`).join("");
   if(M.some(m=>MSTAGE[m]))h+=`<div class="mgl" style="--c:#86B3B3">術後階段<small>OGS</small></div>`+M.map(m=>`<div class="mgs${MSTAGE[m]&&MSTAGE[m][1]?" half":""}">${esc((MSTAGE[m]||[""])[0])}</div>`).join("");
@@ -677,7 +677,7 @@ if(!D.recMig){
 /* 12/23：私人資料用連結匯入（#imp=…），不寫進公開的程式碼；匯入後先標成待同步，三天內每次打開都補一次缺的 */
 window.addEventListener("hashchange",()=>{if(/#imp=/.test(location.hash))location.reload();});
 function applyImp(P,addOnly){
-  (P.unmon||[]).forEach(n=>{if(addOnly)return;D.items.filter(x=>x.n===n).forEach(x=>delete D.mon[x.id]);});
+  (P.unmon||[]).forEach(n=>{D.items.filter(x=>x.n===n).forEach(x=>delete D.mon[x.id]);});
   (P.items||[]).forEach(it0=>{const it={...it0},mon=it.mon;delete it.mon;let ex=D.items.find(x=>x.n===it.n&&x.g===it.g)||(it.was?D.items.find(x=>x.n===it.was):null);delete it.was;
     if(ex){if(!addOnly)Object.assign(ex,it);}else{ex=Object.assign({id:"x"+Math.random().toString(36).slice(2,9),m:0,mu:"m",h:0,hu:"w",k:"",vt:"n",part:"",sp:""},it);D.items.push(ex);}
     if(mon&&(!addOnly||!D.mon[ex.id]))D.mon[ex.id]={f:mon[0],t:mon[1]||mon[0]};});
@@ -689,8 +689,9 @@ function applyImp(P,addOnly){
      history.replaceState(null,"",location.pathname+"?mv=1");window.__impMsg="匯入好了：已經排進月份看法";}
    else{const q=JSON.parse(localStorage.getItem(PK)||"null");if(q){if(Date.now()-q.at>3*864e5)localStorage.removeItem(PK);else{applyImp(q.P,true);save();}}}}catch(e){}}
 if(/[?&#]mv/.test(location.search+location.hash))D.mv=true;
+if((D.rehabMig||0)<2){D.items.forEach(x=>{if(x.g==="v"&&(["記錄疼痛","物理治療","腰椎 MRI（還痛才做）"].includes(x.n)||/檢查點/.test(x.n)))x.sp="rehab";});if(D.items.some(x=>x.n==="記錄疼痛"))D.rehabMig=2;save();}
 const _draw=draw;draw=function(){_draw();week();monthView();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612251600";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612251610";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

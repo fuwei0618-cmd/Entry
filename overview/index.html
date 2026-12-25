@@ -58,6 +58,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"P
 .box input,.box select{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink)}
 .box .r{display:flex;gap:6px;align-items:center}.box .r input{flex:1;min-width:0}
 .box .full{width:100%}
+.box textarea{font:inherit;font-size:15px;line-height:1.6;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);min-height:84px;resize:vertical;box-sizing:border-box;display:block}
 .box .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .box .bt button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;cursor:pointer}
 .box .bt .ok{background:var(--ink);color:#FFFCF6;border-color:var(--ink)}
@@ -471,12 +472,13 @@ function edit(x){
    <label>屬於</label><select class="full" id="eg">${GROUPS.map(([k,n])=>`<option value="${k}"${k===x.g?" selected":""}>${n}</option>`).join("")}</select>
    <label>錢的方向</label><div class="kb" id="eio"><button data-io="" aria-pressed="${x.io!=="in"}">花出去</button><button data-io="in" aria-pressed="${x.io==="in"}">進來的錢</button></div>
    <label>排在月份（月份看法用）</label><div class="r">${monSel("emf",(D.mon[x.id]||{}).f||x._mf||"",true)} 到 ${monSel("emt",(D.mon[x.id]||{}).t||(D.mon[x.id]||{}).f||x._mf||"",false)}</div>
-   <label>備註</label><input class="full" id="eno" value="${esc(x.note||"")}">
+   <label>備註</label><textarea class="full" id="eno" rows="3">${esc(x.note||"")}</textarea>
    <div class="bt">${x._new?"":`<button class="del" id="edel">刪掉</button>`}<button id="ecan">取消</button><button class="ok" id="eok">好</button></div>`;
   $("ov").classList.add("on");
   let vt=x.vt||"n",pt=x.part||"",spv=x.sp||"";$("esp").querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{spv=b.dataset.sp;$("esp").querySelectorAll("[data-sp]").forEach(c=>c.setAttribute("aria-pressed",c===b));});const vb=()=>{$("vbox").style.display=$("eg").value==="v"?"":"none";};vb();$("eg").onchange=vb;
   $("evt").querySelectorAll("[data-vt]").forEach(b=>b.onclick=()=>{vt=b.dataset.vt;$("evt").querySelectorAll("[data-vt]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ept").querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{pt=b.dataset.pt;$("ept").querySelectorAll("[data-pt]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
+  {const t=$("eno");if(t){const fit=()=>{t.style.height="auto";t.style.height=Math.min(t.scrollHeight+2,260)+"px";};fit();t.oninput=fit;}}
   let io=x.io||"";$("eio").querySelectorAll("[data-io]").forEach(b=>b.onclick=()=>{io=b.dataset.io;$("eio").querySelectorAll("[data-io]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   let kk=x.k||"";$("ek").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kk=b.dataset.k;$("ek").querySelectorAll("[data-k]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ecan").onclick=()=>$("ov").classList.remove("on");
@@ -692,6 +694,6 @@ if(/[?&#]mv/.test(location.search+location.hash))D.mv=true;
 if((D.rehabMig||0)<2){D.items.forEach(x=>{if(x.g==="v"&&(["記錄疼痛","物理治療","腰椎 MRI（還痛才做）"].includes(x.n)||/檢查點/.test(x.n)))x.sp="rehab";});if(D.items.some(x=>x.n==="記錄疼痛"))D.rehabMig=2;save();}
 const _draw=draw;draw=function(){_draw();week();monthView();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612251610";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612251650";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

@@ -611,7 +611,7 @@ function monList(){const s=ymAdd(ymNow,D.m0||0);return [0,1,2,3,4,5,6].map(i=>ym
 function monSel(id,v,blank){const L=[];for(let i=-6;i<=18;i++)L.push(ymAdd(ymNow,i));if(v&&!L.includes(v))L.push(v);L.sort();return `<select id="${id}">${blank?`<option value="">不排</option>`:`<option value="">同一個月</option>`}${L.map(m=>`<option value="${m}"${m===v?" selected":""}>${m.slice(0,4)} 年 ${+m.slice(5)} 月</option>`).join("")}</select>`;}
 /* Lucky 的項目沒在 D.items 裡，預設：一次的放 5 月，每月的 5 月起 */
 /* 12/25：Lucky 什麼時候回家只在 Lucky App 決定（到家準備的拖拉板），這裡直接讀 Lucky 的資料 */
-function luckyHome(){try{const c=JSON.parse(localStorage.getItem("lucky-cache")||"null");const h=c&&c.data&&c.data.docs&&c.data.docs["plan/state"]&&c.data.docs["plan/state"].homeMonth;return h||"2027-06";}catch(e){return "2027-06";}}
+function luckyHome(){try{const o=localStorage.getItem("origina.overview.luckyHome");if(o)return o;const c=JSON.parse(localStorage.getItem("lucky-cache")||"null");const h=c&&c.data&&c.data.docs&&c.data.docs["plan/state"]&&c.data.docs["plan/state"].homeMonth;return h||"2027-06";}catch(e){return "2027-06";}}
 function monOf(x){if(x.lucky){const o=D.mon[x.id];if(o&&o.f)return o;const h=luckyHome();return x.mu==="y"?{f:h,t:h}:{f:h,t:ymAdd(h,11)};}const r=D.mon[x.id];if(r)return r.f?r:null;return null;}
 const inMon=(x,m)=>{const r=monOf(x);return r&&m>=r.f&&m<=(r.t||r.f);};
 const mSpan=r=>r&&r.f?((+((r.t||r.f).slice(0,4))-+r.f.slice(0,4))*12+(+((r.t||r.f).slice(5))-+r.f.slice(5))+1):1;
@@ -699,11 +699,16 @@ function applyImp(P,addOnly,made){made=made||{};
      history.replaceState(null,"",location.pathname+"?mv=1");window.__impMsg="匯入好了：已經排進月份看法";}
    else{const q=JSON.parse(localStorage.getItem(PK)||"null");if(q){if(Date.now()-q.at>3*864e5)localStorage.removeItem(PK);else{q.made=applyImp(q.P,true,q.made||{});localStorage.setItem(PK,JSON.stringify(q));save();}}}}catch(e){}}
 if(/[?&#]mv/.test(location.search+location.hash))D.mv=true;
+/* 回家月份：從 OneDrive 的 Lucky 資料讀（iPad 主畫面的 Lucky 和 Safari 的日晷不共用資料，所以走雲端） */
+(async()=>{for(let i=0;i<20&&!(window.OriginaSync&&OriginaSync.api);i++)await new Promise(r=>setTimeout(r,300));
+  try{if(!window.OriginaSync||!(await OriginaSync.getToken()))return;const j=await OriginaSync.api.getJSON("Lucky/lucky-data.json");
+    const h=j&&j.docs&&j.docs["plan/state"]&&j.docs["plan/state"].homeMonth;if(!h)return;
+    if(h!==localStorage.getItem("origina.overview.luckyHome")){localStorage.setItem("origina.overview.luckyHome",h);if(typeof draw==="function")draw();}}catch(e){}})();
 if(!D.lkMig){Object.keys(D.mon).forEach(k=>{if(/^L-/.test(k))delete D.mon[k];});D.lkMig=1;save();}
 if((D.rehabMig||0)<2){D.items.forEach(x=>{if(x.g==="v"&&(["記錄疼痛","物理治療","腰椎 MRI（還痛才做）"].includes(x.n)||/檢查點/.test(x.n)))x.sp="rehab";});if(D.items.some(x=>x.n==="記錄疼痛"))D.rehabMig=2;save();}
 if(!D.zgMig){const old=D.items.filter(x=>x.n==="正顎分期");if(old.length&&D.items.some(x=>/正顎刷卡/.test(x.n))){old.forEach(x=>delete D.mon[x.id]);D.items=D.items.filter(x=>x.n!=="正顎分期");D.zgMig=1;save();}}
 const _draw=draw;draw=function(){_draw();week();monthView();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612251910";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612251920";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

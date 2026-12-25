@@ -293,6 +293,7 @@ html,body{overflow:auto}
 body.mv .m2,body.mv #wkbox,body.mv #vbox,body.mv #rows,body.mv #tot,body.mv #pies,body.mv #show,body.mv .note{display:none!important}
 .mgi.slim{padding:1px 6px;font-size:10.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mgc.lk{flex-direction:row;flex-wrap:wrap;align-content:flex-start}
+.mgi.blk .a{display:block;font-size:10.5px;color:#7A3238}
 .mgi.blk{width:auto;min-width:34px;padding:3px 6px;font-size:11px;border-left-width:0;border:1px solid color-mix(in srgb,var(--c) 45%,#fff);text-align:center;border-radius:6px}
 .mgi.blk.cont{opacity:.5;border-style:dashed}
 .mgi{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -384,7 +385,7 @@ if(!D.vtMig){const M={"正顎分期":["t","臉"],"養髮（看診＋藥）":["t"
 if(!D.luckyMig){D.items=D.items.filter(x=>!["養 Lucky","買 Lucky"].includes(x.n));D.luckyMig=1;}
 D.lk=D.lk||{};
 /* Lucky 的數字從 Lucky 那邊讀，這裡只記算不算（還沒接回家前預設不算） */
-const LUCKY=()=>(window.LUCKY_BUDGET||[]).map(x=>({id:"L-"+x.id,g:"o",n:"Lucky "+(x.s||x.n),full:x.n,desc:(/（(.*)）/.exec(x.n)||[])[1]||"",m:x.m,mu:x.mu,h:x.h,hu:x.hu,note:{once:"第一年",care:"估計"}[x.id]||"",k:D.luckyOn?"":"pre",lucky:x.id}));
+const LUCKY=()=>(window.LUCKY_BUDGET||[]).map(x=>({id:"L-"+x.id,g:"o",n:"Lucky "+(x.s||x.n),full:x.n,desc:(/（(.*)）/.exec(x.n)||[])[1]||"",m:x.m,mu:x.mu,h:x.h,hu:x.hu,note:{once:"第一年",care:"估計",flex:"看情況買"}[x.id]||"",k:!D.luckyOn?"pre":(x.flex&&!D.luckyFlex?"pre":""),lucky:x.id,flex:!!x.flex}));
 const SPORT=()=>[{id:"S-sport",g:"v",vt:"n",part:"體態",sp:"gym",n:"術後運動",desc:"有氧、教練課、團課、HH",m:0,mu:"m",h:4.2,hu:"w",note:"醫生說可以運動之後",k:D.sportOn?"":"pre",sport:1}];
 const ALL=()=>D.items.concat(LUCKY(),SPORT());
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}};
@@ -453,12 +454,13 @@ const usel=(id,v)=>`<select id="${id}">${Object.entries(UNIT).map(([k,u])=>`<opt
 function editLucky(x){
   $("box").innerHTML=`<h3>${esc(x.full||x.n)}</h3><p style="font-size:13px;color:var(--muted);margin:0 0 6px">Lucky 的數字從 Lucky 手冊來，在那邊改。這裡決定整個 Lucky 要不要算進合計。</p>
    <label>Lucky 整個專案</label><div class="kb" id="ek"><button data-k="on" aria-pressed="${!!D.luckyOn}">算進來</button><button data-k="off" aria-pressed="${!D.luckyOn}">先不算</button></div>
-   <label>排在月份（月份看法用）</label><div class="r">${monSel("emf",(monOf(x)||{}).f||"",true)} 到 ${monSel("emt",(monOf(x)||{}).t||"",false)}</div>
+   ${x.flex?`<label>彈性選擇（幼幼班、空氣清淨機、自動餵食器）</label><div class="kb" id="efx"><button data-fx="on" aria-pressed="${!!D.luckyFlex}">算進來</button><button data-fx="off" aria-pressed="${!D.luckyFlex}">先不算</button></div>`:""}
+   <p style="font-size:13px;color:var(--muted);margin:10px 0 0">什麼時候回家：${+luckyHome().slice(5)} 月，在 Lucky App 的「到家準備」裡拖。</p>
    <div class="bt"><a href="../../Lucky/" style="margin-right:auto;font-size:13px;color:var(--muted)">打開 Lucky ›</a><button id="ecan">取消</button><button class="ok" id="eok">好</button></div>`;
-  $("ov").classList.add("on");let kk=D.luckyOn?"on":"off";
+  $("ov").classList.add("on");let kk=D.luckyOn?"on":"off",fx=D.luckyFlex?"on":"off";if($("efx"))$("efx").querySelectorAll("[data-fx]").forEach(b=>b.onclick=()=>{fx=b.dataset.fx;$("efx").querySelectorAll("[data-fx]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ek").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kk=b.dataset.k;$("ek").querySelectorAll("[data-k]").forEach(c=>c.setAttribute("aria-pressed",c===b));});
   $("ecan").onclick=()=>$("ov").classList.remove("on");
-  $("eok").onclick=()=>{D.luckyOn=kk==="on";{let f=$("emf").value,t=$("emt").value||f;if(f&&t<f)[f,t]=[t,f];D.mon[x.id]=f?{f,t}:{f:""};}save();draw();rewk();$("ov").classList.remove("on");};}
+  $("eok").onclick=()=>{D.luckyOn=kk==="on";if(x.flex)D.luckyFlex=fx==="on";save();draw();rewk();$("ov").classList.remove("on");};}
 
 function edit(x){
   $("box").innerHTML=`<h3>${x._new?"加一項":"改這一項"}</h3>
@@ -628,7 +630,7 @@ function monthView(){
     if((g==="v"||g==="o")&&!heads[g]){heads[g]=1;const gc=g==="v"?"#B5546F":"#8C93A8";h+=`<div class="mgl" style="--c:${gc};grid-column:1/-1;border-left-width:4px;padding:4px 6px">${GROUPS.find(z=>z[0]===g)[1]}</div>`;}
     h+=`<div class="mgl${g==="v"||g==="o"?" sub":""}" style="--c:${c}">${n}${sp==="lucky"?`<small>${+luckyHome().slice(5)} 月回家・<a href="../../Lucky/" style="color:inherit">在 Lucky 改</a></small>`:""}</div>`;
     M.forEach(m=>{const C=L.filter(x=>inMon(x,m));
-      if(sp==="lucky"){h+=`<div class="mgc lk${m===ymNow?" now":""}" data-madd="${g}|${sp}|${m}" style="--c:${c}">${C.map(x=>{const r=monOf(x),cont=r.f!==m;return `<button class="mgi blk${cont?" cont":""}${counted(x)?"":" off"}" data-id="${x.id}" data-m="${m}" title="${esc(x.full||x.n)}${mAmt(x)?"・"+fm(mAmt(x))+" 元":""}">${esc(x.n.replace(/^Lucky\s*/,""))}</button>`;}).join("")}</div>`;return;}
+      if(sp==="lucky"){h+=`<div class="mgc lk${m===ymNow?" now":""}" data-madd="${g}|${sp}|${m}" style="--c:${c}">${C.map(x=>{const r=monOf(x),cont=r.f!==m;const a=mAmt(x,m);return `<button class="mgi blk${cont&&!a?" cont":""}${counted(x)?"":" off"}" data-id="${x.id}" data-m="${m}" title="${esc(x.full||x.n)}">${esc(x.n.replace(/^Lucky\s*/,""))}${a?`<span class="a">－${fm(a)}</span>`:""}</button>`;}).join("")}</div>`;return;}
       h+=`<div class="mgc${m===ymNow?" now":""}" data-madd="${g}|${sp}|${m}" style="--c:${c}">${C.map(x=>{const r=monOf(x),cont=r.f!==m,a=mAmt(x,m),inn=x.io==="in";
         if(cont)return `<button class="mgi cont slim${counted(x)||inn&&!x.k?"":" off"}" data-id="${x.id}" data-m="${m}">${esc(x.n)}</button>`;
         return `<button class="mgi${inn?" in":""}${counted(x)||inn&&!x.k?"":" off"}" data-id="${x.id}" data-m="${m}">${esc(x.n)}${x.k?`<em>${KIND[x.k][1]}</em>`:""}${a?`<span class="a">${inn?"＋":"－"}${fm(a)}${mUnit(x,r)}</span>`:(inn?`<span class="a">金額？</span>`:"")}</button>`;}).join("")}</div>`;});});
@@ -699,6 +701,6 @@ if((D.rehabMig||0)<2){D.items.forEach(x=>{if(x.g==="v"&&(["記錄疼痛","物理
 if(!D.zgMig){const old=D.items.filter(x=>x.n==="正顎分期");if(old.length&&D.items.some(x=>/正顎刷卡/.test(x.n))){old.forEach(x=>delete D.mon[x.id]);D.items=D.items.filter(x=>x.n!=="正顎分期");D.zgMig=1;save();}}
 const _draw=draw;draw=function(){_draw();week();monthView();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612251810";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612251830";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

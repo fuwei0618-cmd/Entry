@@ -12,8 +12,10 @@ h1{font:600 22px "Songti TC","Noto Serif TC",serif;letter-spacing:.3em;margin:4p
 <script src="../sync/origina-rec.js"></script>
 </head><body><div class="wrap">
 <h1>紀錄</h1>
-<p class="sub">雜記和看自己都寫在這裡。各 App 裡記的（Vocal、Cathay、維納斯）也會照三殿出現在這裡。</p>
+<p class="sub">雜記和看自己（BabyKing）都寫在這裡。各 App 裡記的也會照殿出現：Vocal → Teresa、Cathay → Chiara、維納斯 → LuckyLene。</p>
 <div id="rec"></div>
 </div>
-<script>OriginaRec.mount(document.getElementById("rec"),{all:true});</script>
+<p class="sub" style="max-width:728px;margin:18px auto;padding:0 16px">貼上 Claude 給的紀錄連結：<input id="pl" style="font:inherit;width:60%;padding:4px 8px;border:1px solid var(--line);border-radius:8px"> <button id="pb" style="font:inherit;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:#fff">加進來</button></p>
+<script>document.getElementById("pb").onclick=()=>{const v=document.getElementById("pl").value;const i=v.indexOf("#rec=");if(i<0){alert("這不是紀錄連結");return;}history.replaceState(null,"",location.pathname+v.slice(i));location.reload();};
+OriginaRec.mount(document.getElementById("rec"),{all:true});</script>
 </body></html>

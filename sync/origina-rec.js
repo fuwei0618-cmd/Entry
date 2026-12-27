@@ -10,7 +10,7 @@
   if (window.OriginaRec) return;
   const KEY = "origina.journal.v1", FILE = "Journal/journal.json";
   const HUB = "https://fuwei0618-cmd.github.io";
-  const HALLS = { t: ["🎤", "媽祖殿", "#C9705A"], c: ["💰", "財神殿", "#A88A5C"], v: ["💄", "月老殿", "#B5546F"], me: ["👁️", "雜記・看自己", "#7B8494"] };
+  const HALLS = { t: ["", "Teresa", "#C9705A"], c: ["", "Chiara", "#A88A5C"], v: ["", "LuckyLene", "#B5546F"], me: ["", "BabyKing", "#7B8494"] };   /* 12/27：三殿改名、拿掉符號；看自己＝BabyKing */
   const APPS = { vocal: ["Vocal", "t"], cathay: ["Cathay", "c"], venus: ["維納斯", "v"], gym: ["健身房", "v"], hh: ["高跟鞋", "v"], origina: ["日晷", "me"] };
   const TPL = {
     simple: [["text", "寫點什麼", 5]],
@@ -111,7 +111,7 @@
     for (const x of items) {
       if (x.date !== last) { last = x.date; h += `<div class="orc-day">${+x.date.slice(5, 7)}/${+x.date.slice(8)}（${wk(x.date)}）</div>`; }
       const H = HALLS[x.hall] || HALLS.me, A = APPS[x.app];
-      h += `<button class="orc-card" data-orc-id="${x.id}" style="--c:${H[2]}"><div class="orc-meta"><b>${H[0]} ${H[1]}</b>${A && o.all ? "・" + esc(A[0]) : ""}${x.time ? "・" + esc(x.time) : ""}</div>${x.title ? `<div class="orc-t">${esc(x.title)}</div>` : ""}<div class="orc-p">${preview(x)}</div></button>`;
+      h += `<button class="orc-card" data-orc-id="${x.id}" style="--c:${H[2]}"><div class="orc-meta"><b>${H[1]}</b>${A && o.all ? "・" + esc(A[0]) : ""}${x.time ? "・" + esc(x.time) : ""}</div>${x.title ? `<div class="orc-t">${esc(x.title)}</div>` : ""}<div class="orc-p">${preview(x)}</div></button>`;
     }
     return h;
   }
@@ -122,11 +122,11 @@
     return "";
   }
   function mount(el, o) {
-    o = Object.assign({ all: false, filter: "all" }, o || {}); addCss();
+    o = Object.assign({ all: false, filter: "all" }, o || {}); addCss(); if (o.all) { const n = importHash(); if (n > 0) setTimeout(() => alert("加進紀錄了：" + n + " 筆"), 50); }
     if (o.all) { try { o.filter = localStorage.getItem("origina.journal.filter") || "all"; } catch (e) {} }
     el.classList.add("orc");
     const draw = () => {
-      el.innerHTML = `<div class="orc-top">${o.all ? [["all", "全部"], ...Object.entries(HALLS).map(([k, v]) => [k, v[0] + " " + v[1]])].map(([k, n]) => `<button class="orc-chip" data-orc-f="${k}" aria-pressed="${o.filter === k}">${n}</button>`).join("") : ""}${syncHTML()}<button class="orc-add" data-orc-new>＋ 記一筆</button></div>${listHTML(o)}`;
+      el.innerHTML = `<div class="orc-top">${o.all ? [["all", "全部"], ...Object.entries(HALLS).map(([k, v]) => [k, v[1]])].map(([k, n]) => `<button class="orc-chip" data-orc-f="${k}" aria-pressed="${o.filter === k}">${n}</button>`).join("") : ""}${syncHTML()}<button class="orc-add" data-orc-new>＋ 記一筆</button></div>${listHTML(o)}`;
     };
     el.addEventListener("click", e => {
       const f = e.target.closest("[data-orc-f]"); if (f) { o.filter = f.dataset.orcF; try { localStorage.setItem("origina.journal.filter", o.filter); } catch (x) {} draw(); return; }
@@ -155,7 +155,7 @@
     const fields = () => (TPL[x.tpl] || TPL.simple).map(([k, n, r]) => `<label>${esc(n)}</label><textarea data-k="${k}" rows="${r}">${esc((x.f || {})[k] || "")}</textarea>`).join("");
     sheet(`<div class="orc-h"><h3>${isNew ? "記一筆" : "這一筆"}</h3><button class="orc-x" aria-label="關閉">✕</button></div>
       <div class="orc-f">
-        ${o.all ? `<label>放哪一殿</label><div class="orc-halls">${Object.entries(HALLS).map(([k, v]) => `<button type="button" class="orc-chip" data-h="${k}" aria-pressed="${x.hall === k}">${v[0]} ${v[1]}</button>`).join("")}</div>
+        ${o.all ? `<label>放哪一殿</label><div class="orc-halls">${Object.entries(HALLS).map(([k, v]) => `<button type="button" class="orc-chip" data-h="${k}" aria-pressed="${x.hall === k}">${v[1]}</button>`).join("")}</div>
         <label>格式</label><div class="orc-halls"><button type="button" class="orc-chip" data-tp="simple" aria-pressed="${x.tpl === "simple"}">一般</button><button type="button" class="orc-chip" data-tp="cathay" aria-pressed="${x.tpl === "cathay"}">Cathay（CSN・心得・專題）</button></div>` : ""}
         <div class="orc-row"><div><label>日期</label><input type="date" id="orc-d" value="${esc(x.date)}"></div><div><label>時間</label><input type="time" id="orc-tm" value="${esc(x.time)}"></div></div>
         <label>標題（可以不寫）</label><input id="orc-ti" value="${esc(x.title)}">
@@ -186,13 +186,20 @@
     Object.assign(b.style, o.pos === "br" ? { right: "16px" } : { left: "16px" }, { bottom: `calc(${off} + env(safe-area-inset-bottom,0px))` });
     b.onclick = () => {
       const A = APPS[o.app] || [o.app, o.hall || "me"], H = HALLS[o.hall || A[1]] || HALLS.me;
-      sheet(`<div class="orc-h"><h3>${H[0]} ${esc(A[0])} 的紀錄</h3><button class="orc-x" aria-label="關閉">✕</button></div><div id="orc-in"></div><p style="font-size:12px;color:#8A8378;margin:14px 0 0">這裡記的，日晷「紀錄」也看得到（${H[1]}）。</p>`,
+      sheet(`<div class="orc-h"><h3>${esc(A[0])} 的紀錄</h3><button class="orc-x" aria-label="關閉">✕</button></div><div id="orc-in"></div><p style="font-size:12px;color:#8A8378;margin:14px 0 0">這裡記的，日晷「紀錄」也看得到（${H[1]}）。</p>`,
         (box, close) => { const v = mount(box.querySelector("#orc-in"), o); const ob = new MutationObserver(() => { if (!document.body.contains(box)) { views.delete(v.redraw); ob.disconnect(); } }); ob.observe(document.body, { childList: true }); });
     };
     document.body.appendChild(b);
   }
 
-  window.OriginaRec = { mount, fab, sync, HALLS, APPS };
+  /* 連結匯入（私人內容只走連結）：#rec=… */
+  function importHash() {
+    const m = (location.hash || "").match(/#rec=([\w-]+)/); if (!m) return 0;
+    try { const b = m[1].replace(/-/g, "+").replace(/_/g, "/"); const j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))));
+      let n = 0; D = load(); (j.items || []).forEach(x => { if (!D.items.some(y => y.id === x.id)) { x.at = Date.now(); D.items.push(x); n++; } }); store(D); later();
+      history.replaceState(null, "", location.pathname + location.search); return n; } catch (e) { return -1; }
+  }
+  window.OriginaRec = { mount, fab, sync, importHash, HALLS, APPS };
   const me = document.currentScript;
   if (me && me.dataset.app) {
     const o = { app: me.dataset.app, hall: me.dataset.hall, tpl: me.dataset.tpl, pos: me.dataset.pos || "bl", offset: +me.dataset.offset || 84 };

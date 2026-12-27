@@ -13,7 +13,7 @@
   const HALLS = { t: ["", "Teresa", "#C9705A"], c: ["", "Chiara", "#A88A5C"], v: ["", "LuckyLene", "#B5546F"], me: ["", "BabyKing", "#7B8494"] };   /* 12/27：三殿改名、拿掉符號；看自己＝BabyKing */
   const APPS = { vocal: ["Vocal", "t"], cathay: ["Cathay", "c"], venus: ["維納斯", "v"], gym: ["健身房", "v"], hh: ["高跟鞋", "v"], origina: ["日晷", "me"] };
   const TPL = {
-    simple: [["text", "寫點什麼", 5]],
+    simple: [["text", "寫點什麼", 12]],
     cathay: [["csn", "CSN", 2], ["share", "心得分享", 3], ["topic", "專題內容", 3], ["other", "其他", 2]]
   };
   const tplOf = (app, hall) => app === "cathay" || (hall === "c" && app === "cathay") ? "cathay" : "simple";
@@ -80,13 +80,14 @@
 .orc-empty{font-size:14px;color:var(--mu);padding:18px 4px}
 .orc-sync{font-size:12px;color:var(--mu)}.orc-sync button{font:inherit;font-size:12px;border:1px solid var(--ln);background:#FFFDF8;border-radius:999px;padding:2px 10px;cursor:pointer}
 .orc-ov{position:fixed;inset:0;background:rgba(30,26,22,.42);z-index:2147483000;display:flex;align-items:flex-end;justify-content:center}
-.orc-sh{background:#F6F1E8;width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.orc-sh{background:#F6F1E8;width:min(860px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
 @media(min-width:760px){.orc-ov{align-items:center}.orc-sh{border-radius:16px}}
 .orc-h{display:flex;align-items:center;gap:8px;margin:0 0 10px}.orc-h h3{margin:0;font-size:18px;flex:1}
 .orc-x{font:inherit;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mu)}
 .orc-f label{display:block;font-size:12.5px;color:var(--mu);margin:10px 0 4px}
 .orc-f input,.orc-f textarea,.orc-f select{width:100%;font:inherit;font-size:16px;border:1px solid var(--ln);border-radius:10px;background:#FFFDF8;padding:8px 10px;color:inherit}
-.orc-f textarea{resize:vertical;line-height:1.55}
+.orc-f textarea{resize:vertical;line-height:1.65;min-height:9em;overflow:hidden}
+.orc-row>*{min-width:0}.orc-f input[type=date],.orc-f input[type=time]{-webkit-appearance:none;appearance:none;min-height:44px}
 .orc-row{display:flex;gap:8px}.orc-row>*{flex:1}
 .orc-halls{display:flex;flex-wrap:wrap;gap:6px}
 .orc-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
@@ -174,6 +175,12 @@
             put(x); close();
           }
         });
+        /* 文字框跟著內容長高，不用在小框框裡捲 */
+        const fit = t => { t.style.height = "auto"; t.style.height = (t.scrollHeight + 4) + "px"; };
+        const fitAll = () => box.querySelectorAll("#orc-fs textarea").forEach(fit);
+        box.addEventListener("input", e => { if (e.target.tagName === "TEXTAREA") fit(e.target); });
+        new MutationObserver(fitAll).observe(box.querySelector("#orc-fs"), { childList: true });
+        setTimeout(fitAll, 0);
         if (isNew) setTimeout(() => { const t = box.querySelector("#orc-fs textarea"); t && t.focus(); }, 60);
       });
   }

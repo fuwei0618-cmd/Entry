@@ -30,6 +30,7 @@ tr:hover td{background:#FBFBFA}
 .cell{display:block;width:100%;min-height:33px;padding:7px 8px;border:0;background:transparent;font:inherit;color:var(--ink);outline:0;resize:none;overflow:hidden}
 .cell:focus{background:#fff;box-shadow:inset 0 0 0 2px #A8CFF3;border-radius:2px}
 .nm{font-weight:500}
+.od{font-size:13px;-webkit-appearance:none;appearance:none;min-width:0;color:var(--ink)}.od:not([value=""]){color:var(--ink)}.od.late{color:#C0392B;font-weight:600}
 .num{text-align:right}
 .ck{display:flex;align-items:center;justify-content:center;height:33px}
 .ck input{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1.5px solid #C7C6C3;border-radius:3px;cursor:pointer;margin:0;display:grid;place-items:center}
@@ -90,8 +91,8 @@ th{position:relative}
   <div class="views" id="views"></div>
   <div class="bulk" id="bulk" hidden></div>
   <div class="tw"><table>
-    <colgroup id="cg"><col style="width:34px"><col style="width:130px"><col style="width:170px"><col style="width:54px"><col style="width:54px"><col style="width:54px"><col style="width:90px"><col style="width:132px"><col style="width:96px"><col style="width:260px"></colgroup>
-    <thead><tr><th class="sh"><label class="ck"><input type="checkbox" id="all" aria-label="全選"></label></th><th><i>☰</i>分類</th><th><i>Aa</i>名稱</th><th><i>☑</i>確認</th><th><i>☑</i>下單</th><th><i>☑</i>下次</th><th><i>#</i>台幣</th><th><i>#</i>其他幣別</th><th><i>▾</i>來源</th><th><i>≡</i>備註</th></tr></thead>
+    <colgroup id="cg"><col style="width:34px"><col style="width:130px"><col style="width:170px"><col style="width:54px"><col style="width:54px"><col style="width:54px"><col style="width:90px"><col style="width:132px"><col style="width:96px"><col style="width:118px"><col style="width:260px"></colgroup>
+    <thead><tr><th class="sh"><label class="ck"><input type="checkbox" id="all" aria-label="全選"></label></th><th><i>☰</i>分類</th><th><i>Aa</i>名稱</th><th><i>☑</i>確認</th><th><i>☑</i>下單</th><th><i>☑</i>下次</th><th><i>#</i>台幣</th><th><i>#</i>其他幣別</th><th><i>▾</i>來源</th><th><i>📅</i>預計下單</th><th><i>≡</i>備註</th></tr></thead>
     <tbody id="tb"></tbody>
     <tfoot><tr><td></td><td></td><td>數量<b id="fc"></b></td><td></td><td></td><td></td><td class="num">合計<b id="fs"></b></td><td class="num" id="fo"></td><td colspan="2"></td></tr></tfoot>
   </table></div>
@@ -121,7 +122,7 @@ let picked=new Set();
 let q="";
 function sums(L){$("fs").textContent=L.reduce((a,i)=>a+(parseFloat(i.twd)||0),0).toLocaleString("zh-TW");const o={};L.forEach(i=>{const v=parseFloat(i.fx);if(v)o[i.cur]=(o[i.cur]||0)+v;});$("fo").innerHTML=Object.entries(o).map(([c,v])=>`${c}<b>${v.toLocaleString("zh-TW")}</b>`).join("　");}
 /* 欄寬：拖標題右邊的線調整，會記住 */
-function applyW(){const C=[...$("cg").children];(D.cw||[]).forEach((w,k)=>{if(w&&C[k])C[k].style.width=w+"px";});}
+function applyW(){if(D.cw&&D.cw.length===10&&!D.cwOd){D.cw.splice(9,0,118);D.cwOd=1;save();}const C=[...$("cg").children];(D.cw||[]).forEach((w,k)=>{if(w&&C[k])C[k].style.width=w+"px";});}
 function render(){
   const V=VIEWS.find(v=>v[0]===D.view)||VIEWS[0];
   $("views").innerHTML=VIEWS.map(([k,n,f])=>`<button data-v="${k}" aria-pressed="${V[0]===k}">▦ ${n} <small>${D.items.filter(f).length}</small></button>`).join("")+`<span class="sp"></span><input class="q" id="q" placeholder="搜尋" value="${esc(q)}"><button class="new" data-new>新增</button>`;
@@ -136,9 +137,10 @@ function render(){
    <td><input class="cell num" data-f="twd" inputmode="decimal" value="${esc(i.twd)}" placeholder=""></td>
    <td><div class="fxw"><input class="cell num" data-f="fx" inputmode="decimal" value="${esc(i.fx)}"><select class="sel cur" data-f="cur">${CURS.map(c=>`<option ${i.cur===c?"selected":""}>${c}</option>`).join("")}</select></div></td>
    <td><select class="sel" data-f="src"><option value="">—</option>${SRCS.map(c=>`<option ${i.src===c?"selected":""}>${c}</option>`).join("")}</select></td>
+   <td><input type="date" class="cell od${i.od&&!i.ord&&i.od<new Date().toISOString().slice(0,10)?" late":""}" data-f="od" value="${esc(i.od||"")}"></td>
    <td><textarea class="cell" data-f="note" rows="1">${esc(i.note)}</textarea></td>
 </tr>`;
-  $("tb").innerHTML=(L.length?L.map(row).join(""):`<tr><td colspan="10" class="empty">這裡還沒有東西</td></tr>`)+`<tr class="addr"><td colspan="10"><button data-new>＋ 新增一筆</button></td></tr>`;
+  $("tb").innerHTML=(L.length?L.map(row).join(""):`<tr><td colspan="11" class="empty">這裡還沒有東西</td></tr>`)+`<tr class="addr"><td colspan="11"><button data-new>＋ 新增一筆</button></td></tr>`;
   $("fc").textContent=L.length;sums(L);
   const vis=L.map(i=>i.id);$("all").checked=vis.length&&vis.every(id=>picked.has(id));
   const n=[...picked].filter(id=>D.items.some(i=>i.id===id)).length;$("bulk").hidden=!n;$("bulk").innerHTML=`<span>選了 ${n} 筆</span><button data-bdel>刪除</button><button data-bclr class="g">取消選取</button>`;

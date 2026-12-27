@@ -30,6 +30,14 @@ tr:hover td{background:#FBFBFA}
 .cell{display:block;width:100%;min-height:33px;padding:7px 8px;border:0;background:transparent;font:inherit;color:var(--ink);outline:0;resize:none;overflow:hidden}
 .cell:focus{background:#fff;box-shadow:inset 0 0 0 2px #A8CFF3;border-radius:2px}
 .nm{font-weight:500}
+button.od{text-align:left;cursor:pointer;font-size:13px}
+#odp{position:absolute;z-index:60;width:290px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:10px}
+#odp button{font:inherit;border:0;background:transparent;cursor:pointer;color:var(--ink);border-radius:8px}
+.odh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.odh button{font-size:20px;padding:2px 10px}.odh b{font-size:15px}
+.odw,.odg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.odw span{font-size:11.5px;color:var(--mute);padding:4px 0}
+.odw span:nth-child(n+6){color:#C0392B}
+.odg button{height:34px;font-size:14px}.odg button:hover{background:var(--hover)}.odg button.td{color:var(--blue);font-weight:700}.odg button.on{background:var(--blue);color:#fff}
+.odf{display:flex;justify-content:space-between;margin-top:6px}.odf button{font-size:13px;padding:6px 10px;color:var(--blue)}
 .od{font-size:13px;-webkit-appearance:none;appearance:none;min-width:0;color:var(--ink)}.od:not([value=""]){color:var(--ink)}.od.late{color:#C0392B;font-weight:600}
 .num{text-align:right}
 .ck{display:flex;align-items:center;justify-content:center;height:33px}
@@ -122,6 +130,20 @@ let picked=new Set();
 let q="";
 function sums(L){$("fs").textContent=L.reduce((a,i)=>a+(parseFloat(i.twd)||0),0).toLocaleString("zh-TW");const o={};L.forEach(i=>{const v=parseFloat(i.fx);if(v)o[i.cur]=(o[i.cur]||0)+v;});$("fo").innerHTML=Object.entries(o).map(([c,v])=>`${c}<b>${v.toLocaleString("zh-TW")}</b>`).join("　");}
 /* 欄寬：拖標題右邊的線調整，會記住 */
+/* 12/27：自己做的日曆，一週從週一開始、週日結束 */
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const odTxt=v=>{const d=new Date(v+"T00:00");return (d.getMonth()+1)+"/"+d.getDate()+"（"+"日一二三四五六"[d.getDay()]+"）"+(d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():"");};
+function openOd(el,it){let P=$("odp");if(!P){P=document.createElement("div");P.id="odp";document.body.appendChild(P);}
+  let cur=new Date((it.od||ymd(new Date()))+"T00:00");cur.setDate(1);
+  const draw=()=>{const y=cur.getFullYear(),m=cur.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),td=ymd(new Date());
+    let c="";for(let k=0;k<first;k++)c+="<span></span>";
+    for(let d=1;d<=n;d++){const v=ymd(new Date(y,m,d));c+=`<button data-d="${v}" class="${v===it.od?"on":""}${v===td?" td":""}">${d}</button>`;}
+    P.innerHTML=`<div class="odh"><button data-mv="-1">‹</button><b>${y} 年 ${m+1} 月</b><button data-mv="1">›</button></div><div class="odw">${"一二三四五六日".split("").map(w=>`<span>週${w}</span>`).join("")}</div><div class="odg">${c}</div><div class="odf"><button data-clr>清除</button><button data-today>今天</button></div>`;};
+  draw();const r=el.getBoundingClientRect();P.hidden=false;P.style.left=Math.max(8,Math.min(r.left,innerWidth-300))+"px";P.style.top=(r.bottom+4+scrollY)+"px";
+  P.onclick=e=>{e.stopPropagation();const mv=e.target.closest("[data-mv]");if(mv){cur.setMonth(cur.getMonth()+ +mv.dataset.mv);draw();return;}
+    const d=e.target.closest("[data-d]"),t=e.target.closest("[data-today]"),c=e.target.closest("[data-clr]");
+    if(d||t||c){it.od=d?d.dataset.d:t?ymd(new Date()):"";save();P.hidden=true;render();}};}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-odp]");if(b){e.stopPropagation();openOd(b,item(b));return;}const P=$("odp");if(P&&!P.hidden&&!e.target.closest("#odp"))P.hidden=true;},true);
 function applyW(){if(D.cw&&D.cw.length===10&&!D.cwOd){D.cw.splice(9,0,118);D.cwOd=1;save();}const C=[...$("cg").children];(D.cw||[]).forEach((w,k)=>{if(w&&C[k])C[k].style.width=w+"px";});}
 function render(){
   const V=VIEWS.find(v=>v[0]===D.view)||VIEWS[0];
@@ -137,7 +159,7 @@ function render(){
    <td><input class="cell num" data-f="twd" inputmode="decimal" value="${esc(i.twd)}" placeholder=""></td>
    <td><div class="fxw"><input class="cell num" data-f="fx" inputmode="decimal" value="${esc(i.fx)}"><select class="sel cur" data-f="cur">${CURS.map(c=>`<option ${i.cur===c?"selected":""}>${c}</option>`).join("")}</select></div></td>
    <td><select class="sel" data-f="src"><option value="">—</option>${SRCS.map(c=>`<option ${i.src===c?"selected":""}>${c}</option>`).join("")}</select></td>
-   <td><input type="date" class="cell od${i.od&&!i.ord&&i.od<new Date().toISOString().slice(0,10)?" late":""}" data-f="od" value="${esc(i.od||"")}"></td>
+   <td><button type="button" class="cell od${i.od&&!i.ord&&i.od<ymd(new Date())?" late":""}" data-odp>${i.od?odTxt(i.od):'<span style="color:#C7C6C3">選日期</span>'}</button></td>
    <td><textarea class="cell" data-f="note" rows="1">${esc(i.note)}</textarea></td>
 </tr>`;
   $("tb").innerHTML=(L.length?L.map(row).join(""):`<tr><td colspan="11" class="empty">這裡還沒有東西</td></tr>`)+`<tr class="addr"><td colspan="11"><button data-new>＋ 新增一筆</button></td></tr>`;

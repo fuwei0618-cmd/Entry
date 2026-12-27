@@ -132,7 +132,7 @@ function sums(L){$("fs").textContent=L.reduce((a,i)=>a+(parseFloat(i.twd)||0),0)
 /* 欄寬：拖標題右邊的線調整，會記住 */
 /* 12/27：自己做的日曆，一週從週一開始、週日結束 */
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const odTxt=v=>{const d=new Date(v+"T00:00");return (d.getMonth()+1)+"/"+d.getDate()+"（"+"日一二三四五六"[d.getDay()]+"）"+(d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():"");};
+const odTxt=v=>{const d=new Date(v+"T00:00");return (d.getMonth()+1)+"/"+d.getDate()+"("+"日一二三四五六"[d.getDay()]+")";};
 function openOd(el,it){let P=$("odp");if(!P){P=document.createElement("div");P.id="odp";document.body.appendChild(P);}
   let cur=new Date((it.od||ymd(new Date()))+"T00:00");cur.setDate(1);
   const draw=()=>{const y=cur.getFullYear(),m=cur.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),td=ymd(new Date());

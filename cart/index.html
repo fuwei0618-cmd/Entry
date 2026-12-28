@@ -132,7 +132,7 @@ const COLORS=[["灰","#E3E2E0","#32302C"],["棕","#EEE0DA","#64473A"],["橘","#F
 const tagSt=c=>{const u=(D.catc||{})[c];if(u)return `background:${u[0]};color:${u[1]}`;const k=Object.keys(PAL).find(k=>(c||"").startsWith(k));const p=PAL[k]||["#E3E2E0","#32302C"];return `background:${p[0]};color:${p[1]}`;};
 const tag=c=>c?`<span class="tag" style="${tagSt(c)}">${esc(c)}</span>`:"";
 const VIEWS=[["now","本次購物",i=>!i.ord&&!i.next],["ok","確認",i=>i.ok&&!i.ord],["ord","本次已下單",i=>i.ord],["next","下次再買",i=>i.next],["all","總覽",()=>true]];
-const SRCS=["已有","蝦皮","淘寶","酷澎","實體店","官網","其他"],CURS=["人民幣","美元","日圓","韓元","歐元","其他"];
+const SRCS=["已有","蝦皮","淘寶","拼多多","酷澎","實體店","官網","其他"],CURS=["人民幣","美元","日圓","韓元","歐元","其他"];
 let picked=new Set();
 let q="";
 function sums(L){$("fs").textContent=L.reduce((a,i)=>a+(parseFloat(i.twd)||0),0).toLocaleString("zh-TW");const o={};L.forEach(i=>{const v=parseFloat(i.fx);if(v)o[i.cur]=(o[i.cur]||0)+v;});$("fo").innerHTML=Object.entries(o).map(([c,v])=>`${c}<b>${v.toLocaleString("zh-TW")}</b>`).join("　");}

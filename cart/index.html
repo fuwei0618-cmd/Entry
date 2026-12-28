@@ -30,6 +30,18 @@ tr:hover td{background:#FBFBFA}
 .cell{display:block;width:100%;min-height:33px;padding:7px 8px;border:0;background:transparent;font:inherit;color:var(--ink);outline:0;resize:none;overflow:hidden}
 .cell:focus{background:#fff;box-shadow:inset 0 0 0 2px #A8CFF3;border-radius:2px}
 .nm{font-weight:500}
+.sortb{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;color:var(--ink);margin-right:6px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sortp{position:absolute;z-index:60;width:330px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:10px}
+#sortp[hidden]{display:none}
+#sortp .spt{font-size:12px;color:var(--mute);margin:6px 2px 4px}
+#sortp .spre{display:block;width:100%;text-align:left;font:inherit;border:1px solid var(--line);background:#FBFBFA;border-radius:8px;padding:7px 10px;margin-bottom:5px;cursor:pointer;color:var(--ink)}
+#sortp .spre b{font-size:14px}#sortp .spre small{display:block;color:var(--mute);font-size:12px}
+#sortp .srow{display:flex;align-items:center;gap:4px;margin-bottom:5px}
+#sortp .sn{width:18px;color:var(--mute);font-size:12px}
+#sortp select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:4px;background:#fff;color:var(--ink)}
+#sortp .srow button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 7px;cursor:pointer;color:var(--ink)}
+#sortp .srow button:disabled{opacity:.3}
+#sortp .sft{display:flex;justify-content:space-between;margin-top:6px}#sortp .sft button{font:inherit;font-size:13px;border:0;background:none;color:var(--blue);cursor:pointer;padding:4px}
 button.od{text-align:left;cursor:pointer;font-size:13px}
 #odp{position:absolute;z-index:60;width:290px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:10px}
 #odp button{font:inherit;border:0;background:transparent;cursor:pointer;color:var(--ink);border-radius:8px}
@@ -132,7 +144,7 @@ const COLORS=[["灰","#E3E2E0","#32302C"],["棕","#EEE0DA","#64473A"],["橘","#F
 const tagSt=c=>{const u=(D.catc||{})[c];if(u)return `background:${u[0]};color:${u[1]}`;const k=Object.keys(PAL).find(k=>(c||"").startsWith(k));const p=PAL[k]||["#E3E2E0","#32302C"];return `background:${p[0]};color:${p[1]}`;};
 const tag=c=>c?`<span class="tag" style="${tagSt(c)}">${esc(c)}</span>`:"";
 const VIEWS=[["now","本次購物",i=>!i.ord&&!i.next],["ok","確認",i=>i.ok&&!i.ord],["ord","本次已下單",i=>i.ord],["next","下次再買",i=>i.next],["all","總覽",()=>true]];
-const SRCS=["已有","蝦皮","淘寶","拼多多","酷澎","實體店","官網","其他"],CURS=["人民幣","美元","日圓","韓元","歐元","其他"];
+const SRCS=["已有","蝦皮","淘寶","拼多多","酷澎","PChome","momo","實體店","官網","其他"],CURS=["人民幣","美元","日圓","韓元","歐元","其他"];
 let picked=new Set();
 let q="";
 function sums(L){$("fs").textContent=L.reduce((a,i)=>a+(parseFloat(i.twd)||0),0).toLocaleString("zh-TW");const o={};L.forEach(i=>{const v=parseFloat(i.fx);if(v)o[i.cur]=(o[i.cur]||0)+v;});$("fo").innerHTML=Object.entries(o).map(([c,v])=>`${c}<b>${v.toLocaleString("zh-TW")}</b>`).join("　");}
@@ -151,13 +163,36 @@ function openOd(el,it){let P=$("odp");if(!P){P=document.createElement("div");P.i
     const d=e.target.closest("[data-d]"),t=e.target.closest("[data-today]"),c=e.target.closest("[data-clr]");
     if(d||t||c){it.od=d?d.dataset.d:t?ymd(new Date()):"";save();P.hidden=true;render();}};}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-odp]");if(b){e.stopPropagation();openOd(b,item(b));return;}const P=$("odp");if(P&&!P.hidden&&!e.target.closest("#odp"))P.hidden=true;},true);
+/* 12/28：可以自己排的排序（像 Notion，好幾層） */
+const SORT0=[{k:"ok",d:1},{k:"cat",d:1},{k:"name",d:1}];
+const last=(v,bad)=>v===bad?1e9:v;
+const SK={ok:["確認",i=>i.ok?1:0,"未確認在前","已確認在前"],src:["來源",i=>last(SRCS.indexOf(i.src||""),-1),"照選單順序","倒過來"],cat:["分類",i=>last(i.cat?D.cats.indexOf(i.cat):-1,-1),"照分類順序","倒過來"],
+  od:["預計下單",i=>i.od||"9999",  "早的在前","晚的在前"],twd:["台幣",i=>parseFloat(i.twd)||0,"便宜在前","貴的在前"],ord:["下單",i=>i.ord?1:0,"未下單在前","已下單在前"],name:["名稱",i=>i.name||"","照筆畫","倒過來"]};
+const SPRE=[["🛍 準備下單",[{k:"ok",d:-1},{k:"src",d:1},{k:"cat",d:1}],"確認過的在前，同一個平台的排在一起，一次結帳"],["🗂 整理清單",[{k:"cat",d:1},{k:"ok",d:1},{k:"name",d:1}],"照分類看，還沒決定的在前"],["📅 照日期",[{k:"od",d:1},{k:"src",d:1}],"預計下單日早的在前"]];
+function cmp(a,b){for(const {k,d} of (D.sorts||SORT0)){const f=SK[k][1],x=f(a),y=f(b);const c=typeof x==="string"?x.localeCompare(y,"zh-Hant"):x-y;if(c)return c*d;}return 0;}
+function openSort(el){let P=$("sortp");if(!P){P=document.createElement("div");P.id="sortp";document.body.appendChild(P);}
+  const draw=()=>{const S=D.sorts||SORT0.map(x=>({...x}));D.sorts=S;
+    P.innerHTML=`<div class="spt">建議</div>${SPRE.map(([n,v,t],k)=>`<button class="spre" data-pre="${k}"><b>${n}</b><small>${t}</small></button>`).join("")}
+      <div class="spt">現在的排序（上面的先排）</div>${S.map((x,k)=>`<div class="srow"><span class="sn">${k+1}</span><select data-sk="${k}">${Object.entries(SK).map(([kk,v])=>`<option value="${kk}" ${kk===x.k?"selected":""}>${v[0]}</option>`).join("")}</select><button data-sd="${k}">${x.d>0?SK[x.k][2]:SK[x.k][3]}</button><button data-up="${k}" ${k?"":"disabled"}>↑</button><button data-del="${k}">✕</button></div>`).join("")}
+      <div class="sft"><button data-add>＋ 再加一層</button><button data-reset>恢復預設</button></div>`;};
+  draw();const r=el.getBoundingClientRect();P.hidden=false;P.style.top=(r.bottom+6+scrollY)+"px";P.style.left=Math.max(8,Math.min(r.left,innerWidth-340))+"px";
+  P.onchange=e=>{const t=e.target.closest("[data-sk]");if(t){D.sorts[+t.dataset.sk].k=t.value;save();render();draw();}};
+  P.onclick=e=>{e.stopPropagation();const g=(a)=>{const b=e.target.closest("["+a+"]");return b?b.getAttribute(a):null;};let v;
+    if((v=g("data-pre"))!=null)D.sorts=SPRE[+v][1].map(x=>({...x}));
+    else if((v=g("data-sd"))!=null)D.sorts[+v].d*=-1;
+    else if((v=g("data-up"))!=null){const k=+v;[D.sorts[k-1],D.sorts[k]]=[D.sorts[k],D.sorts[k-1]];}
+    else if((v=g("data-del"))!=null){D.sorts.splice(+v,1);if(!D.sorts.length)D.sorts=SORT0.map(x=>({...x}));}
+    else if(g("data-add")!=null){const used=D.sorts.map(x=>x.k);const k=Object.keys(SK).find(k=>!used.includes(k));if(k)D.sorts.push({k,d:1});}
+    else if(g("data-reset")!=null)D.sorts=SORT0.map(x=>({...x}));
+    else return;save();render();draw();};}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sortp]");if(b){e.stopPropagation();openSort(b);return;}const P=$("sortp");if(P&&!P.hidden&&e.target.isConnected&&!e.target.closest("#sortp"))P.hidden=true;},true);
 function applyW(){if(D.cw&&D.cw.length===10&&!D.cwOd){D.cw.splice(9,0,118);D.cwOd=1;save();}const C=[...$("cg").children];(D.cw||[]).forEach((w,k)=>{if(w&&C[k])C[k].style.width=w+"px";});}
 function render(){
   const V=VIEWS.find(v=>v[0]===D.view)||VIEWS[0];
-  $("views").innerHTML=VIEWS.map(([k,n,f])=>`<button data-v="${k}" aria-pressed="${V[0]===k}">▦ ${n} <small>${D.items.filter(f).length}</small></button>`).join("")+`<span class="sp"></span><input class="q" id="q" placeholder="搜尋" value="${esc(q)}"><button class="new" data-new>新增</button>`;
+  $("views").innerHTML=VIEWS.map(([k,n,f])=>`<button data-v="${k}" aria-pressed="${V[0]===k}">▦ ${n} <small>${D.items.filter(f).length}</small></button>`).join("")+`<span class="sp"></span><button class="sortb" data-sortp>⇅ ${(D.sorts||SORT0).map(x=>SK[x.k][0]).join("・")}</button><input class="q" id="q" placeholder="搜尋" value="${esc(q)}"><button class="new" data-new>新增</button>`;
   let L=D.items.filter(V[2]);if(q)L=L.filter(i=>(i.name+i.cat+i.note).toLowerCase().includes(q.toLowerCase()));
   /* 排序（跟 Notion 一樣）：還沒確認的在前 → 分類照清單順序 → 名稱 */
-  const ci=c=>c?D.cats.indexOf(c):-1;L.sort((a,b)=>(a.ok-b.ok)||(ci(a.cat)-ci(b.cat))||(a.name||"").localeCompare(b.name||"","zh-Hant"));
+  L.sort(cmp);
   const row=i=>`<tr data-id="${i.id}"${picked.has(i.id)?' class="pk"':""}>
    <td><label class="ck"><input type="checkbox" data-pick ${picked.has(i.id)?"checked":""} aria-label="選取"></label></td>
    <td><div class="tagc" data-cat>${tag(i.cat)||'<span style="color:#C7C6C3">—</span>'}</div></td>

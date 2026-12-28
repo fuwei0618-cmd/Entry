@@ -54,6 +54,9 @@ tr:last-child td{border-bottom:0}
 .tag.no{background:#F7E2E2;color:#8E2B2B}
 .want td:first-child{color:#8E2B2B}
 .want td:nth-child(2){color:#8A6E4B;white-space:nowrap}
+.buy{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
+.bh{font:700 13px "Songti TC",serif;margin-bottom:4px}.bh small{font:400 10.5px sans-serif;color:#8A6E4B;margin-left:5px}
+.tag.on{background:#E7DCCB;font-weight:600}.tag.ice{background:#E3ECF2;color:#2F5470}
 #pp{position:fixed;inset:0;background:rgba(40,30,20,.38);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}#pp[hidden]{display:none}
 .ppb{background:#FFFBF6;border-radius:16px;max-width:440px;padding:16px 18px;font-size:14px;line-height:1.7}
 .ppb b.t{display:block;font:700 18px "Songti TC",serif;margin-bottom:6px}
@@ -90,14 +93,14 @@ tr:last-child td{border-bottom:0}
         <div class="knote" id="knote"></div>
       </div>
       <div class="card grow">
-        <div class="ch"><b>保健食品</b><small>手術前後先問醫師</small></div>
-        <table>
-          <tr><td>甘胺酸鎂</td><td>晚上吃，放鬆肌肉、好睡</td></tr>
-          <tr><td>養髮配方</td><td>早餐或午餐後，跟鎂隔開</td></tr>
-          <tr><td>魚油・D</td><td>問醫師</td></tr>
-          <tr><td>鐵</td><td>先驗鐵蛋白，缺了才補</td></tr>
-          <tr><td>肌酸</td><td>恢復後開始練力量再考慮</td></tr>
-        </table>
+        <div class="ch"><b>採買</b><small>月買一次＋週補一次・3/18 起</small></div>
+        <div class="buy">
+          <div><div class="bh">每週補<small>新鮮的</small></div>
+            <div class="tags"><span class="tag">雞蛋 一盒</span><span class="tag">希臘優格 一大盒</span><span class="tag">青菜 2～3 把</span><span class="tag">水果・莓果</span><span class="tag">新鮮肉 500 克</span></div></div>
+          <div><div class="bh">每月一次<small>放得久・可以網購固定買</small></div>
+            <div class="tags"><span class="tag on">保久無糖豆漿 一箱</span><span class="tag on">燕麥 1 公斤</span><span class="tag on">南瓜籽・黑芝麻・核桃</span><span class="tag on">橄欖油・薑黃</span><span class="tag">地瓜 2～3 公斤</span><span class="tag ice">❄ 鮭魚・鯖魚 8 片</span><span class="tag ice">❄ 肉 分裝一餐一包</span><span class="tag ice">❄ 綜合蔬菜 2～3 包</span><span class="tag ice">❄ 莓果</span></div></div>
+        </div>
+        <div class="tip">深色＝可以網購固定買；❄＝放冷凍。三洋 87 公升小冰箱冷凍 26 公升，放得下一個月的魚、肉和冷凍菜，滿了就放家裡大冰箱。</div>
       </div>
     </div>
     <!-- 二：每一餐吃什麼 -->
@@ -127,8 +130,14 @@ tr:last-child td{border-bottom:0}
         <div class="tags"><span class="tag no">含糖飲料、甜點</span><span class="tag no">油炸</span><span class="tag no">香腸、火腿</span><span class="tag no">太多白飯白麵包</span><span class="tag no">酒</span></div>
       </div>
       <div class="card">
-        <div class="ch"><b>每週採買</b><small>衣食時貓的週日</small></div>
-        <div class="tags"><span class="tag">雞蛋</span><span class="tag">無糖豆漿</span><span class="tag">希臘優格</span><span class="tag">燕麥</span><span class="tag">地瓜</span><span class="tag">冷凍綜合蔬菜</span><span class="tag">紅肉</span><span class="tag">鮭魚、鯖魚</span><span class="tag">莓果</span><span class="tag">南瓜籽</span><span class="tag">黑芝麻</span><span class="tag">橄欖油</span><span class="tag">薑</span></div>
+        <div class="ch"><b>保健食品</b><small>手術前後先問醫師</small></div>
+        <table>
+          <tr><td>甘胺酸鎂</td><td>晚上吃，放鬆肌肉、好睡</td></tr>
+          <tr><td>養髮配方</td><td>早餐或午餐後，跟鎂隔開</td></tr>
+          <tr><td>魚油・D</td><td>問醫師</td></tr>
+          <tr><td>鐵</td><td>先驗鐵蛋白，缺了才補</td></tr>
+          <tr><td>肌酸</td><td>恢復後開始練力量再考慮</td></tr>
+        </table>
       </div>
     </div>
     <!-- 三：真實生活 -->
@@ -182,5 +191,5 @@ function calc(){const h=parseFloat($("kh").value),w=parseFloat($("kw").value),a=
 ["kh","kw","ka"].forEach(i=>$(i).addEventListener("input",calc));calc();})();
 if(window.top!==window.self)document.documentElement.classList.add("in-frame");
 </script>
-<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612112340";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612282250";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

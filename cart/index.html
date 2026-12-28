@@ -71,6 +71,12 @@ tfoot b{color:var(--ink);font-size:13px;font-weight:500;margin-left:4px;letter-s
 #pop .po{padding:4px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
 #pop .po:hover,#pop .po.hi{background:var(--hover)}
 #pop .po small{color:var(--mute);margin-left:auto;font-size:12px}
+#pop .pdr{color:#C7C6C3;cursor:grab;touch-action:none;padding:4px 2px;font-size:13px;letter-spacing:-2px}
+#pop .ped{color:var(--mute);padding:2px 8px;border-radius:4px;font-size:16px;line-height:1}#pop .ped:hover{background:#E9E9E7}
+#pop .po.drg{background:#E8F2FB;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#pop .pe{padding:4px 12px 10px}#pop .pe input{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
+#pop .pcs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#pop .pcs button{font:inherit;font-size:13px;border:2px solid transparent;border-radius:6px;padding:5px 0;cursor:pointer}#pop .pcs button.on{border-color:var(--blue)}
+#pop .pea{display:flex;justify-content:space-between;margin-top:12px}#pop .pea button{font:inherit;font-size:13px;border:0;background:none;cursor:pointer;color:#C0392B;padding:6px 4px}#pop .pea .ok{background:var(--blue);color:#fff;border-radius:6px;padding:6px 16px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#37352F;color:#fff;border-radius:8px;padding:8px 10px 8px 14px;display:flex;gap:12px;align-items:center;font-size:13.5px;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 #toast[hidden]{display:none}
 #toast button{font:inherit;font-size:13px;background:#fff;color:#37352F;border:0;border-radius:6px;padding:3px 10px;cursor:pointer}
@@ -122,7 +128,8 @@ if(!D.v2){D.items=D.items.filter(i=>i.cat!=="正顎");D.items.forEach(i=>{if(i.t
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
 /* 分類顏色：照前面的大類（像 Notion 的淡色標籤） */
 const PAL={"生活":["#EEE0DA","#64473A"],"Beauty":["#F5E0E9","#69314C"],"正顎":["#D3E5EF","#28456C"],"音樂":["#E8DEEE","#492F64"],"攝影":["#FADEC9","#73381E"],"軟件":["#DBEDDB","#2B593F"]};
-const tagSt=c=>{const k=Object.keys(PAL).find(k=>(c||"").startsWith(k));const p=PAL[k]||["#E3E2E0","#32302C"];return `background:${p[0]};color:${p[1]}`;};
+const COLORS=[["灰","#E3E2E0","#32302C"],["棕","#EEE0DA","#64473A"],["橘","#FADEC9","#73422B"],["黃","#FDECC8","#594A3A"],["綠","#DBEDDB","#1C3829"],["藍","#D3E5EF","#28456C"],["紫","#E8DEEE","#492F64"],["粉","#F5E0E9","#69314C"],["紅","#FFE2DD","#5D1715"]];
+const tagSt=c=>{const u=(D.catc||{})[c];if(u)return `background:${u[0]};color:${u[1]}`;const k=Object.keys(PAL).find(k=>(c||"").startsWith(k));const p=PAL[k]||["#E3E2E0","#32302C"];return `background:${p[0]};color:${p[1]}`;};
 const tag=c=>c?`<span class="tag" style="${tagSt(c)}">${esc(c)}</span>`:"";
 const VIEWS=[["now","本次購物",i=>!i.ord&&!i.next],["ok","確認",i=>i.ok&&!i.ord],["ord","本次已下單",i=>i.ord],["next","下次再買",i=>i.next],["all","總覽",()=>true]];
 const SRCS=["已有","蝦皮","淘寶","酷澎","實體店","官網","其他"],CURS=["人民幣","美元","日圓","韓元","歐元","其他"];
@@ -188,14 +195,32 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-bclr]")){picked.clear();render();return;}
   if(e.target.closest("[data-bdel]")){const before=D.items.slice();const n=D.items.filter(i=>picked.has(i.id)).length;D.items=D.items.filter(i=>!picked.has(i.id));picked.clear();save();render();toast(`刪掉了 ${n} 筆`,()=>{D.items=before;save();render();});return;}
   const c=e.target.closest("[data-cat]");if(c){openPop(c,item(c));return;}
-  if(!e.target.closest("#pop"))$("pop").hidden=true;});
+  if(e.target.isConnected&&!e.target.closest("#pop"))$("pop").hidden=true;});
 /* 分類選單：打字可以篩選，沒有的就新增 */
 function openPop(el,it){const P=$("pop"),r=el.getBoundingClientRect();P.style.left=Math.min(r.left,innerWidth-270)+"px";P.style.top=Math.min(r.bottom+4,innerHeight-430)+"px";
   P.innerHTML=`<div class="ph"><input id="pq" placeholder="選一個，或打字新增"></div><div class="pl" id="pl"></div>`;P.hidden=false;
   const draw=()=>{const s=$("pq").value.trim();const L=D.cats.filter(c=>c.toLowerCase().includes(s.toLowerCase()));
-    $("pl").innerHTML=(it.cat?`<div class="po" data-pc=""><span style="color:var(--mute)">清除分類</span></div>`:"")+`<div class="pt">選一個${s&&!D.cats.includes(s)?"，或新增":""}</div>`+(s&&!D.cats.includes(s)?`<div class="po hi" data-pc="${esc(s)}" data-newc>新增 ${tag(s)}</div>`:"")+L.map(c=>`<div class="po" data-pc="${esc(c)}">${tag(c)}<small>${D.items.filter(i=>i.cat===c).length||""}</small></div>`).join("");};
+    $("pl").innerHTML=(it.cat?`<div class="po" data-pc=""><span style="color:var(--mute)">清除分類</span></div>`:"")+`<div class="pt">選一個${s&&!D.cats.includes(s)?"，或新增":""}${s?"":"・按住 ⋮⋮ 拖曳排序，⋯ 改名改顏色"}</div>`+(s&&!D.cats.includes(s)?`<div class="po hi" data-pc="${esc(s)}" data-newc>新增 ${tag(s)}</div>`:"")+L.map(c=>`<div class="po" data-pc="${esc(c)}">${s?"":`<span class="pdr" data-drag title="拖曳排序">⋮⋮</span>`}${tag(c)}<small>${D.items.filter(i=>i.cat===c).length||""}</small><span class="ped" data-ed="${esc(c)}" title="改名、改顏色">⋯</span></div>`).join("");};
+  /* 改名、改顏色、刪除 */
+  const edit=c=>{const cur=(D.catc||{})[c];
+    $("pl").innerHTML=`<div class="pe"><div class="pt">改名</div><input id="pen" value="${esc(c)}"><div class="pt">顏色</div><div class="pcs">${COLORS.map(([n,b,f])=>`<button type="button" data-col="${b}|${f}" class="${cur&&cur[0]===b?"on":""}" style="background:${b};color:${f}">${n}</button>`).join("")}</div>
+      <div class="pea"><button type="button" data-pdel>刪除分類</button><button type="button" class="ok" data-pok>完成</button></div></div>`;
+    let col=cur;
+    $("pl").querySelectorAll("[data-col]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();col=b.dataset.col.split("|");$("pl").querySelectorAll("[data-col]").forEach(x=>x.classList.toggle("on",x===b));});
+    $("pl").querySelector("[data-pok]").onclick=ev=>{ev.stopPropagation();const n=$("pen").value.trim()||c;D.catc=D.catc||{};
+      if(n!==c){if(D.cats.includes(n)){toast("已經有「"+n+"」了");return;}D.cats[D.cats.indexOf(c)]=n;D.items.forEach(i=>{if(i.cat===c)i.cat=n;});if(D.catc[c]){D.catc[n]=D.catc[c];delete D.catc[c];}}
+      if(col)D.catc[n]=col;save();render();draw();};
+    $("pl").querySelector("[data-pdel]").onclick=ev=>{ev.stopPropagation();const n=D.items.filter(i=>i.cat===c).length;if(!confirm(n?`刪除「${c}」？這 ${n} 筆會變成沒有分類。`:`刪除「${c}」？`))return;D.cats=D.cats.filter(x=>x!==c);D.items.forEach(i=>{if(i.cat===c)i.cat="";});save();render();draw();};};
+  /* 拖曳排序（手機、iPad 按住 ⋮⋮ 拖） */
+  $("pl").onpointerdown=e=>{const h=e.target.closest("[data-drag]");if(!h)return;e.preventDefault();const row=h.closest(".po");row.classList.add("drg");
+    const mv=ev=>{const y=ev.clientY;const rows=[...$("pl").querySelectorAll(".po[data-pc]:not([data-pc=''])")];const t=rows.find(x=>x!==row&&(()=>{const b=x.getBoundingClientRect();return y>b.top&&y<b.bottom;})());
+      if(t){const b=t.getBoundingClientRect();t.parentNode.insertBefore(row,y<b.top+b.height/2?t:t.nextSibling);}
+      const L=$("pl"),lb=L.getBoundingClientRect();if(y<lb.top+30)L.scrollTop-=8;else if(y>lb.bottom-30)L.scrollTop+=8;};
+    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);row.classList.remove("drg");
+      D.cats=[...$("pl").querySelectorAll(".po[data-pc]:not([data-pc=''])")].map(x=>x.dataset.pc);save();render();};
+    addEventListener("pointermove",mv);addEventListener("pointerup",up);};
   draw();$("pq").oninput=draw;$("pq").onkeydown=e=>{if(e.key==="Enter"){const f=$("pl").querySelector("[data-newc]")||$("pl").querySelector(".po[data-pc]:not([data-pc=''])");f&&f.click();}if(e.key==="Escape")P.hidden=true;};
-  $("pl").onclick=e=>{const o=e.target.closest("[data-pc]");if(!o)return;const c=o.dataset.pc;if(c&&!D.cats.includes(c))D.cats.push(c);it.cat=c;save();P.hidden=true;render();};
+  $("pl").onclick=e=>{if(e.target.closest("[data-drag],.pe"))return;const ed=e.target.closest("[data-ed]");if(ed){edit(ed.dataset.ed);return;}const o=e.target.closest("[data-pc]");if(!o)return;const c=o.dataset.pc;if(c&&!D.cats.includes(c))D.cats.push(c);it.cat=c;save();P.hidden=true;render();};
   setTimeout(()=>$("pq").focus(),20);}
 function toast(msg,undo){const t=$("toast");t.innerHTML=`<span>${esc(msg)}</span>${undo?"<button>復原</button>":""}`;t.hidden=false;if(undo)t.querySelector("button").onclick=()=>{undo();t.hidden=true;};clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6000);}
 applyW();document.querySelectorAll("thead th").forEach((th,k)=>{if(!k)return;const h=document.createElement("span");h.className="rz";th.appendChild(h);

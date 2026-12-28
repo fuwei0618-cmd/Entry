@@ -57,6 +57,9 @@ tr:last-child td{border-bottom:0}
 .buy{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
 .bh{font:700 13px "Songti TC",serif;margin-bottom:4px}.bh small{font:400 10.5px sans-serif;color:#8A6E4B;margin-left:5px}
 .tag.on{background:#E7DCCB;font-weight:600}.tag.ice{background:#E3ECF2;color:#2F5470}
+.sup td{padding:1px 3px;line-height:1.35}.sup td small{margin-left:4px;font-size:10.5px;color:#8A6E4B;font-weight:400;line-height:1.3}
+.sup td:nth-child(3){white-space:nowrap;font-size:11.5px;color:#5A4238}.sup td.w{color:#8E2B2B}.sup td.p{color:#8A5A20}.sup td.g{color:#3E5432;font-weight:700}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:3px;font-size:11.5px;color:#B98F66}.flow b{font:700 12px "Songti TC",serif;color:#3A2A24}.flow small{font-size:10.5px;color:#8A6E4B;margin-right:2px}.flow span{background:#F6EBDC;color:#3A2A24;border-radius:999px;padding:1px 7px}
 #pp{position:fixed;inset:0;background:rgba(40,30,20,.38);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}#pp[hidden]{display:none}
 .ppb{background:#FFFBF6;border-radius:16px;max-width:440px;padding:16px 18px;font-size:14px;line-height:1.7}
 .ppb b.t{display:block;font:700 18px "Songti TC",serif;margin-bottom:6px}
@@ -130,14 +133,16 @@ tr:last-child td{border-bottom:0}
         <div class="tags"><span class="tag no">含糖飲料、甜點</span><span class="tag no">油炸</span><span class="tag no">香腸、火腿</span><span class="tag no">太多白飯白麵包</span><span class="tag no">酒</span></div>
       </div>
       <div class="card">
-        <div class="ch"><b>保健食品</b><small>手術前後先問醫師</small></div>
-        <table>
-          <tr><td>甘胺酸鎂</td><td>晚上吃，放鬆肌肉、好睡</td></tr>
-          <tr><td>養髮配方</td><td>早餐或午餐後，跟鎂隔開</td></tr>
-          <tr><td>魚油・D</td><td>問醫師</td></tr>
-          <tr><td>鐵</td><td>先驗鐵蛋白，缺了才補</td></tr>
-          <tr><td>肌酸</td><td>恢復後開始練力量再考慮</td></tr>
+        <div class="ch"><b>保健食品</b><small>右欄＝現在（1/2 回診拆咬合板前）</small></div>
+        <table class="sup">
+          <tr><td>養髮</td><td>照醫師指示</td><td>1/2 問醫師</td></tr>
+          <tr><td>鎂</td><td>睡前 1 小時<small>挺立也含鎂</small></td><td class="w">減量・會拉肚子</td></tr>
+          <tr><td>鈣・K2</td><td>午餐後<small>別跟鎂一起</small></td><td class="p">等 1/2 拆板</td></tr>
+          <tr><td>識霸</td><td>有油的一餐後<small>3 顆，最多 5</small></td><td class="p">暫停到 1/2</td></tr>
+          <tr><td>高蛋白</td><td>運動後・餐間<small>當食物</small></td><td class="g">現在就喝</td></tr>
+          <tr><td>UC-II</td><td>空腹<small>飯前 1 小時／飯後 2 小時</small></td><td>評估中</td></tr>
         </table>
+        <div class="flow"><b>1/2 後</b><span>起床 UC-II</span>›<span>午餐後 鈣＋識霸</span>›<span>下午 高蛋白</span>›<span>睡前 鎂</span></div>
       </div>
     </div>
     <!-- 三：真實生活 -->
@@ -191,5 +196,5 @@ function calc(){const h=parseFloat($("kh").value),w=parseFloat($("kw").value),a=
 ["kh","kw","ka"].forEach(i=>$(i).addEventListener("input",calc));calc();})();
 if(window.top!==window.self)document.documentElement.classList.add("in-frame");
 </script>
-<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612282250";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612282310";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

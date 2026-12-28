@@ -45,7 +45,7 @@
       await needSync();
       if (!window.OriginaSync || !OriginaSync.api) { syncState = "off"; return; }
       try {
-        const tok = await OriginaSync.getToken(); if (!tok) { syncState = "login"; redraw(); return; }
+        const tok = await OriginaSync.getToken(); if (!tok) { syncState = "login"; redraw(); return; } upMedia();
         const remote = (await OriginaSync.api.getJSON(FILE)) || { items: [] };
         const local = load(), m = merge(local, remote);
         if (sig(m) !== sig(local)) { D = m; store(D); redraw(); }
@@ -62,6 +62,31 @@
   addEventListener("storage", e => { if (e.key === KEY) { D = load(); redraw(); } });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); });
 
+  /* ---------- 照片、影片（先存這台的 IndexedDB，再傳到 OneDrive「Journal/media」） ---------- */
+  const MDB = (() => { let p; const db = () => p || (p = new Promise((res, rej) => { const q = indexedDB.open("origina-rec-media", 1); q.onupgradeneeded = () => q.result.createObjectStore("m"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }));
+    const tx = (mode, f) => db().then(d => new Promise((res, rej) => { const t = d.transaction("m", mode), st = t.objectStore("m"), q = f(st); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
+    return { get: k => tx("readonly", st => st.get(k)), put: (k, v) => tx("readwrite", st => st.put(v, k)) }; })();
+  const PEND = "origina.journal.pending";
+  const mName = m => `Journal/media/${m.id}.${m.ext || (m.k === "v" ? "mp4" : "jpg")}`;
+  const urls = {};
+  async function shrink(file) { try { const bm = await createImageBitmap(file); const k = Math.min(1, 1600 / Math.max(bm.width, bm.height)); const c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height); return await new Promise(r => c.toBlob(r, "image/jpeg", .82)); } catch (e) { return file; } }
+  async function addMedia(file) { const v = /^video/.test(file.type); const m = { id: uid(), k: v ? "v" : "p", ext: v ? ((file.name.split(".").pop() || "mp4").toLowerCase()) : "jpg" };
+    const b = v ? file : await shrink(file); await MDB.put(m.id, b); urls[m.id] = URL.createObjectURL(b);
+    try { const L = JSON.parse(localStorage.getItem(PEND) || "[]"); L.push(m); localStorage.setItem(PEND, JSON.stringify(L)); } catch (e) {} upMedia(); return m; }
+  let upping = false;
+  async function upMedia() { if (upping) return; upping = true; try { await needSync(); if (!window.OriginaSync || !(await OriginaSync.getToken())) return;
+      let L = JSON.parse(localStorage.getItem(PEND) || "[]");
+      for (const m of L.slice()) { try { const b = await MDB.get(m.id); if (b) await OriginaSync.api.putBlob(mName(m), b); L = L.filter(x => x.id !== m.id); localStorage.setItem(PEND, JSON.stringify(L)); } catch (e) { break; } } } catch (e) {} finally { upping = false; } }
+  async function mediaURL(m) { if (urls[m.id]) return urls[m.id]; let b = await MDB.get(m.id).catch(() => null);
+    if (!b) { await needSync(); if (window.OriginaSync && await OriginaSync.getToken()) { b = await OriginaSync.api.getBlob(mName(m)).catch(() => null); if (b) MDB.put(m.id, b).catch(() => {}); } }
+    if (!b) return ""; return (urls[m.id] = URL.createObjectURL(b)); }
+  function fillThumbs(root) { root.querySelectorAll("[data-orc-m]:not([data-orc-ld])").forEach(async el => { el.dataset.orcLd = 1; const m = JSON.parse(el.dataset.orcM); const u = await mediaURL(m); if (!u) { el.classList.add("miss"); return; }
+      if (m.k === "v") { const v = document.createElement("video"); v.src = u + "#t=0.1"; v.muted = true; v.playsInline = true; v.preload = "metadata"; el.prepend(v); } else el.style.backgroundImage = `url(${u})`; }); }
+  const thumbsHTML = (L, edit) => (L && L.length) ? `<div class="orc-th">${L.map(m => `<div class="orc-tm${m.k === "v" ? " v" : ""}" data-orc-m='${JSON.stringify(m)}' data-orc-view>${edit ? `<button type="button" class="orc-mx" data-mdel="${m.id}">✕</button>` : ""}</div>`).join("")}</div>` : "";
+  function viewMedia(m) { mediaURL(m).then(u => { if (!u) return; sheet(m.k === "v" ? `<video src="${u}" controls playsinline autoplay style="width:100%;max-height:78vh;border-radius:10px;background:#000"></video>` : `<img src="${u}" style="width:100%;max-height:80vh;object-fit:contain;border-radius:10px">`); }); }
+  document.addEventListener("click", e => { const t = e.target.closest("[data-orc-view]"); if (!t || e.target.closest("[data-mdel]")) return; if (t.closest(".orc-card")) return; e.stopPropagation(); viewMedia(JSON.parse(t.dataset.orcM)); }, true);
+  addEventListener("online", upMedia);
+
   /* ---------- 樣式 ---------- */
   const css = `
 .orc{font:inherit;color:#2F2C28;--ln:rgba(60,50,40,.14);--mu:#8A8378}
@@ -77,6 +102,20 @@
 .orc-t{font-weight:700;font-size:15px;margin:2px 0 1px}
 .orc-p{font-size:13.5px;line-height:1.55;color:#5A544B;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
 .orc-p i{font-style:normal;color:var(--c);font-weight:700;margin-right:4px}
+.orc-th{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:5px;margin-top:6px}
+.orc-tm{position:relative;aspect-ratio:1;border-radius:8px;background:#E6DED2 center/cover no-repeat;overflow:hidden;cursor:pointer}
+.orc-tm video{width:100%;height:100%;object-fit:cover;pointer-events:none}.orc-tm.v::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.orc-tm.miss::before{content:"還沒同步";position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:var(--mu)}
+.orc-mx{position:absolute;top:3px;right:3px;z-index:2;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:12px;cursor:pointer}
+.orc-addm{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;border:1px dashed var(--ln);border-radius:999px;padding:7px 14px;cursor:pointer;background:#FFFDF8}
+.orc-addm input{display:none}
+.orc-vw{display:inline-flex;border:1px solid var(--ln);border-radius:999px;overflow:hidden;margin-right:4px}.orc-vw button{font:inherit;font-size:13px;border:0;background:#FFFDF8;padding:5px 12px;cursor:pointer;color:inherit}.orc-vw button[aria-pressed=true]{background:#2F2C28;color:#FFF8EE}
+.orc-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 12px}
+.orc-cal .w{font-size:11.5px;color:var(--mu);text-align:center;padding:2px 0}.orc-cal .w:nth-child(n+6):nth-child(-n+7){color:#B5546F}
+.orc-cal button{font:inherit;min-height:58px;border:1px solid var(--ln);border-radius:10px;background:#FFFDF8;cursor:pointer;color:inherit;padding:4px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.orc-cal button.out{visibility:hidden}.orc-cal button.td{border-color:#2F2C28}.orc-cal button.sel{background:#2F2C28;color:#FFF8EE}
+.orc-cal .n{font-size:13px;font-weight:700}.orc-cal .ds{display:flex;flex-wrap:wrap;gap:2px}.orc-cal .ds i{width:7px;height:7px;border-radius:50%;display:block}
+.orc-mh{display:flex;align-items:center;justify-content:space-between;margin:4px 0}.orc-mh b{font-size:16px}.orc-mh button{font:inherit;font-size:18px;border:0;background:none;cursor:pointer;padding:2px 12px;color:inherit}
 .orc-empty{font-size:14px;color:var(--mu);padding:18px 4px}
 .orc-sync{font-size:12px;color:var(--mu)}.orc-sync button{font:inherit;font-size:12px;border:1px solid var(--ln);background:#FFFDF8;border-radius:999px;padding:2px 10px;cursor:pointer}
 .orc-ov{position:fixed;inset:0;background:rgba(30,26,22,.42);z-index:2147483000;display:flex;align-items:flex-end;justify-content:center}
@@ -105,17 +144,25 @@
   };
   const wk = d => "日一二三四五六"[new Date(d + "T00:00").getDay()];
   function listHTML(o) {
-    const items = load().items.filter(x => !x.del && (o.all ? (!o.filter || o.filter === "all" || x.hall === o.filter) : x.app === o.app))
+    const items = load().items.filter(x => !x.del && (o.all ? (!o.filter || o.filter === "all" || x.hall === o.filter) : x.app === o.app) && (o.view !== "cal" || (o.day ? x.date === o.day : x.date.slice(0, 7) === o.mon)))
       .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-    if (!items.length) return `<div class="orc-empty">還沒有紀錄。按「＋ 記一筆」寫第一筆。</div>`;
+    if (!items.length) return `<div class="orc-empty">${o.view === "cal" ? (o.day ? "這天沒有紀錄。" : "這個月還沒有紀錄。") : "還沒有紀錄。按「＋ 記一筆」寫第一筆。"}</div>`;
     let last = "", h = "";
     for (const x of items) {
       if (x.date !== last) { last = x.date; h += `<div class="orc-day">${+x.date.slice(5, 7)}/${+x.date.slice(8)}（${wk(x.date)}）</div>`; }
       const H = HALLS[x.hall] || HALLS.me, A = APPS[x.app];
-      h += `<button class="orc-card" data-orc-id="${x.id}" style="--c:${H[2]}"><div class="orc-meta"><b>${H[1]}</b>${A && o.all ? "・" + esc(A[0]) : ""}${x.time ? "・" + esc(x.time) : ""}</div>${x.title ? `<div class="orc-t">${esc(x.title)}</div>` : ""}<div class="orc-p">${preview(x)}</div></button>`;
+      h += `<button class="orc-card" data-orc-id="${x.id}" style="--c:${H[2]}"><div class="orc-meta"><b>${H[1]}</b>${A && o.all ? "・" + esc(A[0]) : ""}${x.time ? "・" + esc(x.time) : ""}</div>${x.title ? `<div class="orc-t">${esc(x.title)}</div>` : ""}<div class="orc-p">${preview(x)}</div>${thumbsHTML(x.media)}</button>`;
     }
     return h;
   }
+  function calHTML(o) {
+    const [y, m] = o.mon.split("-").map(Number), first = (new Date(y, m - 1, 1).getDay() + 6) % 7, n = new Date(y, m, 0).getDate(), td = today();
+    const all = load().items.filter(x => !x.del && (o.all ? (!o.filter || o.filter === "all" || x.hall === o.filter) : x.app === o.app) && x.date.slice(0, 7) === o.mon);
+    let h = `<div class="orc-mh"><button data-orc-mv="-1">‹</button><b>${y} 年 ${m} 月</b><button data-orc-mv="1">›</button></div><div class="orc-cal">${"一二三四五六日".split("").map(w => `<span class="w">${w}</span>`).join("")}`;
+    for (let k = 0; k < first; k++) h += `<button class="out"></button>`;
+    for (let d = 1; d <= n; d++) { const v = o.mon + "-" + pad(d), L = all.filter(x => x.date === v);
+      h += `<button data-orc-day="${v}" class="${v === td ? "td" : ""}${v === o.day ? " sel" : ""}"><span class="n">${d}</span><span class="ds">${L.slice(0, 8).map(x => `<i style="background:${(HALLS[x.hall] || HALLS.me)[2]}"></i>`).join("")}</span></button>`; }
+    return h + `</div>`; }
   function syncHTML() {
     if (syncState === "login") return `<span class="orc-sync">還沒登入 OneDrive，紀錄只存在這台 <button data-orc-login>登入</button></span>`;
     if (syncState === "err") return `<span class="orc-sync">同步失敗，等等再試 <button data-orc-sync>重試</button></span>`;
@@ -126,12 +173,18 @@
     o = Object.assign({ all: false, filter: "all" }, o || {}); addCss(); if (o.all) { const n = importHash(); if (n > 0) setTimeout(() => alert("加進紀錄了：" + n + " 筆"), 50); }
     if (o.all) { try { o.filter = localStorage.getItem("origina.journal.filter") || "all"; } catch (e) {} }
     el.classList.add("orc");
+    try { o.view = localStorage.getItem("origina.journal.view") || "list"; } catch (e) { o.view = "list"; }
+    o.mon = today().slice(0, 7); o.day = "";
     const draw = () => {
-      el.innerHTML = `<div class="orc-top">${o.all ? [["all", "全部"], ...Object.entries(HALLS).map(([k, v]) => [k, v[1]])].map(([k, n]) => `<button class="orc-chip" data-orc-f="${k}" aria-pressed="${o.filter === k}">${n}</button>`).join("") : ""}${syncHTML()}<button class="orc-add" data-orc-new>＋ 記一筆</button></div>${listHTML(o)}`;
+      el.innerHTML = `<div class="orc-top"><span class="orc-vw"><button data-orc-vw="list" aria-pressed="${o.view !== "cal"}">列表</button><button data-orc-vw="cal" aria-pressed="${o.view === "cal"}">月份</button></span>${o.all ? [["all", "全部"], ...Object.entries(HALLS).map(([k, v]) => [k, v[1]])].map(([k, n]) => `<button class="orc-chip" data-orc-f="${k}" aria-pressed="${o.filter === k}">${n}</button>`).join("") : ""}${syncHTML()}<button class="orc-add" data-orc-new>＋ 記一筆</button></div>${o.view === "cal" ? calHTML(o) : ""}${listHTML(o)}`;
+      fillThumbs(el);
     };
     el.addEventListener("click", e => {
       const f = e.target.closest("[data-orc-f]"); if (f) { o.filter = f.dataset.orcF; try { localStorage.setItem("origina.journal.filter", o.filter); } catch (x) {} draw(); return; }
-      if (e.target.closest("[data-orc-new]")) { edit(null, o); return; }
+      const vw = e.target.closest("[data-orc-vw]"); if (vw) { o.view = vw.dataset.orcVw; o.day = ""; try { localStorage.setItem("origina.journal.view", o.view); } catch (x) {} draw(); return; }
+      const mv = e.target.closest("[data-orc-mv]"); if (mv) { const [y, m] = o.mon.split("-").map(Number); const d = new Date(y, m - 1 + +mv.dataset.orcMv, 1); o.mon = d.getFullYear() + "-" + pad(d.getMonth() + 1); o.day = ""; draw(); return; }
+      const dy = e.target.closest("[data-orc-day]"); if (dy) { o.day = o.day === dy.dataset.orcDay ? "" : dy.dataset.orcDay; draw(); return; }
+      if (e.target.closest("[data-orc-new]")) { edit(null, Object.assign({}, o, { date: o.view === "cal" && o.day ? o.day : "" })); return; }
       if (e.target.closest("[data-orc-login]")) { OriginaSync && OriginaSync.login(false); return; }
       if (e.target.closest("[data-orc-sync]")) { sync(); return; }
       const c = e.target.closest("[data-orc-id]"); if (c) { const x = load().items.find(y => y.id === c.dataset.orcId); if (x) edit(x, o); }
@@ -151,7 +204,7 @@
   function edit(x, o) {
     const isNew = !x;
     const hall0 = x ? x.hall : (o.all ? (o.filter && o.filter !== "all" ? o.filter : "me") : (o.hall || (APPS[o.app] || [, "me"])[1]));
-    x = x ? JSON.parse(JSON.stringify(x)) : { id: uid(), date: today(), time: now(), app: o.all ? "origina" : o.app, hall: hall0, title: "", f: {} };
+    x = x ? JSON.parse(JSON.stringify(x)) : { id: uid(), date: o.date || today(), time: now(), app: o.all ? "origina" : o.app, hall: hall0, title: "", f: {} };
     x.tpl = x.tpl || o.tpl || tplOf(x.app, x.hall);
     const fields = () => (TPL[x.tpl] || TPL.simple).map(([k, n, r]) => `<label>${esc(n)}</label><textarea data-k="${k}" rows="${r}">${esc((x.f || {})[k] || "")}</textarea>`).join("");
     sheet(`<div class="orc-h"><h3>${isNew ? "記一筆" : "這一筆"}</h3><button class="orc-x" aria-label="關閉">✕</button></div>
@@ -161,9 +214,14 @@
         <div class="orc-row"><div><label>日期</label><input type="date" id="orc-d" value="${esc(x.date)}"></div><div><label>時間</label><input type="time" id="orc-tm" value="${esc(x.time)}"></div></div>
         <label>標題（可以不寫）</label><input id="orc-ti" value="${esc(x.title)}">
         <div id="orc-fs">${fields()}</div>
+        <div id="orc-ms">${thumbsHTML(x.media, 1)}</div>
+        <label class="orc-addm">＋ 照片、影片<input type="file" accept="image/*,video/*" multiple id="orc-file"></label>
       </div>
       <div class="orc-acts">${isNew ? "" : `<button class="del" data-del>刪除</button>`}<button data-orc-x>取消</button><button class="pri" data-ok>存起來</button></div>`,
       (box, close) => {
+        const msDraw = () => { const w = box.querySelector("#orc-ms"); w.innerHTML = thumbsHTML(x.media, 1); fillThumbs(w); }; msDraw();
+        box.querySelector("#orc-file").onchange = async e => { const fs = [...e.target.files]; e.target.value = ""; x.media = x.media || []; for (const f of fs) { x.media.push(await addMedia(f)); msDraw(); } };
+        box.addEventListener("click", e => { const d = e.target.closest("[data-mdel]"); if (d) { e.stopPropagation(); x.media = (x.media || []).filter(m => m.id !== d.dataset.mdel); msDraw(); } }, true);
         const keep = () => { box.querySelectorAll("#orc-fs [data-k]").forEach(t => { x.f[t.dataset.k] = t.value; }); };
         box.addEventListener("click", e => {
           const h = e.target.closest("[data-h]"); if (h) { x.hall = h.dataset.h; box.querySelectorAll("[data-h]").forEach(b => b.setAttribute("aria-pressed", b === h)); return; }
@@ -171,7 +229,7 @@
           if (e.target.closest("[data-del]")) { if (!confirm("確定刪除這一筆？")) return; put({ id: x.id, del: 1, date: x.date, time: x.time }); close(); return; }
           if (e.target.closest("[data-ok]")) {
             keep(); x.date = box.querySelector("#orc-d").value || today(); x.time = box.querySelector("#orc-tm").value || ""; x.title = box.querySelector("#orc-ti").value.trim();
-            if (!x.title && !Object.values(x.f).some(v => (v || "").trim())) { close(); return; }
+            if (!x.title && !Object.values(x.f).some(v => (v || "").trim()) && !(x.media && x.media.length)) { close(); return; }
             put(x); close();
           }
         });

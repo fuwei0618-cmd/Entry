@@ -133,7 +133,9 @@
 .orc-acts button{font:inherit;font-size:15px;border:1px solid var(--ln);background:#FFFDF8;border-radius:999px;padding:8px 18px;cursor:pointer;color:inherit}
 .orc-acts .pri{background:#2F2C28;color:#FFF8EE;border-color:#2F2C28;font-weight:700}
 .orc-acts .del{margin-right:auto;color:#A0453A}
-.orc-fab{position:fixed;z-index:2147482000;font:inherit;font-size:13.5px;font-weight:700;border:0;border-radius:999px;padding:9px 15px;background:#2F2C28;color:#FFF8EE;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}`;
+.orc-dk{position:fixed;z-index:2147482000;display:flex;flex-direction:column;gap:8px}
+.orc-db{width:58px;height:58px;border:0;border-radius:18px;background:rgba(47,44,40,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#FFF8EE;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:11px;font-weight:600;letter-spacing:.08em;cursor:pointer;box-shadow:0 6px 18px rgba(40,30,20,.22),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .12s}
+.orc-db:active{transform:scale(.94)}.orc-db svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}`;
   function addCss() { if (document.getElementById("orc-css")) return; const s = document.createElement("style"); s.id = "orc-css"; s.textContent = css; document.head.appendChild(s); }
 
   /* ---------- 顯示 ---------- */
@@ -244,17 +246,21 @@
   }
 
   /* ---------- 各 App 的入口：一顆「✎ 紀錄」，打開是這個 App 自己的紀錄 ---------- */
+  /* 角落的按鈕列：紀錄、計時……同一個尺寸、同一個樣子 */
+  const ICONS = { pen: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+    timer: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.6M9.5 2.5h5M19 6l1.5-1.5"/></svg>' };
+  let dockCfg = { pos: "bl", offset: 84 };
+  function dock() { let d = document.getElementById("orc-dock"); if (!d) { addCss(); d = document.createElement("div"); d.id = "orc-dock"; d.className = "orc-dk orc"; document.body.appendChild(d); }
+    Object.assign(d.style, dockCfg.pos === "br" ? { right: "16px", left: "" } : { left: "16px", right: "" }, { bottom: `calc(${dockCfg.offset}px + env(safe-area-inset-bottom,0px))` }); return d; }
+  function dockButton(b) { const d = dock(); const el = document.createElement("button"); el.type = "button"; el.className = "orc-db"; el.innerHTML = (ICONS[b.icon] || "") + `<span>${esc(b.label)}</span>`; el.setAttribute("aria-label", b.label); el.onclick = b.onClick;
+    if (b.first) d.prepend(el); else d.appendChild(el); return el; }
   function fab(o) {
-    addCss();
-    const b = document.createElement("button"); b.className = "orc-fab"; b.type = "button"; b.textContent = "✎ 紀錄";
-    const off = (o.offset || 84) + "px";
-    Object.assign(b.style, o.pos === "br" ? { right: "16px" } : { left: "16px" }, { bottom: `calc(${off} + env(safe-area-inset-bottom,0px))` });
-    b.onclick = () => {
+    dockCfg = { pos: o.pos || "bl", offset: o.offset || 84 };
+    dockButton({ icon: "pen", label: "紀錄", onClick: () => {
       const A = APPS[o.app] || [o.app, o.hall || "me"], H = HALLS[o.hall || A[1]] || HALLS.me;
       sheet(`<div class="orc-h"><h3>${esc(A[0])} 的紀錄</h3><button class="orc-x" aria-label="關閉">✕</button></div><div id="orc-in"></div><p style="font-size:12px;color:#8A8378;margin:14px 0 0">這裡記的，日晷「紀錄」也看得到（${H[1]}）。</p>`,
         (box, close) => { const v = mount(box.querySelector("#orc-in"), o); const ob = new MutationObserver(() => { if (!document.body.contains(box)) { views.delete(v.redraw); ob.disconnect(); } }); ob.observe(document.body, { childList: true }); });
-    };
-    document.body.appendChild(b);
+    } });
   }
 
   /* 連結匯入（私人內容只走連結）：#rec=… */
@@ -264,7 +270,7 @@
       let n = 0; D = load(); (j.items || []).forEach(x => { if (!D.items.some(y => y.id === x.id)) { x.at = Date.now(); D.items.push(x); n++; } }); store(D); later();
       history.replaceState(null, "", location.pathname + location.search); return n; } catch (e) { return -1; }
   }
-  window.OriginaRec = { mount, fab, sync, importHash, HALLS, APPS };
+  window.OriginaRec = { mount, fab, sync, importHash, dockButton, HALLS, APPS };
   const me = document.currentScript;
   if (me && me.dataset.app) {
     const o = { app: me.dataset.app, hall: me.dataset.hall, tpl: me.dataset.tpl, pos: me.dataset.pos || "bl", offset: +me.dataset.offset || 84 };

@@ -43,6 +43,8 @@ tr:hover td{background:#FBFBFA}
 #sortp .srow button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 7px;cursor:pointer;color:var(--ink)}
 #sortp .srow button:disabled{opacity:.3}
 #sortp .sft{display:flex;justify-content:space-between;margin-top:6px}#sortp .sft button{font:inherit;font-size:13px;border:0;background:none;color:var(--blue);cursor:pointer;padding:4px}
+.lk{display:flex;align-items:center;gap:2px;padding:0 6px}.lk a{color:#2F6FD6;font-weight:600;text-decoration:none;font-size:13px;padding:6px 4px}.lk button{border:0;background:none;color:#B5B2AC;font-size:12px;padding:4px;cursor:pointer}
+.lkadd{border:0;background:none;color:#C7C6C3;font-size:13px;padding:8px;cursor:pointer;width:100%;text-align:left}
 button.od{text-align:left;cursor:pointer;font-size:13px}
 #odp{position:absolute;z-index:60;width:290px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:10px}
 #odp button{font:inherit;border:0;background:transparent;cursor:pointer;color:var(--ink);border-radius:8px}
@@ -118,8 +120,8 @@ th{position:relative}
   <div class="views" id="views"></div>
   <div class="bulk" id="bulk" hidden></div>
   <div class="tw"><table>
-    <colgroup id="cg"><col style="width:34px"><col style="width:130px"><col style="width:170px"><col style="width:54px"><col style="width:54px"><col style="width:54px"><col style="width:90px"><col style="width:132px"><col style="width:96px"><col style="width:118px"><col style="width:260px"></colgroup>
-    <thead><tr><th class="sh"><label class="ck"><input type="checkbox" id="all" aria-label="全選"></label></th><th><i>☰</i>分類</th><th><i>Aa</i>名稱</th><th><i>☑</i>確認</th><th><i>☑</i>下單</th><th><i>☑</i>下次</th><th><i>#</i>台幣</th><th><i>#</i>其他幣別</th><th><i>▾</i>來源</th><th><i>📅</i>預計下單</th><th><i>≡</i>備註</th></tr></thead>
+    <colgroup id="cg"><col style="width:34px"><col style="width:130px"><col style="width:170px"><col style="width:54px"><col style="width:54px"><col style="width:54px"><col style="width:90px"><col style="width:132px"><col style="width:96px"><col style="width:70px"><col style="width:118px"><col style="width:260px"></colgroup>
+    <thead><tr><th class="sh"><label class="ck"><input type="checkbox" id="all" aria-label="全選"></label></th><th><i>☰</i>分類</th><th><i>Aa</i>名稱</th><th><i>☑</i>確認</th><th><i>☑</i>下單</th><th><i>☑</i>下次</th><th><i>#</i>台幣</th><th><i>#</i>其他幣別</th><th><i>▾</i>來源</th><th><i>🔗</i>連結</th><th><i>📅</i>預計下單</th><th><i>≡</i>備註</th></tr></thead>
     <tbody id="tb"></tbody>
     <tfoot><tr><td></td><td></td><td>數量<b id="fc"></b></td><td></td><td></td><td></td><td class="num">合計<b id="fs"></b></td><td class="num" id="fo"></td><td colspan="2"></td></tr></tfoot>
   </table></div>
@@ -192,7 +194,7 @@ function openSort(el){let P=$("sortp");if(!P){P=document.createElement("div");P.
     else if(g("data-reset")!=null)D.sorts=SORT0.map(x=>({...x}));
     else return;save();render();draw();};}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sortp]");if(b){e.stopPropagation();openSort(b);return;}const P=$("sortp");if(P&&!P.hidden&&e.target.isConnected&&!e.target.closest("#sortp"))P.hidden=true;},true);
-function applyW(){if(D.cw&&D.cw.length===10&&!D.cwOd){D.cw.splice(9,0,118);D.cwOd=1;save();}const C=[...$("cg").children];(D.cw||[]).forEach((w,k)=>{if(w&&C[k])C[k].style.width=w+"px";});}
+function applyW(){if(D.cw&&D.cw.length===10&&!D.cwOd){D.cw.splice(9,0,118);D.cwOd=1;save();}if(D.cw&&D.cw.length===11&&!D.cwLk){D.cw.splice(9,0,70);D.cwLk=1;save();}else if(!D.cwLk){D.cwLk=1;save();}const C=[...$("cg").children];(D.cw||[]).forEach((w,k)=>{if(w&&C[k])C[k].style.width=w+"px";});}
 function render(){
   const V=VIEWS.find(v=>v[0]===D.view)||VIEWS[0];
   $("views").innerHTML=VIEWS.map(([k,n,f])=>`<button data-v="${k}" aria-pressed="${V[0]===k}">▦ ${n} <small>${D.items.filter(f).length}</small></button>`).join("")+`<span class="sp"></span><button class="sortb" data-sortp>⇅ ${(D.sorts||SORT0).map(x=>SK[x.k][0]).join("・")}</button><input class="q" id="q" placeholder="搜尋" value="${esc(q)}"><button class="new" data-new>新增</button>`;
@@ -207,10 +209,11 @@ function render(){
    <td><input class="cell num" data-f="twd" inputmode="decimal" value="${esc(i.twd)}" placeholder=""></td>
    <td><div class="fxw"><input class="cell num" data-f="fx" inputmode="decimal" value="${esc(i.fx)}"><select class="sel cur" data-f="cur">${CURS.map(c=>`<option ${i.cur===c?"selected":""}>${c}</option>`).join("")}</select></div></td>
    <td><select class="sel" data-f="src"><option value="">—</option>${SRCS.map(c=>`<option ${i.src===c?"selected":""}>${c}</option>`).join("")}</select></td>
+   <td>${i.link?`<span class="lk"><a href="${esc(i.link)}" target="_blank" rel="noopener">連結</a><button type="button" data-lke aria-label="改連結">✎</button></span>`:`<button type="button" class="lkadd" data-lke>＋ 貼上</button>`}</td>
    <td><button type="button" class="cell od${i.od&&!i.ord&&i.od<ymd(new Date())?" late":""}" data-odp>${i.od?odTxt(i.od):'<span style="color:#C7C6C3">選日期</span>'}</button></td>
    <td><textarea class="cell" data-f="note" rows="1">${esc(i.note)}</textarea></td>
 </tr>`;
-  $("tb").innerHTML=(L.length?L.map(row).join(""):`<tr><td colspan="11" class="empty">這裡還沒有東西</td></tr>`)+`<tr class="addr"><td colspan="11"><button data-new>＋ 新增一筆</button></td></tr>`;
+  $("tb").innerHTML=(L.length?L.map(row).join(""):`<tr><td colspan="12" class="empty">這裡還沒有東西</td></tr>`)+`<tr class="addr"><td colspan="12"><button data-new>＋ 新增一筆</button></td></tr>`;
   $("fc").textContent=L.length;sums(L);
   const vis=L.map(i=>i.id);$("all").checked=vis.length&&vis.every(id=>picked.has(id));
   const n=[...picked].filter(id=>D.items.some(i=>i.id===id)).length;$("bulk").hidden=!n;$("bulk").innerHTML=`<span>選了 ${n} 筆</span><button data-bdel>刪除</button><button data-bclr class="g">取消選取</button>`;
@@ -229,6 +232,10 @@ document.addEventListener("change",e=>{const t=e.target;
   if(t.dataset.f==="link"){render();return;}
   if(t.dataset.c){const i=item(t);i[t.dataset.c]=t.checked;if(t.dataset.c==="ord"&&t.checked)i.ok=true;save();const V=VIEWS.find(v=>v[0]===D.view)||VIEWS[0];
     if(!V[2](i))toast(`「${i.name||"這筆"}」移到別的分頁了`,null);setTimeout(render,V[2](i)?0:350);}});
+/* 連結：一律顯示「連結」兩個字，點了開新分頁；✎ 改或清掉 */
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-lke]");if(!b)return;const i=item(b);let v=i.link||"";
+  if(!v){try{const c=await navigator.clipboard.readText();if(/https?:\/\//.test(c))v=c;}catch(err){}}
+  const r=prompt(i.link?"改連結（清空就是拿掉）":"貼上商品連結",v);if(r===null)return;const m=r.match(/https?:\/\/[^\s，。」】]+/);i.link=m?m[0]:"";save();render();if(r.trim()&&!m)toast("找不到網址，要有 http 開頭的那一段",null);});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.f==="name"){e.preventDefault();e.target.blur();}});
 document.addEventListener("click",e=>{
   const v=e.target.closest("[data-v]");if(v){D.view=v.dataset.v;save();render();return;}

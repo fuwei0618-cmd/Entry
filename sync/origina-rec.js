@@ -171,9 +171,16 @@
     if (syncState === "ok") return `<span class="orc-sync">☁︎ 已同步</span>`;
     return "";
   }
+  let drAsked = false;
+  function draftCheck(o) { if (drAsked) return; drAsked = true; const d = dget(); if (!d || !d.x) return;
+    if (Date.now() - d.ts > 14 * 864e5) { dset(null); return; }
+    const t = new Date(d.ts), when = (t.getMonth() + 1) + "/" + t.getDate() + " " + pad(t.getHours()) + ":" + pad(t.getMinutes());
+    const pv = ((d.x.title ? d.x.title + "：" : "") + Object.values(d.x.f || {}).join(" ")).trim().slice(0, 60);
+    setTimeout(() => sheet(`<div class="orc-h"><h3>有一筆還沒存的紀錄</h3><button class="orc-x" aria-label="關閉">✕</button></div><p style="font-size:14px;line-height:1.7;margin:6px 0 14px">${when} 寫到一半的${pv ? "：<br>「" + esc(pv) + (pv.length >= 60 ? "⋯" : "") + "」" : ""}</p><div class="orc-acts"><button data-dd>不要了</button><button class="pri" data-dg>接著寫</button></div>`,
+      (box, close) => { box.querySelector("[data-dg]").onclick = () => { close(); edit(null, Object.assign({}, d.o, o && o.all ? { all: true } : {}), d); }; box.querySelector("[data-dd]").onclick = () => { if (!confirm("確定不要這筆？")) return; dset(null); close(); }; }), 700); }
   function mount(el, o) {
     o = Object.assign({ all: false, filter: "all" }, o || {}); addCss(); if (o.all) { const n = importHash(); if (n > 0) setTimeout(() => alert("加進紀錄了：" + n + " 筆"), 50); }
-    if (o.all) { try { o.filter = localStorage.getItem("origina.journal.filter") || "all"; } catch (e) {} }
+    if (o.all) { draftCheck(o); try { o.filter = localStorage.getItem("origina.journal.filter") || "all"; } catch (e) {} }
     el.classList.add("orc");
     try { o.view = localStorage.getItem("origina.journal.view") || "list"; } catch (e) { o.view = "list"; }
     o.mon = today().slice(0, 7); o.day = "";
@@ -200,13 +207,16 @@
     addCss();
     const ov = document.createElement("div"); ov.className = "orc-ov orc"; ov.innerHTML = `<div class="orc-sh">${html}</div>`;
     const close = () => { ov.remove(); document.documentElement.style.overflow = ""; };
-    ov.addEventListener("click", e => { if (e.target === ov || e.target.closest(".orc-x,[data-orc-x]")) close(); });
+    ov.addEventListener("click", e => { if (e.target === ov || e.target.closest(".orc-x,[data-orc-x]")) { const b = ov.firstChild; if (b.__leave) { if (e.target === ov) return; /* 寫的時候點到外面不關 */ if (!b.__leave()) return; } close(); } });
     document.body.appendChild(ov); document.documentElement.style.overflow = "hidden"; bind && bind(ov.firstChild, close); return close;
   }
-  function edit(x, o) {
-    const isNew = !x;
+  const DK = "origina.journal.draft";
+  const dget = () => { try { return JSON.parse(localStorage.getItem(DK) || "null"); } catch (e) { return null; } };
+  const dset = v => { try { v ? localStorage.setItem(DK, JSON.stringify(v)) : localStorage.removeItem(DK); } catch (e) {} };
+  function edit(x, o, dr) {
+    const isNew = dr ? dr.isNew : !x;
     const hall0 = x ? x.hall : (o.all ? (o.filter && o.filter !== "all" ? o.filter : "me") : (o.hall || (APPS[o.app] || [, "me"])[1]));
-    x = x ? JSON.parse(JSON.stringify(x)) : { id: uid(), date: o.date || today(), time: now(), app: o.all ? "origina" : o.app, hall: hall0, title: "", f: {} };
+    x = dr ? dr.x : x ? JSON.parse(JSON.stringify(x)) : { id: uid(), date: o.date || today(), time: now(), app: o.all ? "origina" : o.app, hall: hall0, title: "", f: {} };
     x.tpl = x.tpl || o.tpl || tplOf(x.app, x.hall);
     const fields = () => (TPL[x.tpl] || TPL.simple).map(([k, n, r]) => `<label>${esc(n)}</label><textarea data-k="${k}" rows="${r}">${esc((x.f || {})[k] || "")}</textarea>`).join("");
     sheet(`<div class="orc-h"><h3>${isNew ? "記一筆" : "這一筆"}</h3><button class="orc-x" aria-label="關閉">✕</button></div>
@@ -225,13 +235,22 @@
         box.querySelector("#orc-file").onchange = async e => { const fs = [...e.target.files]; e.target.value = ""; x.media = x.media || []; for (const f of fs) { x.media.push(await addMedia(f)); msDraw(); } };
         box.addEventListener("click", e => { const d = e.target.closest("[data-mdel]"); if (d) { e.stopPropagation(); x.media = (x.media || []).filter(m => m.id !== d.dataset.mdel); msDraw(); } }, true);
         const keep = () => { box.querySelectorAll("#orc-fs [data-k]").forEach(t => { x.f[t.dataset.k] = t.value; }); };
+        /* 自動暫存：打字就先存草稿，App 被關掉也找得回來 */
+        const grab = () => { keep(); x.date = box.querySelector("#orc-d").value || today(); x.time = box.querySelector("#orc-tm").value || ""; x.title = box.querySelector("#orc-ti").value.trim(); };
+        const snap0 = dr ? "" : JSON.stringify(x); let dirty = !!dr;
+        const save0 = () => { grab(); dirty = JSON.stringify(x) !== snap0; if (dirty) dset({ x, isNew, o: { all: !!o.all, app: o.app, hall: o.hall, tpl: o.tpl }, ts: Date.now() }); };
+        let kt; box.addEventListener("input", () => { clearTimeout(kt); kt = setTimeout(save0, 300); }); box.addEventListener("change", () => setTimeout(save0, 50));
+        const hid = () => { if (document.visibilityState === "hidden" && box.isConnected) save0(); }; document.addEventListener("visibilitychange", hid); window.addEventListener("pagehide", hid);
+        const empty = () => !x.title && !Object.values(x.f).some(v => (v || "").trim()) && !(x.media && x.media.length);
+        box.__leave = () => { save0(); if (!dirty || empty()) { dset(null); return true; }
+          if (confirm("剛剛寫的還沒存。\n按「確定」存起來，按「取消」就不要了。")) { put(x); dset(null); close(); return false; } dset(null); return true; };
         box.addEventListener("click", e => {
           const h = e.target.closest("[data-h]"); if (h) { x.hall = h.dataset.h; box.querySelectorAll("[data-h]").forEach(b => b.setAttribute("aria-pressed", b === h)); return; }
           const tp = e.target.closest("[data-tp]"); if (tp) { keep(); x.tpl = tp.dataset.tp; box.querySelectorAll("[data-tp]").forEach(b => b.setAttribute("aria-pressed", b === tp)); box.querySelector("#orc-fs").innerHTML = fields(); return; }
-          if (e.target.closest("[data-del]")) { if (!confirm("確定刪除這一筆？")) return; put({ id: x.id, del: 1, date: x.date, time: x.time }); close(); return; }
+          if (e.target.closest("[data-del]")) { if (!confirm("確定刪除這一筆？")) return; put({ id: x.id, del: 1, date: x.date, time: x.time }); dset(null); close(); return; }
           if (e.target.closest("[data-ok]")) {
-            keep(); x.date = box.querySelector("#orc-d").value || today(); x.time = box.querySelector("#orc-tm").value || ""; x.title = box.querySelector("#orc-ti").value.trim();
-            if (!x.title && !Object.values(x.f).some(v => (v || "").trim()) && !(x.media && x.media.length)) { close(); return; }
+            grab(); dset(null);
+            if (empty()) { close(); return; }
             put(x); close();
           }
         });
@@ -255,6 +274,7 @@
   function dockButton(b) { const d = dock(); const el = document.createElement("button"); el.type = "button"; el.className = "orc-db"; el.innerHTML = (ICONS[b.icon] || "") + `<span>${esc(b.label)}</span>`; el.setAttribute("aria-label", b.label); el.onclick = b.onClick;
     if (b.first) d.prepend(el); else d.appendChild(el); return el; }
   function fab(o) {
+    draftCheck(o);
     dockCfg = { pos: o.pos || "bl", offset: o.offset || 84 };
     dockButton({ icon: "pen", label: "紀錄", onClick: () => {
       const A = APPS[o.app] || [o.app, o.hall || "me"], H = HALLS[o.hall || A[1]] || HALLS.me;

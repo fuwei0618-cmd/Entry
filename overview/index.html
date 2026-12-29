@@ -298,6 +298,13 @@ body.mv .m2,body.mv #wkbox,body.mv #vbox,body.mv #rows,body.mv #tot,body.mv #pie
 .mgi.blk .d{display:block;font-size:9.5px;color:var(--muted);line-height:1.3;max-width:9em;margin:1px auto 0}
 .mgi.blk.cont{opacity:.5;border-style:dashed}
 .mgi{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mgsp{flex:1;min-height:0}
+.mgi.ph{visibility:hidden;pointer-events:none}
+.mgi .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.mgi.l1 .nm{-webkit-line-clamp:1}
+.mgi .a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgi.cont{opacity:.55;border-left-style:dotted}
+.mgi.drop-b{box-shadow:0 -3px 0 #3A2F27}.mgi.drop-a{box-shadow:0 3px 0 #3A2F27}
 .mgc.over{outline:2px dashed #3A2F27;outline-offset:-2px;background:#FFF6E8}
 body.dragging{cursor:grabbing}
 #mgrid{display:none}body.mv #mgrid{display:block}
@@ -619,6 +626,26 @@ const mSpan=r=>r&&r.f?((+((r.t||r.f).slice(0,4))-+r.f.slice(0,4))*12+(+((r.t||r.
 function mAmt(x,m){const v=+x.m||0;if(!v)return 0;const r=monOf(x)||{};if(x.mu==="m")return v;if(x.mu==="y"){if(mSpan(r)>=12)return v/12;return (!m||m===r.f)?v:0;}if(x.mu==="w")return v*365/12/7;return v*365/12;}
 const mUnit=(x,r)=>x.mu==="y"?(mSpan(r)>=12?"/月":""):(x.mu==="m"||x.mu==="w"||x.mu==="d")?"/月":"";
 const MROWS=[["t","",GROUPS[0][1],"#C9705A"],["c","",GROUPS[1][1],"#A88A5C"],["v","gym","🏋️ 健身房","#B5546F"],["v","rehab","🩺 腰・關節","#B5546F"],["v","ogs","🦷 正顎","#B5546F"],["v","spa","🧴 保養廠","#B5546F"],["v","hair","💇 頭髮","#B5546F"],["v","glam","💄 梳化間","#B5546F"],["v","","其他","#B5546F"],["o","lucky","🐶 Lucky","#D9A23A"],["o","","其他","#8C93A8"]];
+/* 12/29：每一格＝上面是單月的（可拖曳排順序），底部是跨月的（分期、刷卡），同一件每個月都在同一高度 */
+const isMulti=x=>{const r=monOf(x);return !!(r&&r.t&&r.t!==r.f);};
+function mOrd(list,ord){const o=ord||[];return list.slice().sort((a,b)=>{const i=o.indexOf(a.id),j=o.indexOf(b.id);return (i<0?1e4:i)-(j<0?1e4:j);});}
+function mLanes(g,sp,L,M){const rk=g+"|"+sp;D.lord=D.lord||{};
+  const mu=L.filter(x=>isMulti(x)&&M.some(m=>inMon(x,m)));
+  const def=mu.slice().sort((a,b)=>{const ra=monOf(a),rb=monOf(b);return (ra.t<rb.t?-1:ra.t>rb.t?1:0)||(ra.f<rb.f?1:ra.f>rb.f?-1:0);});
+  const ord=D.lord[rk]||[];const seq=mOrd(def,ord);/* 上→下 */
+  const lanes=[];const lane={};
+  seq.slice().reverse().forEach(x=>{const r=monOf(x);let k=0;for(;;k++){const U=lanes[k]||[];if(!U.some(y=>{const q=monOf(y);return !(r.t<q.f||r.f>(q.t||q.f));}))break;}(lanes[k]=lanes[k]||[]).push(x);lane[x.id]=k;});
+  const two=lanes.map(U=>U.some(x=>M.some(m=>mAmt(x,m))));
+  return {seq,lanes,lane,two,rk};}
+function mBlock(x,m,two){const r=monOf(x),cont=r.f!==m,a=mAmt(x,m),inn=x.io==="in",mul=isMulti(x);
+  const amt=a?`<span class="a">${inn?"＋":"－"}${fm(a)}${mUnit(x,r)}</span>`:(inn&&!cont?`<span class="a">金額？</span>`:(mul&&two?`<span class="a" style="visibility:hidden">.</span>`:""));
+  const cl=mul?(two?" l1":" l1"):(amt?" l1":"");
+  return `<button class="mgi${inn?" in":""}${cont?" cont":""}${cl}${counted(x)||inn&&!x.k?"":" off"}" data-id="${x.id}" data-m="${m}"${mul?' data-mul="1"':""}><span class="nm">${esc(x.n)}${x.k&&!cont?`<em>${KIND[x.k][1]}</em>`:""}</span>${amt}</button>`;}
+function mCell(g,sp,m,c,C,LN){const ck=g+"|"+sp+"|"+m;D.cord=D.cord||{};
+  const one=mOrd(C.filter(x=>!isMulti(x)),D.cord[ck]);
+  let h=one.map(x=>mBlock(x,m)).join("");
+  if(LN&&LN.lanes.length){h+=`<div class="mgsp"></div>`;for(let k=LN.lanes.length-1;k>=0;k--){const x=LN.lanes[k].find(y=>inMon(y,m));h+=x?mBlock(x,m,LN.two[k]):`<div class="mgi ph"><span class="nm">.</span>${LN.two[k]?`<span class="a">.</span>`:""}</div>`;}}
+  return `<div class="mgc${m===ymNow?" now":""}" data-madd="${g}|${sp}|${m}" style="--c:${c}">${h}</div>`;}
 function monthView(){
   const el=$("mgrid");if(!D.mv){el.innerHTML="";return;}
   const M=monList(),A=ALL();
@@ -632,11 +659,10 @@ function monthView(){
     const L=rowItems(g,sp);if((g==="v"||g==="o")&&sp===""&&!L.some(x=>M.some(m=>inMon(x,m))))return;
     if((g==="v"||g==="o")&&!heads[g]){heads[g]=1;const gc=g==="v"?"#B5546F":"#8C93A8";h+=`<div class="mgl" style="--c:${gc};grid-column:1/-1;border-left-width:4px;padding:4px 6px">${GROUPS.find(z=>z[0]===g)[1]}</div>`;}
     h+=`<div class="mgl${g==="v"||g==="o"?" sub":""}" style="--c:${c}">${n}${sp==="lucky"?`<small>${+luckyHome().slice(5)} 月回家・每一塊都能拖</small>`:""}</div>`;
+    const LN=sp==="lucky"?null:mLanes(g,sp,L,M);
     M.forEach(m=>{const C=L.filter(x=>inMon(x,m));
       if(sp==="lucky"){h+=`<div class="mgc lk${m===ymNow?" now":""}" data-madd="${g}|${sp}|${m}" style="--c:${c}">${C.map(x=>{const r=monOf(x),cont=r.f!==m;const a=mAmt(x,m);if(cont)return `<button class="mgi blk cont" data-id="${x.id}" data-m="${m}" title="${esc(x.full||x.n)}（${+r.f.slice(5)} 月開始）">${esc(x.n.replace(/^Lucky\s*/,""))}${a?`<span class="a">－${fm(a)}</span>`:""}</button>`;return `<button class="mgi blk${cont&&!a?" cont":""}${counted(x)?"":" off"}" data-id="${x.id}" data-m="${m}" title="${esc(x.full||x.n)}">${esc(x.n.replace(/^Lucky\s*/,""))}${!cont&&x.desc?`<small class="d">${esc(x.desc.replace(/、/g,"・"))}</small>`:""}${a?`<span class="a">－${fm(a)}${x.mu==="m"?"/月":""}</span>`:(x.h&&!cont?`<span class="a" style="color:#6B5A3A">約 ${x.h} 小時/週</span>`:"")}${x.lucky&&D.mon[x.id]&&!cont?`<small class="d">自己排的</small>`:""}</button>`;}).join("")}</div>`;return;}
-      h+=`<div class="mgc${m===ymNow?" now":""}" data-madd="${g}|${sp}|${m}" style="--c:${c}">${C.map(x=>{const r=monOf(x),cont=r.f!==m,a=mAmt(x,m),inn=x.io==="in";
-        if(cont)return `<button class="mgi cont slim${counted(x)||inn&&!x.k?"":" off"}" data-id="${x.id}" data-m="${m}">${esc(x.n)}</button>`;
-        return `<button class="mgi${inn?" in":""}${counted(x)||inn&&!x.k?"":" off"}" data-id="${x.id}" data-m="${m}">${esc(x.n)}${x.k?`<em>${KIND[x.k][1]}</em>`:""}${a?`<span class="a">${inn?"＋":"－"}${fm(a)}${mUnit(x,r)}</span>`:(inn?`<span class="a">金額？</span>`:"")}</button>`;}).join("")}</div>`;});});
+      h+=mCell(g,sp,m,c,C,LN);});});
   h+=`<div class="mgl" style="--c:var(--ink)">每月合計<small>不算的不加</small></div>`+M.map(m=>{const C=A.filter(x=>inMon(x,m)&&!x.k);const i=C.filter(x=>x.io==="in").reduce((a,x)=>a+mAmt(x,m),0),o=C.filter(x=>x.io!=="in").reduce((a,x)=>a+mAmt(x,m),0);
     const f0=n=>Math.round(n).toLocaleString("zh-TW");return `<div class="mgt">${i?`<span class="p">＋${f0(i)}</span><br>`:""}<span class="m">－${f0(o)}</span><b>${i-o>=0?"＋":"－"}${f0(Math.abs(i-o))}</b></div>`;}).join("");
   h+=`</div></div>`;
@@ -647,13 +673,22 @@ function undoToast2(msg){let t=$("ut2");if(!t){t=document.createElement("div");t
 /* 拖拉：按住一件（手機、平板按住一下）拖到別的月份；同一殿裡也可以換房間 */
 (()=>{let st=null,drag=null,swallow=false,timer=null;
   const cellAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest(".mgc");};
-  const begin=()=>{if(!st)return;drag=st;const r=st.el.getBoundingClientRect();const g=st.el.cloneNode(true);g.className+=" ghost";g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;pointer-events:none;z-index:80;opacity:.9;transform:rotate(-2deg);box-shadow:0 6px 18px rgba(0,0,0,.18)`;document.body.appendChild(g);drag.g=g;drag.dx=st.x-r.left;drag.dy=st.y-r.top;st.el.style.opacity=".3";document.body.classList.add("dragging");};
+  const begin=()=>{if(!st)return;drag=st;drag.cell=(st.el.closest(".mgc")||{}).dataset?st.el.closest(".mgc").dataset.madd:"";const r=st.el.getBoundingClientRect();const g=st.el.cloneNode(true);g.className+=" ghost";g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;pointer-events:none;z-index:80;opacity:.9;transform:rotate(-2deg);box-shadow:0 6px 18px rgba(0,0,0,.18)`;document.body.appendChild(g);drag.g=g;drag.dx=st.x-r.left;drag.dy=st.y-r.top;st.el.style.opacity=".3";document.body.classList.add("dragging");};
+  const slotAt=(c,y,mul)=>{const its=[...c.querySelectorAll(".mgi[data-id]")].filter(e=>!!e.dataset.mul===mul&&e!==drag.el);if(!its.length)return null;let best=null;its.forEach(e=>{const r=e.getBoundingClientRect(),mid=(r.top+r.bottom)/2,d=Math.abs(y-mid);if(!best||d<best.d)best={e,d,after:y>mid};});return best;};
+  const clearMk=()=>document.querySelectorAll(".drop-a,.drop-b").forEach(e=>e.classList.remove("drop-a","drop-b"));
   document.addEventListener("pointerdown",e=>{const el=e.target.closest(".mgi[data-id]");if(!el||!D.mv)return;st={el,id:el.dataset.id,m:el.dataset.m,x:e.clientX,y:e.clientY,touch:e.pointerType!=="mouse"};clearTimeout(timer);if(st.touch)timer=setTimeout(begin,260);});
   document.addEventListener("pointermove",e=>{if(!st)return;if(!drag){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)>8){if(st.touch){clearTimeout(timer);st=null;}else begin();}return;}
-    drag.g.style.left=(e.clientX-drag.dx)+"px";drag.g.style.top=(e.clientY-drag.dy)+"px";document.querySelectorAll(".mgc.over").forEach(c=>c.classList.remove("over"));const c=cellAt(e.clientX,e.clientY);if(c)c.classList.add("over");});
+    drag.g.style.left=(e.clientX-drag.dx)+"px";drag.g.style.top=(e.clientY-drag.dy)+"px";document.querySelectorAll(".mgc.over").forEach(c=>c.classList.remove("over"));const c=cellAt(e.clientX,e.clientY);clearMk();if(c){const same=c.dataset.madd===drag.cell;if(same){const sl=slotAt(c,e.clientY,!!drag.el.dataset.mul);if(sl)sl.e.classList.add(sl.after?"drop-a":"drop-b");}else c.classList.add("over");}});
   document.addEventListener("touchmove",e=>{if(drag)e.preventDefault();},{passive:false});
   const end=e=>{clearTimeout(timer);if(!drag){st=null;return;}const c=cellAt(e.clientX,e.clientY);drag.g.remove();drag.el.style.opacity="";document.body.classList.remove("dragging");document.querySelectorAll(".mgc.over").forEach(c=>c.classList.remove("over"));
     swallow=true;setTimeout(()=>swallow=false,350);
+    clearMk();
+    if(c&&c.dataset.madd===drag.cell){const sl=slotAt(c,e.clientY,!!drag.el.dataset.mul);if(sl){const [g,sp,m]=c.dataset.madd.split("|");const id=drag.id,tid=sl.e.dataset.id;
+        if(drag.el.dataset.mul){const rk=g+"|"+sp;const L=ALL().filter(x=>x.g===g);const ids=[...document.querySelectorAll('.mgc[data-madd^="'+rk+'|"] .mgi[data-mul]')].map(e=>e.dataset.id);const seq=(D.lord&&D.lord[rk]||[]).filter(x=>ids.includes(x));ids.forEach(x=>{if(!seq.includes(x))seq.push(x);});
+          /* 用目前畫面順序：每格由上到下依序收集 */const cur=[];[...document.querySelectorAll('.mgc[data-madd^="'+rk+'|"]')].forEach(cc=>[...cc.querySelectorAll(".mgi[data-mul]")].forEach(e=>{if(!cur.includes(e.dataset.id))cur.push(e.dataset.id);}));
+          const o=cur.filter(x=>x!==id);o.splice(o.indexOf(tid)+(sl.after?1:0),0,id);D.lord=D.lord||{};D.lord[rk]=o;}
+        else{const ck=c.dataset.madd;const cur=[...c.querySelectorAll(".mgi[data-id]:not([data-mul])")].map(e=>e.dataset.id).filter(x=>x!==id);cur.splice(cur.indexOf(tid)+(sl.after?1:0),0,id);D.cord=D.cord||{};D.cord[ck]=cur;}
+        save();draw();}drag=null;st=null;return;}
     if(c){const [g,sp,m]=c.dataset.madd.split("|");const x=ALL().find(z=>z.id===drag.id);const r=monOf(x);
             if(x&&r){const n=(+m.slice(0,4)-+drag.m.slice(0,4))*12+(+m.slice(5)-+drag.m.slice(5));const prev=JSON.stringify(D.mon[x.id]||null),prevSp=x.sp;
         if(n){D.mon[x.id]={f:ymAdd(r.f,n),t:ymAdd(r.t||r.f,n)};}
@@ -711,6 +746,6 @@ if((D.rehabMig||0)<2){D.items.forEach(x=>{if(x.g==="v"&&(["記錄疼痛","物理
 if(!D.zgMig){const old=D.items.filter(x=>x.n==="正顎分期");if(old.length&&D.items.some(x=>/正顎刷卡/.test(x.n))){old.forEach(x=>delete D.mon[x.id]);D.items=D.items.filter(x=>x.n!=="正顎分期");D.zgMig=1;save();}}
 const _draw=draw;draw=function(){_draw();week();monthView();};
 draw();if(location.hash==="#v")setTimeout(()=>{const d=document.querySelector(".det");if(d)d.scrollIntoView({block:"start"});},300);
-const PAGE_V="202612281900";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
+const PAGE_V="202612290900";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();
 </script>
 </body></html>

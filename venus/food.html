@@ -69,7 +69,8 @@ tr:last-child td{border-bottom:0}
 .tp>i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#FFFBF6;border:2px solid #E6D6C4;display:grid;place-items:center;font-size:14px}
 .tp b{font:700 13.5px "Songti TC",serif}.tp small{font-size:11px;color:#8A6E4B;margin-left:6px}
 .pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.pill{font-size:12.5px;border-radius:999px;padding:2px 10px}
-.kbtn{margin-left:auto;border:1px solid #E6D6C4;background:#fff;border-radius:999px;padding:2px 10px;font-size:12px;color:#8A5A20}
+.pl{color:#8A5A20;font-weight:700;text-decoration:none;margin:0 2px}.pl2{margin-left:auto;font-size:12px;font-weight:600;color:#FFE7C2;background:#3A2A24;border-radius:999px;padding:2px 10px;text-decoration:none}
+.kbtn{border:1px solid #E6D6C4;background:#fff;border-radius:999px;padding:2px 10px;font-size:12px;color:#8A5A20}
 .mx{display:grid;grid-template-columns:62px repeat(5,1fr);column-gap:6px;font-size:12px;line-height:1.45}
 .mx>div{padding:4px 2px;border-bottom:1px solid #F0E5D8}
 .mx .hd{background:#F6EBDC;border-radius:10px;text-align:center;font:700 14px "Songti TC",serif;line-height:1.2;padding:4px 2px;border:0;margin-bottom:2px}
@@ -121,7 +122,7 @@ tr:last-child td{border-bottom:0}
     </div>
     <div class="col">
       <div class="card">
-        <div class="ch"><b>每餐公式</b><small>粗體＝緩解炎症・往下看要買什麼</small><button class="kbtn" id="kbtn">填身高體重 ›</button></div>
+        <div class="ch"><b>每餐公式</b><small>粗體＝緩解炎症・往下看要買什麼</small><a class="pl2" href="pantry.html">🧺 食物庫 ›</a><button class="kbtn" id="kbtn">填身高體重 ›</button></div>
         <div class="mx">
           <div class="rl"></div>
           <div class="hd">一掌<small>蛋白質</small><em>約 150 大卡</em></div>
@@ -138,21 +139,20 @@ tr:last-child td{border-bottom:0}
           <div class="c"><b>橄欖油</b>、核桃、南瓜籽；<b>薑、薑黃</b>配黑胡椒、蒜；黑芝麻、<b>莓果</b></div>
 
           <div class="rl">每週補<small>新鮮</small></div>
-          <div class="c tags"><span class="tag">雞蛋 一盒</span><span class="tag">希臘優格 一大盒</span><span class="tag">新鮮肉 500 克</span></div>
-          <div class="c tags"><span class="tag">青菜 2～3 把</span></div>
-          <div class="c tags"><span class="none">—</span></div>
-          <div class="c tags"><span class="none">—</span></div>
-          <div class="c tags"><span class="tag">水果・莓果</span></div>
-
+          <div class="c tags" id="bw0"></div>
+          <div class="c tags" id="bw1"></div>
+          <div class="c tags" id="bw2"></div>
+          <div class="c tags" id="bw3"></div>
+          <div class="c tags" id="bw4"></div>
           <div class="rl">每月一次<small>網購・冷凍</small></div>
-          <div class="c tags"><span class="tag ice">❄ 鮭魚・鯖魚 8 片</span><span class="tag ice">❄ 肉 一餐一包</span></div>
-          <div class="c tags"><span class="tag ice">❄ 綜合蔬菜 2～3 包</span></div>
-          <div class="c tags"><span class="tag on">燕麥 1 公斤</span><span class="tag">地瓜 2～3 公斤</span></div>
-          <div class="c tags"><span class="tag on">保久無糖豆漿 一箱</span></div>
-          <div class="c tags"><span class="tag on">橄欖油・薑黃</span><span class="tag on">南瓜籽・黑芝麻・核桃</span><span class="tag ice">❄ 莓果</span></div>
+          <div class="c tags" id="bm0"></div>
+          <div class="c tags" id="bm1"></div>
+          <div class="c tags" id="bm2"></div>
+          <div class="c tags" id="bm3"></div>
+          <div class="c tags" id="bm4"></div>
         </div>
         <div class="sum" id="sum"></div>
-        <div class="tip">深色＝可以網購固定買；❄＝放冷凍（三洋小冰箱冷凍 26 公升放得下一個月，滿了放家裡大冰箱）。3/18 起。</div>
+        <div class="tip">採買兩排從<a class="pl" href="pantry.html">食物庫 ›</a>的「常買」來，在那邊拖曳、記試吃心得。深色＝可以網購固定買；❄＝放冷凍（三洋小冰箱冷凍 26 公升放得下一個月，滿了放家裡大冰箱）。3/18 起。</div>
       </div>
       <div class="card grow">
         <div class="ch"><b>真實生活怎麼吃</b><small>照吃，只動一個地方</small><button class="i" data-pop="inflam" aria-label="說明">i</button></div>
@@ -198,6 +198,7 @@ tr:last-child td{border-bottom:0}
   <div class="knote" id="knote"></div>
   <div><button id="kclose">好了</button></div>
 </div></div>
+<script src="pantry-data.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const POP={
@@ -222,7 +223,14 @@ function calc(){const h=parseFloat($("kh").value),w=parseFloat($("kw").value),a=
   $("kbtn").textContent=`${h} 公分・${w} 公斤 ›`;$("wat").textContent=`水一天 ${(w*.03).toFixed(1)} 公升`;
   $("sum").innerHTML=`<b>恢復期</b> 一天 ${r50(tdee)} 大卡＝${snack(tdee)}　｜　<b>恢復後</b> ${r50(cut)} 大卡＝${snack(cut)}　｜　一掌＝蛋白質 ${pal} 克`;}
 ["kh","kw","ka"].forEach(i=>$(i).addEventListener("input",calc));calc();})();
+/* 採買兩排：從食物庫的「常買」來（點心放在第五欄） */
+(function(){const P=window.PANTRY;if(!P)return;const COL={pro:0,veg:1,carb:2,drink:3,fat:4,snack:4};
+function draw(){const D=P.load();for(let i=0;i<5;i++){$("bw"+i).innerHTML="";$("bm"+i).innerHTML="";}
+  D.items.filter(i=>i.s==="buy"&&(i.f==="w"||i.f==="m")).forEach(i=>{const el=$((i.f==="w"?"bw":"bm")+COL[i.c]);if(!el)return;
+    const t=document.createElement("span");t.className="tag"+(i.o?" on":"")+(i.ice?" ice":"");t.textContent=(i.ice?"❄ ":"")+i.n;el.appendChild(t);});
+  for(let i=0;i<5;i++)["bw","bm"].forEach(k=>{const el=$(k+i);if(!el.children.length)el.innerHTML='<span class="none">—</span>';});}
+draw();window.addEventListener("storage",e=>{if(e.key===P.K)draw();});window.addEventListener("pageshow",draw);})();
 if(window.top!==window.self)document.documentElement.classList.add("in-frame");
 </script>
-<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612282330";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612302345";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
 </body></html>

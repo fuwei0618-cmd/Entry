@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F3EADF">
+<title>食物庫</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+/* 12/30：食物庫。照每餐公式分類（直欄）× 狀態（橫列：常買／想試／試過・再想想／不買了），拖曳就能換分類或狀態。
+   下面：想吃的替代方案、備餐紀錄。常買＋每週／每月的東西會出現在飲食管理的採買兩排。資料在 pantry-data.js 說明。 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#F3EADF;color:#3A2A24;font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+.pg{height:100dvh;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 12px;max-width:1400px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:none}
+.back{border:1px solid #E6D6C4;background:#FFFBF6;color:#3A2A24;border-radius:999px;padding:6px 12px;font-size:13px;text-decoration:none}
+.in-frame .back{display:none}
+.top h1{margin:0;font:700 24px "Songti TC","Noto Serif TC",serif;letter-spacing:.06em}
+.soul{font:600 14px "Songti TC",serif;color:#8E2B2B;background:#FBE9E6;border-radius:999px;padding:4px 12px}
+.sp{flex:1}
+.hint{font-size:12px;color:#8A6E4B}
+.card{background:#FFFBF6;border-radius:16px;padding:10px 13px;box-shadow:0 3px 12px rgba(60,40,20,.06);min-height:0}
+.ch{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.ch b{font:700 16px "Songti TC",serif}.ch small{font-size:11.5px;color:#8A6E4B}
+.add{margin-left:auto;border:1px solid #E6D6C4;background:#fff;border-radius:999px;padding:1px 10px;font-size:12px;color:#8A5A20}
+/* 矩陣 */
+.mxc{flex:1.7;display:flex;flex-direction:column}
+.mx{flex:1;min-height:0;display:grid;grid-template-columns:66px repeat(6,1fr);grid-template-rows:auto 2.3fr 1fr .8fr .55fr;column-gap:6px}
+.hd{background:#F6EBDC;border-radius:10px;text-align:center;font:700 14px "Songti TC",serif;line-height:1.2;padding:4px 2px;margin-bottom:3px;position:relative}
+.hd small{display:block;font:400 10.5px sans-serif;color:#8A6E4B}
+.hd .p{position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;border:0;background:#fff;color:#8A5A20;font-size:13px;line-height:20px;padding:0}
+.rl{font-weight:700;font-size:12.5px;color:#5A4238;padding:5px 2px;border-top:1px solid #F0E5D8}
+.rl small{display:block;font-weight:400;font-size:10.5px;color:#8A6E4B}
+.rl.buy{color:#3E5432}.rl.no{color:#A08C7C}
+.cell{border-top:1px solid #F0E5D8;padding:4px 0;overflow:auto;display:flex;flex-direction:column;gap:3px;min-height:0;border-radius:6px}
+.cell.over{background:#FBE9E6}
+.it{background:#F6EBDC;border-radius:9px;padding:3px 7px;font-size:12px;line-height:1.3;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;flex:none}
+.it.on{background:#E7DCCB;font-weight:600}.it.ice{background:#E3ECF2;color:#2F5470}
+.it .m{display:inline;margin-left:5px;font-size:10px;color:#8A6E4B;font-weight:400;margin-top:1px}
+.it .st{color:#C08A2E;letter-spacing:-1px}
+.r-no .it{opacity:.55}
+.drag{position:fixed;pointer-events:none;z-index:50;opacity:.92;box-shadow:0 8px 20px rgba(60,40,20,.25);transform:rotate(-2deg)}
+.ghost{opacity:.3}
+.leg{font-size:11px;color:#8A6E4B;margin-top:4px}
+/* 下排 */
+.bot{flex:.66;min-height:0;display:grid;grid-template-columns:1.1fr 1fr;gap:10px}
+.bot .card{display:flex;flex-direction:column}
+.lst{flex:1;min-height:0;overflow:auto}
+.alt{display:grid;grid-template-columns:18px 1fr 18px 1.3fr;gap:6px;align-items:center;padding:2px 2px;border-bottom:1px solid #F0E5D8;font-size:12.5px;touch-action:none;user-select:none;-webkit-user-select:none}
+.alt .h{color:#C9B8A6;cursor:grab;text-align:center}.alt .w{color:#8E2B2B;font-weight:700}.alt .ar{color:#B98F66;text-align:center}
+.prep{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:4px 2px;border-bottom:1px solid #F0E5D8;font-size:12.5px;cursor:pointer}
+.prep .d{font-size:11px;color:#8A6E4B}.prep small{display:block;font-size:11px;color:#8A6E4B}.prep .st{color:#C08A2E}
+.empty{font-size:12px;color:#A08C7C;padding:8px 2px}
+/* 彈窗 */
+#pp{position:fixed;inset:0;background:rgba(40,30,20,.38);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}#pp[hidden]{display:none}
+.ppb{background:#FFFBF6;border-radius:16px;width:min(440px,100%);padding:16px 18px;font-size:14px}
+.ppb b.t{display:block;font:700 18px "Songti TC",serif;margin-bottom:8px}
+.f{display:grid;grid-template-columns:64px 1fr;gap:6px 8px;align-items:center;font-size:13px}
+.f label{color:#8A6E4B}
+.f input,.f select,.f textarea{font:inherit;font-size:14px;border:1px solid #E6D6C4;border-radius:8px;padding:5px 7px;background:#fff;width:100%;color:#3A2A24}
+.f textarea{min-height:56px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{border:1px solid #E6D6C4;background:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px}.seg button.on{background:#3A2A24;color:#FFE7C2;border-color:#3A2A24}
+.stars button{border:0;background:none;font-size:20px;color:#E0D2C2;padding:0 2px}.stars button.on{color:#C08A2E}
+.acts{display:flex;gap:8px;margin-top:12px}.acts button{border:1px solid #E6D6C4;background:#fff;border-radius:999px;padding:5px 16px}
+.acts .ok{background:#3A2A24;color:#FFE7C2;border-color:#3A2A24}.acts .del{margin-right:auto;color:#8E2B2B}
+@media (max-width:900px),(max-height:620px){.pg{height:auto}.mx{grid-template-rows:auto repeat(4,minmax(70px,auto))}.bot{grid-template-columns:1fr}}
+</style></head><body>
+<div class="pg">
+  <div class="top">
+    <a class="back" href="food.html">← 飲食管理</a>
+    <h1>食物庫</h1><span class="soul">試過才常買</span><span class="sp"></span>
+    <span class="hint">拖曳換分類或狀態・點一下記心得</span>
+  </div>
+  <div class="card mxc">
+    <div class="mx" id="mx"></div>
+    <div class="leg">深色＝可以網購固定買；❄＝放冷凍；「常買」裡標了每週・每月的，會自動出現在飲食管理的採買兩排。</div>
+  </div>
+  <div class="bot">
+    <div class="card">
+      <div class="ch"><b>想吃的替代方案</b><small>想吃左邊時，先換右邊</small><button class="add" id="addAlt">＋ 新增</button></div>
+      <div class="lst" id="alts"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><b>備餐紀錄</b><small>做過的備餐，好不好吃、放幾天還行</small><button class="add" id="addPrep">＋ 新增</button></div>
+      <div class="lst" id="preps"></div>
+    </div>
+  </div>
+</div>
+<div id="pp" hidden></div>
+<script src="pantry-data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const P=window.PANTRY;let D=P.load();
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const stars=n=>n?"★".repeat(n):"";
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const today=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}`;};
+function save(){P.save(D);}
+/* ---------- 矩陣 ---------- */
+function render(){
+  let h=`<div></div>`+P.CATS.map(([c,t,s])=>`<div class="hd">${s}<small>${t}</small><button class="p" data-new="${c}" aria-label="新增">＋</button></div>`).join("");
+  const SUB={buy:"放進採買",try:"還沒吃過",tried:"吃過、還沒決定",no:"不再買"};
+  P.ST.forEach(([s,t])=>{
+    h+=`<div class="rl ${s}">${t}<small>${SUB[s]}</small></div>`;
+    P.CATS.forEach(([c])=>{
+      const xs=D.items.filter(i=>i.s===s&&i.c===c);
+      h+=`<div class="cell r-${s}" data-s="${s}" data-c="${c}">`+xs.map(i=>{
+        const m=[i.f==="w"?"每週":i.f==="m"?"每月":"",i.price?esc(i.price):"",i.star?`<span class="st">${stars(i.star)}</span>`:"",i.note?"✎":""].filter(Boolean).join("・");
+        return `<div class="it${i.o?" on":""}${i.ice?" ice":""}" data-id="${i.id}">${i.ice?"❄ ":""}${esc(i.n)}${m?`<div class="m">${m}</div>`:""}</div>`;}).join("")+`</div>`;
+    });
+  });
+  $("mx").innerHTML=h;
+  $("mx").querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>editItem(null,b.dataset.new));
+  $("mx").querySelectorAll(".it").forEach(el=>dragable(el,"item"));
+}
+/* ---------- 拖曳（手指、滑鼠都可以） ---------- */
+function dragable(el,kind){
+  el.addEventListener("pointerdown",e=>{
+    if(e.button>0)return;const sx=e.clientX,sy=e.clientY;let dr=null,over=null;
+    const mv=ev=>{
+      if(!dr){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<7)return;const r=el.getBoundingClientRect();dr=el.cloneNode(true);dr.classList.add("drag");dr.style.width=r.width+"px";dr.dx=sx-r.left;dr.dy=sy-r.top;document.body.appendChild(dr);el.classList.add("ghost");}
+      dr.style.left=(ev.clientX-dr.dx)+"px";dr.style.top=(ev.clientY-dr.dy)+"px";
+      const t=document.elementFromPoint(ev.clientX,ev.clientY);
+      if(kind==="item"){const c=t&&t.closest(".cell");if(over&&over!==c)over.classList.remove("over");over=c;if(c)c.classList.add("over");}
+      else{over=t&&t.closest(".alt");}
+    };
+    const up=ev=>{
+      document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);
+      if(!dr){ if(kind==="item")editItem(el.dataset.id); else editAlt(el.dataset.id); return;}
+      dr.remove();el.classList.remove("ghost");
+      if(kind==="item"){
+        if(over){over.classList.remove("over");
+          const it=D.items.find(x=>x.id===el.dataset.id);const ns=over.dataset.s,nc=over.dataset.c;
+          /* 放在哪一張的前面 */
+          const sib=[...over.querySelectorAll(".it")].filter(x=>x!==el).find(x=>{const r=x.getBoundingClientRect();return ev.clientY<r.top+r.height/2;});
+          D.items.splice(D.items.indexOf(it),1);it.s=ns;it.c=nc;
+          if(ns==="buy"&&!it.f)it.f="m";
+          const idx=sib?D.items.findIndex(x=>x.id===sib.dataset.id):D.items.length;D.items.splice(idx,0,it);
+          save();}
+        render();
+      }else{
+        if(over&&over!==el){const a=D.alts.find(x=>x.id===el.dataset.id);const r=over.getBoundingClientRect();D.alts.splice(D.alts.indexOf(a),1);
+          let idx=D.alts.findIndex(x=>x.id===over.dataset.id);if(ev.clientY>r.top+r.height/2)idx++;D.alts.splice(idx,0,a);save();}
+        renderAlts();
+      }
+    };
+    document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
+  });
+}
+/* ---------- 彈窗 ---------- */
+function pop(html,onOk,onDel){const o=$("pp");o.innerHTML=`<div class="ppb">${html}<div class="acts">${onDel?`<button class="del">刪掉</button>`:""}<button class="no">取消</button><button class="ok">好了</button></div></div>`;o.hidden=false;
+  const close=()=>{o.hidden=true;o.innerHTML="";};
+  o.querySelector(".no").onclick=close;o.onclick=e=>{if(e.target===o)close();};
+  o.querySelector(".ok").onclick=()=>{onOk(o);close();};
+  if(onDel)o.querySelector(".del").onclick=()=>{if(confirm("確定刪掉？")){onDel();close();}};
+  o.querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(g.dataset.multi){b.classList.toggle("on");}else{g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");}}));
+  o.querySelectorAll(".stars").forEach(g=>g.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{const cur=+g.dataset.v;g.dataset.v=cur===i+1?0:i+1;g.querySelectorAll("button").forEach((x,j)=>x.classList.toggle("on",j<+g.dataset.v));}));
+  const f=o.querySelector("input");if(f&&!f.value)f.focus();
+}
+const seg=(name,opts,val)=>`<div class="seg" data-k="${name}">${opts.map(([v,t])=>`<button type="button" data-v="${v}" class="${v===val?"on":""}">${t}</button>`).join("")}</div>`;
+const starsUI=v=>`<div class="stars" data-v="${v||0}">${[1,2,3].map(i=>`<button type="button" class="${i<=(v||0)?"on":""}">★</button>`).join("")}</div>`;
+const segVal=(o,k)=>{const b=o.querySelector(`.seg[data-k="${k}"] .on`);return b?b.dataset.v:"";};
+function editItem(id,cat){
+  const it=id?D.items.find(x=>x.id===id):{id:uid("i"),n:"",c:cat||"snack",s:"try",f:"",o:false,ice:false,where:"",price:"",star:0,note:"",d:""};
+  pop(`<b class="t">${id?esc(it.n):"新增食物"}</b><div class="f">
+    <label>名稱</label><input id="fn" value="${esc(it.n)}" placeholder="例如：高蛋白餅乾">
+    <label>分類</label>${seg("c",P.CATS.map(([c,t])=>[c,t]),it.c)}
+    <label>狀態</label>${seg("s",P.ST,it.s)}
+    <label>多久買</label>${seg("f",[["w","每週補"],["m","每月一次"],["","不固定"]],it.f)}
+    <label>標記</label><div class="seg" data-multi="1"><button type="button" id="fo" class="${it.o?"on":""}">可網購固定買</button><button type="button" id="fi" class="${it.ice?"on":""}">❄ 放冷凍</button></div>
+    <label>在哪買</label><input id="fw" value="${esc(it.where)}" placeholder="全聯、好市多、網購…">
+    <label>價格</label><input id="fpr" value="${esc(it.price)}" placeholder="例如：一包 45 元">
+    <label>好吃嗎</label>${starsUI(it.star)}
+    <label>心得</label><textarea id="fno" placeholder="口感、吃完舒不舒服、蛋白質和熱量…">${esc(it.note)}</textarea>
+  </div>`,o=>{
+    const nm=o.querySelector("#fn").value.trim();if(!nm)return;
+    Object.assign(it,{n:nm,c:segVal(o,"c")||it.c,s:segVal(o,"s")||it.s,f:segVal(o,"f"),o:o.querySelector("#fo").classList.contains("on"),ice:o.querySelector("#fi").classList.contains("on"),
+      where:o.querySelector("#fw").value.trim(),price:o.querySelector("#fpr").value.trim(),star:+o.querySelector(".stars").dataset.v,note:o.querySelector("#fno").value.trim()});
+    if(it.star&&!it.d)it.d=today();
+    if(!id)D.items.push(it);save();render();
+  },id?()=>{D.items=D.items.filter(x=>x.id!==id);save();render();}:null);
+}
+/* ---------- 替代方案 ---------- */
+function renderAlts(){
+  $("alts").innerHTML=D.alts.length?D.alts.map(a=>`<div class="alt" data-id="${a.id}"><span class="h">⋮⋮</span><span class="w">想吃${esc(a.w)}</span><span class="ar">→</span><span>${esc(a.a)}</span></div>`).join(""):`<div class="empty">還沒有。想吃什麼的時候，記下可以換成什麼。</div>`;
+  $("alts").querySelectorAll(".alt").forEach(el=>dragable(el,"alt"));
+}
+function editAlt(id){
+  const a=id?D.alts.find(x=>x.id===id):{id:uid("a"),w:"",a:""};
+  pop(`<b class="t">${id?"改替代方案":"新增替代方案"}</b><div class="f"><label>想吃</label><input id="aw" value="${esc(a.w)}" placeholder="例如：奶茶"><label>先換成</label><input id="aa" value="${esc(a.a)}" placeholder="例如：無糖豆漿＋紅茶包"></div>`,
+  o=>{const w=o.querySelector("#aw").value.trim(),x=o.querySelector("#aa").value.trim();if(!w||!x)return;a.w=w;a.a=x;if(!id)D.alts.push(a);save();renderAlts();},
+  id?()=>{D.alts=D.alts.filter(x=>x.id!==id);save();renderAlts();}:null);
+}
+$("addAlt").onclick=()=>editAlt(null);
+/* ---------- 備餐紀錄 ---------- */
+function renderPreps(){
+  $("preps").innerHTML=D.preps.length?D.preps.map(p=>`<div class="prep" data-id="${p.id}"><span class="d">${esc(p.d)}</span><div>${esc(p.n)}<small>${[p.q?`${esc(p.q)} 份`:"",p.k?`放 ${esc(p.k)} 天還行`:"",esc(p.note)].filter(Boolean).join("・")}</small></div><span class="st">${stars(p.star)}</span></div>`).join(""):`<div class="empty">還沒做過。3/18 開始吃一般食物後，做一次就記一筆。</div>`;
+  $("preps").querySelectorAll(".prep").forEach(el=>el.onclick=()=>editPrep(el.dataset.id));
+}
+function editPrep(id){
+  const p=id?D.preps.find(x=>x.id===id):{id:uid("p"),d:today(),n:"",q:"",k:"",star:0,note:""};
+  pop(`<b class="t">${id?"備餐紀錄":"新增備餐"}</b><div class="f">
+    <label>日期</label><input id="pd" value="${esc(p.d)}">
+    <label>做了什麼</label><input id="pn" value="${esc(p.n)}" placeholder="例如：雞胸＋地瓜＋花椰菜">
+    <label>幾份</label><input id="pq" value="${esc(p.q)}" inputmode="numeric">
+    <label>放幾天</label><input id="pk" value="${esc(p.k)}" inputmode="numeric" placeholder="放到第幾天還好吃">
+    <label>好吃嗎</label>${starsUI(p.star)}
+    <label>心得</label><textarea id="pno" placeholder="下次要改什麼">${esc(p.note)}</textarea></div>`,
+  o=>{const n=o.querySelector("#pn").value.trim();if(!n)return;Object.assign(p,{d:o.querySelector("#pd").value.trim(),n,q:o.querySelector("#pq").value.trim(),k:o.querySelector("#pk").value.trim(),star:+o.querySelector(".stars").dataset.v,note:o.querySelector("#pno").value.trim()});
+    if(!id)D.preps.unshift(p);save();renderPreps();},
+  id?()=>{D.preps=D.preps.filter(x=>x.id!==id);save();renderPreps();}:null);
+}
+$("addPrep").onclick=()=>editPrep(null);
+render();renderAlts();renderPreps();
+window.addEventListener("storage",e=>{if(e.key===P.K){D=P.load();render();renderAlts();renderPreps();}});
+if(window.top!==window.self)document.documentElement.classList.add("in-frame");
+</script>
+<script src="../sync/origina-sync.js" data-app="pantry" data-folder="Pantry" data-keys="origina.venus.pantry.v1" data-pos="br" data-offset="18"></script>
+<script>/* 有新版就自動重新整理一次 */const PAGE_V="202612302345";(async()=>{try{const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});const t=await r.text();const m=/PAGE_V="(\d+)"/.exec(t);if(m&&m[1]!==PAGE_V&&!sessionStorage.getItem("pv-"+m[1])){sessionStorage.setItem("pv-"+m[1],"1");location.reload();}}catch(e){}})();</script>
+</body></html>

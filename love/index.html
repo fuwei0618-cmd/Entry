@@ -18,6 +18,17 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 .btn.sm{padding:4px 12px;font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px}
 h2{margin:0;font-family:var(--serif);font-size:17px;letter-spacing:.08em;display:flex;align-items:baseline;gap:8px}
+.lv{display:grid;grid-template-columns:34px 1fr;gap:0 10px}
+.lv .br{border-left:3px solid var(--c);border-radius:4px;display:flex;align-items:center;margin:4px 0}
+.lv .br span{writing-mode:vertical-rl;font-family:var(--serif);font-size:13px;letter-spacing:.3em;color:var(--c);padding-left:6px}
+.lv .br.none{border-left-color:transparent}
+.ly{display:grid;grid-template-columns:30px 1fr;gap:4px 10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.ly .no{font-family:var(--serif);font-size:20px;color:var(--rose);text-align:center;line-height:1.2}
+.ly b{font-family:var(--serif);letter-spacing:.06em}.ly small{color:var(--muted);font-size:12.5px;display:block}
+.ly textarea{grid-column:2;min-height:38px;resize:none;font-size:14px;padding:8px 10px;overflow:hidden}
+.ly.base{background:var(--soft);border-radius:12px;border-bottom:0;padding:10px 8px;margin-top:6px}
+.ly.base .no{color:var(--ink)}
+.myline{font-family:var(--serif);font-size:15px}
 h2 small{font-family:var(--f);font-size:12.5px;color:var(--muted);letter-spacing:0;font-weight:400}
 .muted{color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -72,6 +83,7 @@ textarea{min-height:70px;resize:vertical}
   <section class="card" id="today"></section>
   <nav class="tabs" id="tabs"></nav>
   <section class="card" id="panel"></section>
+  <section class="card" id="layers"></section>
 </div>
 <div class="dlg" id="dlg" hidden><div class="box card" role="dialog" aria-modal="true" id="dlgBox"></div></div>
 <script src="../sync/origina-sync.js" data-app="love" data-folder="Love" data-keys="origina.love.v1" data-pos="br" data-offset="16"></script>
@@ -116,6 +128,20 @@ function renderStage(){const n=points(),st=stageOf(n),next=STAGES[st+1];
   $("#stage").innerHTML=`${art(n)}<div class="nm">${STAGES[st][1]}</div><div class="ct">${STAGES[st][2]}・已經為自己做了 ${n} 件事</div><div class="bar"><i style="width:${pr}%"></i></div>
     <div class="ct" style="margin-top:4px">${next?`再 ${next[0]-n} 件，就會變成${next[1]}`:pr<100?"翅膀的顏色還會越來越飽滿":"翅膀已經完全展開了"}</div>`;}
 
+
+/* ---------- 愛的七層：前六層是「為什麼在一起」，第 0 層是「在一起之後一起做什麼」 ---------- */
+const LAYERS=[[6,"自我超越","彼此成就、靈魂共鳴"],[5,"自我實現","三觀一致、被尊重為獨立的人"],[4,"尊重","看見對方的價值，欣賞本來的樣子"],[3,"愛與歸屬","被理解、被接納、有歸屬感"],[2,"安全依戀","情感上的安全感、確定、不會離開"],[1,"生理吸引","身體的吸引、心動"],[0,"生活共同體","柴米油鹽、家務分工、經濟、照顧家人、情緒互相兜底"]];
+const BRK=[[6,2,"大愛","#C9A55A"],[4,1,"","transparent"],[3,3,"小愛","#C9707A"],[0,1,"地基","#3B302C"]];
+function renderLayers(){L.layers=L.layers||{};const Y=L.layers;
+  const row=([n,t,d])=>`<div class="ly${n===0?" base":""}"><div class="no">${n}</div><div><b>${t}</b><small>${d}</small></div><textarea data-ly="${n}" rows="1" placeholder="我要的是⋯⋯">${esc(Y[n]||"")}</textarea></div>`;
+  let h="",i=0;BRK.forEach(([top,cnt,lab,c])=>{h+=`<div class="br${lab?"":" none"}" style="--n:${cnt};--c:${c}">${lab?`<span>${lab}</span>`:""}</div>`;
+    h+=`<div style="display:grid">${LAYERS.slice(i,i+cnt).map(row).join("")}</div>`;i+=cnt;});
+  $("#layers").innerHTML=`<h2>愛的七層<small>由下往上：先有地基，才蓋得高</small></h2>
+    <div class="lv">${h}</div>
+    <div class="muted" style="font-size:13px">前六層是「兩個人為什麼在一起」，第 0 層是「在一起之後要一起做什麼」。</div>
+    <label class="muted" style="font-size:13px">我自己的一句話</label><textarea data-ly="line" class="myline" rows="1" placeholder="例：第 0 層決定走不走得久，但不決定我值不值得被愛。">${esc(Y.line||"")}</textarea>`;
+  const fit=t=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px";};
+  $("#layers").querySelectorAll("textarea").forEach(t=>{fit(t);t.oninput=()=>{fit(t);L.layers[t.dataset.ly]=t.value;save();};});}
 /* ---------- 今天 ---------- */
 let qc="吃";
 function renderToday(){const w=L.words.length?L.words[Math.floor((Date.now()/864e5))%L.words.length]:null;const tl=L.log.filter(x=>x.d===today());
@@ -177,7 +203,8 @@ function dateDialog(d){const isNew=!d;d=d||{id:uid(),t:"",when:"",done:false,pho
     const px=box.querySelector("#dpx");if(px)px.onclick=()=>{photo="";d.photo="";d.t=box.querySelector("#dt").value;d.when=box.querySelector("#dw").value;dateDialog(d);};
     box.querySelector("[data-ok]").onclick=()=>{const t=box.querySelector("#dt").value.trim();if(!t)return;d.t=t;d.when=box.querySelector("#dw").value;d.photo=photo;const nw=d._new||isNew;delete d._new;if(nw&&!L.dates.includes(d))L.dates.push(d);save();$("#dlg").hidden=true;render();};
     const del=box.querySelector("[data-del]");if(del)del.onclick=()=>{L.dates=L.dates.filter(x=>x!==d);save();$("#dlg").hidden=true;render();};});}
-function render(){renderStage();renderToday();renderPanel();}
+function render(){renderStage();renderToday();renderPanel();renderLayers();}
+if(location.hash==="#layers")setTimeout(()=>{const e=$("#layers");e&&e.scrollIntoView({behavior:"smooth"});},300);
 if(window.top===window.self){$("#back").href="https://fuwei0618-cmd.github.io/Entry/temple/?d=yuelao";}
 render();
 </script>

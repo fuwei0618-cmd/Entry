@@ -229,7 +229,7 @@
         <div id="orc-ms">${thumbsHTML(x.media, 1)}</div>
         <label class="orc-addm">＋ 照片、影片<input type="file" accept="image/*,video/*" multiple id="orc-file"></label>
       </div>
-      <div class="orc-acts">${isNew ? "" : `<button class="del" data-del>刪除</button>`}<button data-orc-x>取消</button><button class="pri" data-ok>存起來</button></div>`,
+      <div class="orc-acts">${isNew ? "" : `<button class="del" data-del>刪除</button>`}<button data-ogs title="複製一份到正顎手冊">${x.ogs ? "已給正顎 ✓" : "🦷 也給正顎"}</button><button data-orc-x>取消</button><button class="pri" data-ok>存起來</button></div>`,
       (box, close) => {
         const msDraw = () => { const w = box.querySelector("#orc-ms"); w.innerHTML = thumbsHTML(x.media, 1); fillThumbs(w); }; msDraw();
         box.querySelector("#orc-file").onchange = async e => { const fs = [...e.target.files]; e.target.value = ""; x.media = x.media || []; for (const f of fs) { x.media.push(await addMedia(f)); msDraw(); } };
@@ -237,11 +237,20 @@
         const keep = () => { box.querySelectorAll("#orc-fs [data-k]").forEach(t => { x.f[t.dataset.k] = t.value; }); };
         /* 自動暫存：打字就先存草稿，App 被關掉也找得回來 */
         const grab = () => { keep(); x.date = box.querySelector("#orc-d").value || today(); x.time = box.querySelector("#orc-tm").value || ""; x.title = box.querySelector("#orc-ti").value.trim(); };
-        const snap0 = dr ? "" : JSON.stringify(x); let dirty = !!dr;
+        let snap0 = dr ? "" : JSON.stringify(x); let dirty = !!dr;
         const save0 = () => { grab(); dirty = JSON.stringify(x) !== snap0; if (dirty) dset({ x, isNew, o: { all: !!o.all, app: o.app, hall: o.hall, tpl: o.tpl }, ts: Date.now() }); };
         let kt; box.addEventListener("input", () => { clearTimeout(kt); kt = setTimeout(save0, 300); }); box.addEventListener("change", () => setTimeout(save0, 50));
         const hid = () => { if (document.visibilityState === "hidden" && box.isConnected) save0(); }; document.addEventListener("visibilitychange", hid); window.addEventListener("pagehide", hid);
         const empty = () => !x.title && !Object.values(x.f).some(v => (v || "").trim()) && !(x.media && x.media.length);
+        box.querySelector("[data-ogs]").onclick = async ev => { const bt = ev.currentTarget; grab(); if (empty()) { alert("先寫一點東西再送過去"); return; }
+          if (!window.OriginaSync) { alert("要先登入 OneDrive 才能送到正顎手冊"); return; }
+          let tok = null; try { tok = await OriginaSync.getToken(); } catch (e) {} if (!tok) { alert("要先登入 OneDrive 才能送到正顎手冊（紀錄頁右上角的雲朵）"); return; }
+          bt.disabled = true; bt.textContent = "送出中⋯";
+          try { const T = TPL[x.tpl] || TPL.simple; const txt = T.map(([k, n]) => { const v = ((x.f || {})[k] || "").trim(); return v ? (T.length > 1 ? n + "：" + v : v) : ""; }).filter(Boolean).join("\n");
+            const ib = (await OriginaSync.api.getJSON("Inbox/ogs.json")) || { items: [] }; ib.items = (ib.items || []).filter(y => y.id !== "j-" + x.id);
+            ib.items.push({ id: "j-" + x.id, title: x.title || "", text: txt, date: x.date, time: x.time, at: Date.now() }); await OriginaSync.api.putJSON("Inbox/ogs.json", ib);
+            x.ogs = Date.now(); put(JSON.parse(JSON.stringify(x))); snap0 = JSON.stringify(x); dirty = false; dset(null); bt.textContent = "已給正顎 ✓"; }
+          catch (e) { bt.textContent = "🦷 也給正顎"; alert("沒送成功，網路好了再按一次"); } bt.disabled = false; };
         box.__leave = () => { save0(); if (!dirty || empty()) { dset(null); return true; }
           if (confirm("剛剛寫的還沒存。\n按「確定」存起來，按「取消」就不要了。")) { put(x); dset(null); close(); return false; } dset(null); return true; };
         box.addEventListener("click", e => {

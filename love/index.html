@@ -34,7 +34,9 @@ h2{margin:0;font-family:var(--serif);font-size:17px;letter-spacing:.08em;display
 .ly.base{background:var(--soft);border-radius:10px;border-bottom:0;padding:5px 6px;margin-top:3px}.ly.base .no{color:var(--ink)}
 .tri .tw{display:grid;grid-template-columns:48% 1fr;gap:8px;align-items:center}
 @media(max-width:560px){.tri .tw{grid-template-columns:1fr}}
-.tri svg{width:100%;display:block}
+.tri svg{width:100%;max-height:420px;display:block;margin:0 auto}
+.tri .rg .s{font-family:var(--f);font-size:11px;fill:#8E7C74}
+.pick{font-size:12.5px;text-align:center;color:var(--muted)}.pick b{color:var(--ink);font-family:var(--serif)}
 .tri .rg{cursor:pointer}.tri .rg text{font-family:var(--serif);fill:#3B302C}
 .tri .rg.on .hl{fill:#fff;stroke:#3B302C;stroke-width:1.4}
 .t8{display:grid;gap:1px;font-size:12px}
@@ -156,27 +158,27 @@ function renderStage(){const n=points(),st=stageOf(n),next=STAGES[st+1];
 const LAYERS=[[6,"自我超越","彼此成就、靈魂共鳴"],[5,"自我實現","三觀一致、被尊重為獨立的人"],[4,"尊重","看見價值、欣賞本來的樣子"],[3,"愛與歸屬","被理解、被接納"],[2,"安全依戀","安全感、確定、不會離開"],[1,"生理吸引","身體吸引、心動"],[0,"生活共同體","柴米油鹽、家務、經濟、互相兜底"]];
 const BRK=[[2,"大愛","#C9A55A"],[1,"",""],[3,"小愛","#C9707A"],[1,"地基","#3B302C"]];
 /* 八種愛：名字改得溫柔一點，[親密,激情,承諾] */
-const EIGHT=[["none","擦肩而過","還沒有故事的人",[0,0,0],28,24],["like","知己","懂我的好朋友、好閨蜜",[1,0,0],86,250],["infat","心動","一眼喜歡、偷偷想念",[0,1,0],180,60],["empty","相守","一起把日子過下去",[0,0,1],274,250],
-  ["roman","浪漫之愛","甜甜的熱戀期",[1,1,0],124,150],["comp","伴侶之愛","細水長流的老夫老妻",[1,0,1],180,240],["fatu","奔赴之愛","心一熱就勇敢走進婚姻",[0,1,1],236,150],["full","圓滿之愛","神仙眷侶",[1,1,1],180,186]];
+const EIGHT=[["none","擦肩而過","還沒有故事",56,8],["like","知己","懂我的好閨蜜",112,322],["infat","心動","一眼喜歡・偷偷想念",260,70],["empty","相守","一起把日子過下去",408,322],
+  ["roman","浪漫之愛","甜甜的熱戀期",188,196],["comp","伴侶之愛","細水長流",260,350],["fatu","奔赴之愛","勇敢走進婚姻",332,196],["full","圓滿之愛","神仙眷侶",260,252]];
 const C3=["#E9A93B","#D9553B","#6FA8D9"];
 function renderLayers(){L.layers=L.layers||{};const Y=L.layers;
   const row=([n,t,d])=>`<div class="ly${n===0?" base":""}"><div class="no">${n}</div><b>${t}<small>${d}</small></b><textarea data-ly="${n}" rows="1" placeholder="我要的是⋯⋯">${esc(Y[n]||"")}</textarea></div>`;
   let h="",i=0;BRK.forEach(([cnt,lab,c])=>{h+=`<div class="br${lab?"":" none"}" style="--c:${c||"transparent"}">${lab?`<span>${lab}</span>`:""}</div><div>${LAYERS.slice(i,i+cnt).map(row).join("")}</div>`;i+=cnt;});
-  const rg=([k,n,,,x,y])=>{const big=k==="full";return `<g class="rg${Y.tri===k?" on":""}" data-tri="${k}"><rect class="hl" x="${x-31}" y="${y-12}" width="62" height="24" rx="12" fill="transparent"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="${big?14:12.5}" font-weight="${big?700:500}">${n}</text></g>`;};
-  const svg=`<svg viewBox="0 0 360 330" role="img" aria-label="愛情三角"><g style="mix-blend-mode:multiply">
-    <circle cx="180" cy="122" r="98" fill="${C3[1]}" fill-opacity=".2" stroke="${C3[1]}" stroke-opacity=".5"/>
-    <circle cx="124" cy="214" r="98" fill="${C3[0]}" fill-opacity=".2" stroke="${C3[0]}" stroke-opacity=".6"/>
-    <circle cx="236" cy="214" r="98" fill="${C3[2]}" fill-opacity=".2" stroke="${C3[2]}" stroke-opacity=".6"/></g>
-    <text x="180" y="36" text-anchor="middle" font-size="12.5" fill="#D9553B" font-weight="700">激情</text>
-    <text x="36" y="312" font-size="12.5" fill="#C98A1E" font-weight="700">親密</text>
-    <text x="324" y="312" text-anchor="end" font-size="12.5" fill="#3F7FB5" font-weight="700">承諾</text>
+  const rg=([k,n,ex,x,y])=>{const big=k==="full",w=Math.max(n.length*15,ex.length*11)+18;return `<g class="rg${Y.tri===k?" on":""}" data-tri="${k}"><rect class="hl" x="${x-w/2}" y="${y-20}" width="${w}" height="42" rx="14" fill="transparent"/><text x="${x}" y="${y-1}" text-anchor="middle" font-size="${big?16:14.5}" font-weight="${big?700:600}">${n}</text><text class="s" x="${x}" y="${y+15}" text-anchor="middle">${ex}</text></g>`;};
+  const svg=`<svg viewBox="0 -26 520 470" role="img" aria-label="愛情三角與八種愛"><g style="mix-blend-mode:multiply">
+    <circle cx="260" cy="150" r="140" fill="${C3[1]}" fill-opacity=".18" stroke="${C3[1]}" stroke-opacity=".5"/>
+    <circle cx="180" cy="288" r="140" fill="${C3[0]}" fill-opacity=".18" stroke="${C3[0]}" stroke-opacity=".6"/>
+    <circle cx="340" cy="288" r="140" fill="${C3[2]}" fill-opacity=".18" stroke="${C3[2]}" stroke-opacity=".6"/></g>
+    <text x="260" y="-8" text-anchor="middle" font-size="15" fill="#D9553B" font-weight="700">激情</text>
+    <text x="14" y="436" font-size="15" fill="#C98A1E" font-weight="700">親密</text>
+    <text x="506" y="436" text-anchor="end" font-size="15" fill="#3F7FB5" font-weight="700">承諾</text>
     ${EIGHT.map(rg).join("")}</svg>`;
-  const t8=`<div class="t8"><div class="r h"><span>親</span><span>激</span><span>承</span><span>八種愛　點一個：我想要的</span></div>${EIGHT.map(([k,n,ex,f])=>`<div class="r${Y.tri===k?" on":""}" data-tri="${k}">${f.map((v,j)=>`<i style="background:${v?C3[j]:"transparent"};${v?"":"border:1px dashed var(--line)"}"></i>`).join("")}<span><b>${n}</b><small>${ex}</small></span></div>`).join("")}</div>`;
+  const pk=EIGHT.find(e=>e[0]===Y.tri);
   $("#layers").innerHTML=`<div class="card myl"><label>我自己的一句話</label><textarea data-ly="line" class="myline" rows="1" placeholder="例：第 0 層決定走不走得久，但不決定我值不值得被愛。">${esc(Y.line||"")}</textarea></div>
   <div class="lgrid">
     <div class="card"><h2>馬斯洛・愛的七層<small>由下往上蓋</small></h2><div class="lv">${h}</div><div class="muted" style="font-size:11.5px">前六層是「為什麼在一起」，第 0 層是「在一起之後一起做什麼」。</div></div>
-    <div class="card tri"><h2>斯騰伯格・愛情三角<small>三樣東西怎麼組合</small></h2>
-      <div class="tw">${svg}${t8}</div>
+    <div class="card tri"><h2>斯騰伯格・愛情三角<small>三樣東西組合出八種愛</small></h2>
+      ${svg}<div class="pick">${pk?`我想要的：<b>${pk[1]}</b>（${pk[2]}）`:"點圖裡的一格：我想要的是哪一種"}</div>
       <div class="leg"><div style="--c:#C98A1E"><b>親密</b><span>溫暖、懂、信任｜用溝通養｜約第 2～4 層</span></div><div style="--c:#D9553B"><b>激情</b><span>心動、吸引｜用新奇燃｜約第 1 層</span></div><div style="--c:#3F7FB5"><b>承諾</b><span>決定一起走下去｜用責任守｜約第 0 層</span></div></div>
     </div>
   </div>`;

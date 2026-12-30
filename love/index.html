@@ -18,28 +18,36 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 .btn.sm{padding:4px 12px;font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px}
 h2{margin:0;font-family:var(--serif);font-size:17px;letter-spacing:.08em;display:flex;align-items:baseline;gap:8px}
-.lmap{max-width:1180px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:14px}
-.lmap>h2{font-size:19px;padding:0 4px}
-.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-@media(max-width:760px){.lgrid{grid-template-columns:1fr}}
-.lv{display:grid;grid-template-columns:26px 1fr;gap:0 8px}
-.lv .br{border-left:3px solid var(--c);border-radius:4px;display:flex;align-items:center;margin:3px 0}
-.lv .br span{writing-mode:vertical-rl;font-family:var(--serif);font-size:12.5px;letter-spacing:.3em;color:var(--c);padding-left:4px}
+.lmap{max-width:1200px;margin:0 auto;padding:0 14px calc(24px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.lgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:12px;align-items:stretch}
+@media(max-width:860px){.lgrid{grid-template-columns:1fr}}
+.lmap .card{padding:12px 14px;gap:6px;align-content:start}
+.lmap h2{font-size:15.5px}
+.lv{display:grid;grid-template-columns:22px 1fr;gap:0 6px}
+.lv .br{border-left:3px solid var(--c);border-radius:4px;display:flex;align-items:center;margin:2px 0}
+.lv .br span{writing-mode:vertical-rl;font-family:var(--serif);font-size:12px;letter-spacing:.25em;color:var(--c);padding-left:3px}
 .lv .br.none{border-left-color:transparent}
-.ly{display:grid;grid-template-columns:22px 82px 1fr;gap:2px 8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
-.ly .no{font-family:var(--serif);font-size:17px;color:var(--rose);text-align:center}
-.ly b{font-family:var(--serif);font-size:14.5px;letter-spacing:.04em}.ly small{color:var(--muted);font-size:12px;line-height:1.4}
-.ly textarea{grid-column:2/4;min-height:32px;resize:none;font-size:13.5px;padding:5px 10px;overflow:hidden;border-radius:10px}
-.ly.base{background:var(--soft);border-radius:12px;border-bottom:0;padding:7px 8px;margin-top:4px}.ly.base .no{color:var(--ink)}
-.tri svg{width:100%;max-width:420px;display:block;margin:0 auto}
-.tri .rg{cursor:pointer}.tri .rg text{font-family:var(--serif);fill:#3B302C}.tri .rg .s{font-family:var(--f);font-size:9.5px;fill:#8E7C74}
+.ly{display:grid;grid-template-columns:18px 118px 1fr;gap:0 8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line)}
+.ly .no{font-family:var(--serif);font-size:15px;color:var(--rose);text-align:center}
+.ly b{font-family:var(--serif);font-size:13.5px;letter-spacing:.02em;line-height:1.25}.ly b small{display:block;font-family:var(--f);color:var(--muted);font-size:10.5px;font-weight:400;letter-spacing:0}
+.ly textarea{min-height:30px;resize:none;font-size:13px;padding:4px 9px;overflow:hidden;border-radius:9px;line-height:1.45}
+.ly.base{background:var(--soft);border-radius:10px;border-bottom:0;padding:5px 6px;margin-top:3px}.ly.base .no{color:var(--ink)}
+.tri .tw{display:grid;grid-template-columns:48% 1fr;gap:8px;align-items:center}
+@media(max-width:560px){.tri .tw{grid-template-columns:1fr}}
+.tri svg{width:100%;display:block}
+.tri .rg{cursor:pointer}.tri .rg text{font-family:var(--serif);fill:#3B302C}
 .tri .rg.on .hl{fill:#fff;stroke:#3B302C;stroke-width:1.4}
-.tri3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tri3 div{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.5;background:var(--bg)}
-.tri3 b{font-family:var(--serif);font-size:14.5px;display:block;color:var(--c)}
-.tri3 i{font-style:normal;color:var(--muted);display:block;margin-top:4px;font-size:11.5px}
-.pick{font-size:13px;text-align:center;color:var(--muted)}.pick b{color:var(--ink);font-family:var(--serif)}
-.myline{font-family:var(--serif);font-size:15px}
+.t8{display:grid;gap:1px;font-size:12px}
+.t8 .r{display:grid;grid-template-columns:14px 14px 14px 1fr;gap:5px;align-items:center;padding:3px 6px;border-radius:8px;cursor:pointer}
+.t8 .r:hover{background:var(--soft)}.t8 .r.on{background:var(--ink);color:var(--bg)}.t8 .r.on small{color:#D9CFC8}
+.t8 .h{cursor:default;font-size:10.5px;color:var(--muted);padding-bottom:0}.t8 .h:hover{background:none}
+.t8 i{width:11px;height:11px;border-radius:50%;display:block;margin:auto}
+.t8 b{font-family:var(--serif);font-size:13px;margin-right:6px}.t8 small{color:var(--muted);font-size:11.5px}
+.leg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11.5px;line-height:1.4}
+.leg div{border-top:3px solid var(--c);background:var(--bg);border-radius:8px;padding:5px 8px}
+.leg b{font-family:var(--serif);color:var(--c);font-size:13px;margin-right:4px}.leg span{color:var(--muted)}
+.myl{display:flex;gap:10px;align-items:center}.myl label{font-family:var(--serif);white-space:nowrap;font-size:14px}
+.myline{font-family:var(--serif);font-size:14px;min-height:34px;resize:none;padding:6px 10px;overflow:hidden}
 h2 small{font-family:var(--f);font-size:12.5px;color:var(--muted);letter-spacing:0;font-weight:400}
 .muted{color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -144,37 +152,34 @@ function renderStage(){const n=points(),st=stageOf(n),next=STAGES[st+1];
     <div class="ct" style="margin-top:4px">${next?`再 ${next[0]-n} 件，就會變成${next[1]}`:pr<100?"翅膀的顏色還會越來越飽滿":"翅膀已經完全展開了"}</div>`;}
 
 
-/* ---------- 愛的地圖：左邊馬斯洛（愛的七層），右邊斯騰伯格（愛情三角） ---------- */
-const LAYERS=[[6,"自我超越","彼此成就、靈魂共鳴"],[5,"自我實現","三觀一致、被尊重為獨立的人"],[4,"尊重","看見對方的價值，欣賞本來的樣子"],[3,"愛與歸屬","被理解、被接納、歸屬感"],[2,"安全依戀","情感安全感、確定、不會離開"],[1,"生理吸引","身體吸引、心動"],[0,"生活共同體","柴米油鹽、家務、經濟、照顧家人、情緒互相兜底"]];
+/* ---------- 愛的地圖：左邊馬斯洛（愛的七層），右邊斯騰伯格（愛情三角＋八種愛） ---------- */
+const LAYERS=[[6,"自我超越","彼此成就、靈魂共鳴"],[5,"自我實現","三觀一致、被尊重為獨立的人"],[4,"尊重","看見價值、欣賞本來的樣子"],[3,"愛與歸屬","被理解、被接納"],[2,"安全依戀","安全感、確定、不會離開"],[1,"生理吸引","身體吸引、心動"],[0,"生活共同體","柴米油鹽、家務、經濟、互相兜底"]];
 const BRK=[[2,"大愛","#C9A55A"],[1,"",""],[3,"小愛","#C9707A"],[1,"地基","#3B302C"]];
-const TRI={none:["無愛","都沒有",28,28],like:["喜歡","只有親密",92,250],infat:["迷戀","只有激情",180,62],empty:["空洞之愛","只有承諾",268,250],
-  roman:["浪漫之愛","親密＋激情",128,150],fatu:["愚蠢之愛","激情＋承諾",232,150],comp:["伴侶之愛","親密＋承諾",180,238],full:["完美之愛","三個都有",180,186]};
+/* 八種愛：名字改得溫柔一點，[親密,激情,承諾] */
+const EIGHT=[["none","擦肩而過","還沒有故事的人",[0,0,0],28,24],["like","知己","懂我的好朋友、好閨蜜",[1,0,0],86,250],["infat","心動","一眼喜歡、偷偷想念",[0,1,0],180,60],["empty","相守","一起把日子過下去",[0,0,1],274,250],
+  ["roman","浪漫之愛","甜甜的熱戀期",[1,1,0],124,150],["comp","伴侶之愛","細水長流的老夫老妻",[1,0,1],180,240],["fatu","奔赴之愛","心一熱就勇敢走進婚姻",[0,1,1],236,150],["full","圓滿之愛","神仙眷侶",[1,1,1],180,186]];
+const C3=["#E9A93B","#D9553B","#6FA8D9"];
 function renderLayers(){L.layers=L.layers||{};const Y=L.layers;
-  const row=([n,t,d])=>`<div class="ly${n===0?" base":""}"><div class="no">${n}</div><b>${t}</b><small>${d}</small><textarea data-ly="${n}" rows="1" placeholder="我要的是⋯⋯">${esc(Y[n]||"")}</textarea></div>`;
+  const row=([n,t,d])=>`<div class="ly${n===0?" base":""}"><div class="no">${n}</div><b>${t}<small>${d}</small></b><textarea data-ly="${n}" rows="1" placeholder="我要的是⋯⋯">${esc(Y[n]||"")}</textarea></div>`;
   let h="",i=0;BRK.forEach(([cnt,lab,c])=>{h+=`<div class="br${lab?"":" none"}" style="--c:${c||"transparent"}">${lab?`<span>${lab}</span>`:""}</div><div>${LAYERS.slice(i,i+cnt).map(row).join("")}</div>`;i+=cnt;});
-  const rg=k=>{const [n,sb,x,y]=TRI[k];const big=k==="full";return `<g class="rg${Y.tri===k?" on":""}" data-tri="${k}"><rect class="hl" x="${x-34}" y="${y-15}" width="68" height="30" rx="15" fill="transparent"/><text x="${x}" y="${y-1}" text-anchor="middle" font-size="${big?14:12.5}" font-weight="${big?700:500}">${n}</text><text class="s" x="${x}" y="${y+11}" text-anchor="middle">${sb}</text></g>`;};
+  const rg=([k,n,,,x,y])=>{const big=k==="full";return `<g class="rg${Y.tri===k?" on":""}" data-tri="${k}"><rect class="hl" x="${x-31}" y="${y-12}" width="62" height="24" rx="12" fill="transparent"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="${big?14:12.5}" font-weight="${big?700:500}">${n}</text></g>`;};
   const svg=`<svg viewBox="0 0 360 330" role="img" aria-label="愛情三角"><g style="mix-blend-mode:multiply">
-    <circle cx="180" cy="122" r="98" fill="#D9553B" fill-opacity=".2" stroke="#D9553B" stroke-opacity=".5"/>
-    <circle cx="124" cy="214" r="98" fill="#E9A93B" fill-opacity=".2" stroke="#E9A93B" stroke-opacity=".6"/>
-    <circle cx="236" cy="214" r="98" fill="#6FA8D9" fill-opacity=".2" stroke="#6FA8D9" stroke-opacity=".6"/></g>
-    <text x="180" y="40" text-anchor="middle" font-size="12" fill="#D9553B" font-weight="700">激情</text>
-    <text x="40" y="300" font-size="12" fill="#C98A1E" font-weight="700">親密</text>
-    <text x="320" y="300" text-anchor="end" font-size="12" fill="#3F7FB5" font-weight="700">承諾</text>
-    ${Object.keys(TRI).map(rg).join("")}</svg>`;
-  const pk=Y.tri&&TRI[Y.tri];
-  $("#layers").innerHTML=`<h2>愛的地圖<small>左邊是一層一層蓋上去，右邊是三樣東西怎麼組合</small></h2>
+    <circle cx="180" cy="122" r="98" fill="${C3[1]}" fill-opacity=".2" stroke="${C3[1]}" stroke-opacity=".5"/>
+    <circle cx="124" cy="214" r="98" fill="${C3[0]}" fill-opacity=".2" stroke="${C3[0]}" stroke-opacity=".6"/>
+    <circle cx="236" cy="214" r="98" fill="${C3[2]}" fill-opacity=".2" stroke="${C3[2]}" stroke-opacity=".6"/></g>
+    <text x="180" y="36" text-anchor="middle" font-size="12.5" fill="#D9553B" font-weight="700">激情</text>
+    <text x="36" y="312" font-size="12.5" fill="#C98A1E" font-weight="700">親密</text>
+    <text x="324" y="312" text-anchor="end" font-size="12.5" fill="#3F7FB5" font-weight="700">承諾</text>
+    ${EIGHT.map(rg).join("")}</svg>`;
+  const t8=`<div class="t8"><div class="r h"><span>親</span><span>激</span><span>承</span><span>八種愛　點一個：我想要的</span></div>${EIGHT.map(([k,n,ex,f])=>`<div class="r${Y.tri===k?" on":""}" data-tri="${k}">${f.map((v,j)=>`<i style="background:${v?C3[j]:"transparent"};${v?"":"border:1px dashed var(--line)"}"></i>`).join("")}<span><b>${n}</b><small>${ex}</small></span></div>`).join("")}</div>`;
+  $("#layers").innerHTML=`<div class="card myl"><label>我自己的一句話</label><textarea data-ly="line" class="myline" rows="1" placeholder="例：第 0 層決定走不走得久，但不決定我值不值得被愛。">${esc(Y.line||"")}</textarea></div>
   <div class="lgrid">
-    <div class="card"><h2>馬斯洛・愛的七層<small>由下往上</small></h2><div class="lv">${h}</div>
-      <div class="muted" style="font-size:12.5px">前六層是「兩個人為什麼在一起」，第 0 層是「在一起之後要一起做什麼」。</div></div>
-    <div class="card tri"><h2>斯騰伯格・愛情三角<small>點一格：我想要的是哪一種</small></h2>${svg}
-      <div class="pick">${pk?`我想要的：<b>${pk[0]}</b>（${pk[1]}）`:"還沒選"}</div>
-      <div class="tri3">
-        <div style="--c:#C98A1E"><b>親密</b>情感的溫暖：靠近、理解、信任<i>用溝通養｜約第 2～4 層</i></div>
-        <div style="--c:#D9553B"><b>激情</b>動機的熱烈：心動、吸引，來得快也退得快<i>用新奇燃｜約第 1 層</i></div>
-        <div style="--c:#3F7FB5"><b>承諾</b>認知的冷靜：決定去愛，並一起過下去<i>用責任守｜約第 0 層</i></div>
-      </div></div>
-  </div>
-  <div class="card"><h2>我自己的一句話</h2><textarea data-ly="line" class="myline" rows="1" placeholder="例：第 0 層決定走不走得久，但不決定我值不值得被愛。">${esc(Y.line||"")}</textarea></div>`;
+    <div class="card"><h2>馬斯洛・愛的七層<small>由下往上蓋</small></h2><div class="lv">${h}</div><div class="muted" style="font-size:11.5px">前六層是「為什麼在一起」，第 0 層是「在一起之後一起做什麼」。</div></div>
+    <div class="card tri"><h2>斯騰伯格・愛情三角<small>三樣東西怎麼組合</small></h2>
+      <div class="tw">${svg}${t8}</div>
+      <div class="leg"><div style="--c:#C98A1E"><b>親密</b><span>溫暖、懂、信任｜用溝通養｜約第 2～4 層</span></div><div style="--c:#D9553B"><b>激情</b><span>心動、吸引｜用新奇燃｜約第 1 層</span></div><div style="--c:#3F7FB5"><b>承諾</b><span>決定一起走下去｜用責任守｜約第 0 層</span></div></div>
+    </div>
+  </div>`;
   const fit=t=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px";};
   $("#layers").querySelectorAll("textarea").forEach(t=>{fit(t);t.oninput=()=>{fit(t);L.layers[t.dataset.ly]=t.value;save();};});
   $("#layers").querySelectorAll("[data-tri]").forEach(g=>g.onclick=()=>{L.layers.tri=L.layers.tri===g.dataset.tri?"":g.dataset.tri;save();renderLayers();});}

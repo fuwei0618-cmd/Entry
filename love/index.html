@@ -76,6 +76,7 @@ textarea{min-height:70px;resize:vertical}
 .x{border:0;background:none;color:var(--muted);font-size:18px;padding:0 4px}
 .tag{font-size:11px;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);margin-right:6px}
 .ph{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+.pgsw{max-width:360px;margin:0 auto;width:100%}
 .tabs{display:flex;gap:4px;background:var(--soft);border-radius:999px;padding:3px;overflow-x:auto}
 .tabs button{border:0;background:none;border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap;flex:1}
 .tabs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
@@ -90,10 +91,13 @@ textarea{min-height:70px;resize:vertical}
 <body>
 <div class="wrap">
   <div class="top"><a class="btn sm" href="../temple/?d=yuelao" id="back">← 月老殿</a><h1>燕尾蝶・愛自己</h1><span style="width:72px"></span></div>
+  <nav class="tabs pgsw" id="pgsw"><button data-pg="map">愛的地圖</button><button data-pg="self">愛自己（以前的）</button></nav>
+  <div id="oldpg" style="display:grid;gap:16px">
   <section class="card stage" id="stage"></section>
   <section class="card" id="today"></section>
   <nav class="tabs" id="tabs"></nav>
   <section class="card" id="panel"></section>
+  </div>
 </div>
 <section class="lmap" id="layers"></section>
 <div class="dlg" id="dlg" hidden><div class="box card" role="dialog" aria-modal="true" id="dlgBox"></div></div>
@@ -235,8 +239,12 @@ function dateDialog(d){const isNew=!d;d=d||{id:uid(),t:"",when:"",done:false,pho
     const px=box.querySelector("#dpx");if(px)px.onclick=()=>{photo="";d.photo="";d.t=box.querySelector("#dt").value;d.when=box.querySelector("#dw").value;dateDialog(d);};
     box.querySelector("[data-ok]").onclick=()=>{const t=box.querySelector("#dt").value.trim();if(!t)return;d.t=t;d.when=box.querySelector("#dw").value;d.photo=photo;const nw=d._new||isNew;delete d._new;if(nw&&!L.dates.includes(d))L.dates.push(d);save();$("#dlg").hidden=true;render();};
     const del=box.querySelector("[data-del]");if(del)del.onclick=()=>{L.dates=L.dates.filter(x=>x!==d);save();$("#dlg").hidden=true;render();};});}
-function render(){renderStage();renderToday();renderPanel();renderLayers();}
-if(location.hash==="#layers")setTimeout(()=>{const e=$("#layers");e&&e.scrollIntoView({behavior:"smooth"});},300);
+let PG=ls("origina.love.pg")||"map";
+function pg(){$("#oldpg").style.display=PG==="self"?"grid":"none";$("#layers").style.display=PG==="map"?"grid":"none";document.querySelectorAll("[data-pg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pg===PG));}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pg]");if(!b)return;PG=b.dataset.pg;ls("origina.love.pg",PG);pg();});
+function render(){renderStage();renderToday();renderPanel();renderLayers();pg();}
+if(location.hash==="#layers"){PG="map";}
+if(0)setTimeout(()=>{const e=$("#layers");e&&e.scrollIntoView({behavior:"smooth"});},300);
 if(window.top===window.self){$("#back").href="https://fuwei0618-cmd.github.io/Entry/temple/?d=yuelao";}
 render();
 </script>

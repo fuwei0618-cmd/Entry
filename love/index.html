@@ -50,6 +50,19 @@ h2{margin:0;font-family:var(--serif);font-size:17px;letter-spacing:.08em;display
 .leg b{font-family:var(--serif);color:var(--c);font-size:13px;margin-right:4px}.leg span{color:var(--muted)}
 .myl{display:flex;gap:10px;align-items:center}.myl label{font-family:var(--serif);white-space:nowrap;font-size:14px}
 .myline{font-family:var(--serif);font-size:14px;min-height:34px;resize:none;padding:6px 10px;overflow:hidden}
+/* 配得感 */
+.wtop{text-align:center;justify-items:center}.wtop .big{font-family:var(--serif);font-size:20px;letter-spacing:.1em;line-height:1.5}.wtop .big b{color:var(--rose)}
+.w5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.lmap .wc{border-top:3px solid var(--c);grid-template-rows:auto auto auto auto 1fr}
+.wc .hd{display:flex;gap:8px;align-items:baseline;font-family:var(--serif);font-weight:700;font-size:15.5px}.wc .hd i{font-style:normal;color:var(--c);font-size:19px}
+.wc .old{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:6px 10px}
+.wc .ar{text-align:center;color:var(--c);line-height:1;font-size:14px}
+.wc .new{font-size:13.5px;border:1px solid var(--c);border-radius:10px;padding:6px 10px}
+.wc textarea{font-size:13px;min-height:56px;resize:none;overflow:hidden;padding:6px 10px;border-radius:10px;align-self:end}
+.wy{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wy button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 6px;font-size:13.5px;line-height:1.4}
+.wy button[aria-pressed="true"]{background:var(--rose2);border-color:var(--rose);font-weight:600}
+@media(max-width:860px){.w5{grid-template-columns:1fr}.wy{grid-template-columns:1fr 1fr}.lmap .wc{grid-template-columns:1fr 16px 1fr;grid-template-rows:none;align-items:center}.wc .hd,.wc textarea{grid-column:1/-1}.wc textarea{min-height:34px}.wc .ar{transform:rotate(-90deg)}}
 h2 small{font-family:var(--f);font-size:12.5px;color:var(--muted);letter-spacing:0;font-weight:400}
 .muted{color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -86,7 +99,7 @@ textarea{min-height:70px;resize:vertical}
 .x{border:0;background:none;color:var(--muted);font-size:18px;padding:0 4px}
 .tag{font-size:11px;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);margin-right:6px}
 .ph{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
-.pgsw{max-width:360px;margin:0 auto;width:100%}
+.pgsw{max-width:460px;margin:0 auto;width:100%}
 .tabs{display:flex;gap:4px;background:var(--soft);border-radius:999px;padding:3px;overflow-x:auto}
 .tabs button{border:0;background:none;border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap;flex:1}
 .tabs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
@@ -101,7 +114,7 @@ textarea{min-height:70px;resize:vertical}
 <body>
 <div class="wrap">
   <div class="top"><a class="btn sm" href="../temple/?d=yuelao" id="back">← 月老殿</a><h1>一屋兩人三餐四季</h1><span style="width:72px"></span></div>
-  <nav class="tabs pgsw" id="pgsw"><button data-pg="map">愛的地圖</button><button data-pg="self">愛自己（以前的）</button></nav>
+  <nav class="tabs pgsw" id="pgsw"><button data-pg="map">愛的地圖</button><button data-pg="worth">配得感</button><button data-pg="self">愛自己（以前的）</button></nav>
   <div id="oldpg" style="display:grid;gap:16px">
   <section class="card stage" id="stage"></section>
   <section class="card" id="today"></section>
@@ -110,6 +123,7 @@ textarea{min-height:70px;resize:vertical}
   </div>
 </div>
 <section class="lmap" id="layers"></section>
+<section class="lmap" id="worth"></section>
 <div class="dlg" id="dlg" hidden><div class="box card" role="dialog" aria-modal="true" id="dlgBox"></div></div>
 <script src="../sync/origina-sync.js" data-app="love" data-folder="Love" data-keys="origina.love.v1" data-pos="br" data-offset="16"></script>
 <script>
@@ -185,6 +199,21 @@ function renderLayers(){L.layers=L.layers||{};const Y=L.layers;
   const fit=t=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px";};
   $("#layers").querySelectorAll("textarea").forEach(t=>{fit(t);t.oninput=()=>{fit(t);L.layers[t.dataset.ly]=t.value;save();};});
   $("#layers").querySelectorAll("[data-tri]").forEach(g=>g.onclick=()=>{L.layers.tri=L.layers.tri===g.dataset.tri?"":g.dataset.tri;save();renderLayers();});}
+/* ---------- 配得感：2027 送給自己的禮物 ---------- */
+const WORTH=[["s1","看見舊腳本","要表現好、有用、懂事，才會被愛","那不是事實，只是我學會的一種活法","我的舊腳本是⋯⋯","#8E7C74"],
+  ["s2","重新定義價值","看我做了什麼、別人怎麼評價","我的存在本身就有重量","今天有一件是我的功勞⋯⋯","#C9A55A"],
+  ["s3","練習接收","怕麻煩別人，急著還回去","說聲謝謝就好，讓自己被照顧","最近我收下了⋯⋯","#C9707A"],
+  ["s4","給自己許可","錢和時間，總是先留給別人","在我的預算裡，也留一份給自己","我想允許自己⋯⋯","#6F9A86"],
+  ["s5","走新的迴路","「我不行」","「我先試試看」","這次我想試試⋯⋯","#5F8DB8"]];
+const YEAR=[["y1","自然地說謝謝"],["y2","坦然接受喜歡"],["y3","花在自己身上不心虛"],["y4","失敗了也不否定整個人"]];
+function renderWorth(){const W=L.worth=L.worth||{};
+  $("#worth").innerHTML=`<div class="card wtop"><div class="muted" style="font-size:12.5px">2027 送給自己的禮物</div><div class="big">不是等準備好了才擁有，是<b>現在就允許</b></div></div>
+  <div class="w5">${WORTH.map(([k,t,o,n,ph,c],i)=>`<div class="card wc" style="--c:${c}"><div class="hd"><i>${i+1}</i>${t}</div><div class="old">${o}</div><div class="ar">▼</div><div class="new">${n}</div><textarea data-wo="${k}" rows="1" aria-label="${t}" placeholder="${ph}">${esc(W[k]||"")}</textarea></div>`).join("")}</div>
+  <div class="card"><h2>一年後的樣子<small>發生過一次，就點亮它</small></h2><div class="wy">${YEAR.map(([k,t])=>`<button data-wy="${k}" aria-pressed="${!!W[k]}">${t}</button>`).join("")}</div>
+  <div class="muted" style="font-size:12.5px;text-align:center">不是證明自己多值得，是一點一點，把自己的那份價值拿回來。</div></div>`;
+  const fit=t=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px";};
+  $("#worth").querySelectorAll("textarea").forEach(t=>{fit(t);t.oninput=()=>{fit(t);L.worth[t.dataset.wo]=t.value;save();};});
+  $("#worth").querySelectorAll("[data-wy]").forEach(b=>b.onclick=()=>{L.worth[b.dataset.wy]=!L.worth[b.dataset.wy];save();renderWorth();});}
 /* ---------- 今天 ---------- */
 let qc="吃";
 function renderToday(){const w=L.words.length?L.words[Math.floor((Date.now()/864e5))%L.words.length]:null;const tl=L.log.filter(x=>x.d===today());
@@ -247,7 +276,7 @@ function dateDialog(d){const isNew=!d;d=d||{id:uid(),t:"",when:"",done:false,pho
     box.querySelector("[data-ok]").onclick=()=>{const t=box.querySelector("#dt").value.trim();if(!t)return;d.t=t;d.when=box.querySelector("#dw").value;d.photo=photo;const nw=d._new||isNew;delete d._new;if(nw&&!L.dates.includes(d))L.dates.push(d);save();$("#dlg").hidden=true;render();};
     const del=box.querySelector("[data-del]");if(del)del.onclick=()=>{L.dates=L.dates.filter(x=>x!==d);save();$("#dlg").hidden=true;render();};});}
 let PG=ls("origina.love.pg")||"map";
-function pg(){$("#oldpg").style.display=PG==="self"?"grid":"none";$("#layers").style.display=PG==="map"?"grid":"none";document.querySelectorAll("[data-pg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pg===PG));}
+function pg(){$("#oldpg").style.display=PG==="self"?"grid":"none";$("#layers").style.display=PG==="map"?"grid":"none";$("#worth").style.display=PG==="worth"?"grid":"none";if(PG==="worth")renderWorth();document.querySelectorAll("[data-pg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pg===PG));}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pg]");if(!b)return;PG=b.dataset.pg;ls("origina.love.pg",PG);pg();});
 function render(){renderStage();renderToday();renderPanel();renderLayers();pg();}
 if(location.hash==="#layers"){PG="map";}

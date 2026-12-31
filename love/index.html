@@ -50,19 +50,27 @@ h2{margin:0;font-family:var(--serif);font-size:17px;letter-spacing:.08em;display
 .leg b{font-family:var(--serif);color:var(--c);font-size:13px;margin-right:4px}.leg span{color:var(--muted)}
 .myl{display:flex;gap:10px;align-items:center}.myl label{font-family:var(--serif);white-space:nowrap;font-size:14px}
 .myline{font-family:var(--serif);font-size:14px;min-height:34px;resize:none;padding:6px 10px;overflow:hidden}
-/* 配得感 */
-.wtop{text-align:center;justify-items:center}.wtop .big{font-family:var(--serif);font-size:20px;letter-spacing:.1em;line-height:1.5}.wtop .big b{color:var(--rose)}
+/* 價值/配得感：地基＋門 */
+.wtop{text-align:center;justify-items:center}.wtop .big{font-family:var(--serif);font-size:19px;letter-spacing:.08em;line-height:1.5}.wtop .big b{color:var(--c)}
 .w5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.lmap .wc{border-top:3px solid var(--c);grid-template-rows:auto auto auto auto 1fr}
+.wg{display:grid;grid-template-rows:auto 1fr;gap:6px;grid-column:span var(--n)}
+.wg .gh{background:var(--c);color:#fff;border-radius:12px;padding:6px 8px;text-align:center;font-family:var(--serif);font-weight:700;font-size:15px;line-height:1.35}
+.wg .gh small{display:block;font-family:var(--f);font-weight:400;font-size:12px}
+.wg .gc{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px}
+.lmap .wc{grid-template-rows:auto auto auto auto 1fr}
 .wc .hd{display:flex;gap:8px;align-items:baseline;font-family:var(--serif);font-weight:700;font-size:15.5px}.wc .hd i{font-style:normal;color:var(--c);font-size:19px}
 .wc .old{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:6px 10px}
 .wc .ar{text-align:center;color:var(--c);line-height:1;font-size:14px}
 .wc .new{font-size:13.5px;border:1px solid var(--c);border-radius:10px;padding:6px 10px}
-.wc textarea{font-size:13px;min-height:56px;resize:none;overflow:hidden;padding:6px 10px;border-radius:10px;align-self:end}
-.wy{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.wy button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 6px;font-size:13.5px;line-height:1.4}
-.wy button[aria-pressed="true"]{background:var(--rose2);border-color:var(--rose);font-weight:600}
-@media(max-width:860px){.w5{grid-template-columns:1fr}.wy{grid-template-columns:1fr 1fr}.lmap .wc{grid-template-columns:1fr 16px 1fr;grid-template-rows:none;align-items:center}.wc .hd,.wc textarea{grid-column:1/-1}.wc textarea{min-height:34px}.wc .ar{transform:rotate(-90deg)}}
+.wc textarea{font-size:13px;min-height:52px;resize:none;overflow:hidden;padding:6px 10px;border-radius:10px;align-self:end}
+.wt{display:grid;grid-template-columns:54px repeat(4,1fr);gap:8px}
+.wt .p{display:grid;grid-template-rows:auto 1fr 1fr;gap:6px}
+.wt .p>span{font-size:12.5px;color:var(--muted);text-align:center;min-height:20px}
+.wt .p>b{font-family:var(--serif);font-size:14.5px;color:var(--c);display:grid;place-items:center;min-height:42px}
+.wt button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px;font-size:13px;line-height:1.4;min-height:42px}
+.wt button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+@media(max-width:860px){.w5,.wg .gc{grid-template-columns:1fr}.wg{grid-column:auto}.lmap .wc{grid-template-columns:1fr 16px 1fr;grid-template-rows:none;align-items:center}.wc .hd,.wc textarea{grid-column:1/-1}.wc textarea{min-height:34px}.wc .ar{transform:rotate(-90deg)}
+  .wt{grid-template-columns:1fr}.wt .p{grid-template-columns:52px 1fr 1fr;grid-template-rows:none}.wt .p>span{display:grid;place-items:center}.wt .p>b{min-height:0}}
 h2 small{font-family:var(--f);font-size:12.5px;color:var(--muted);letter-spacing:0;font-weight:400}
 .muted{color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -114,7 +122,7 @@ textarea{min-height:70px;resize:vertical}
 <body>
 <div class="wrap">
   <div class="top"><a class="btn sm" href="../temple/?d=yuelao" id="back">← 月老殿</a><h1>一屋兩人三餐四季</h1><span style="width:72px"></span></div>
-  <nav class="tabs pgsw" id="pgsw"><button data-pg="map">愛的地圖</button><button data-pg="worth">配得感</button><button data-pg="self">愛自己（以前的）</button></nav>
+  <nav class="tabs pgsw" id="pgsw"><button data-pg="map">愛的地圖</button><button data-pg="worth">價值/配得感</button><button data-pg="self">愛自己（以前的）</button></nav>
   <div id="oldpg" style="display:grid;gap:16px">
   <section class="card stage" id="stage"></section>
   <section class="card" id="today"></section>
@@ -199,18 +207,20 @@ function renderLayers(){L.layers=L.layers||{};const Y=L.layers;
   const fit=t=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px";};
   $("#layers").querySelectorAll("textarea").forEach(t=>{fit(t);t.oninput=()=>{fit(t);L.layers[t.dataset.ly]=t.value;save();};});
   $("#layers").querySelectorAll("[data-tri]").forEach(g=>g.onclick=()=>{L.layers.tri=L.layers.tri===g.dataset.tri?"":g.dataset.tri;save();renderLayers();});}
-/* ---------- 配得感：2027 送給自己的禮物 ---------- */
-const WORTH=[["s1","看見舊腳本","要表現好、有用、懂事，才會被愛","那不是事實，只是我學會的一種活法","我的舊腳本是⋯⋯","#8E7C74"],
-  ["s2","重新定義價值","看我做了什麼、別人怎麼評價","我的存在本身就有重量","今天有一件是我的功勞⋯⋯","#C9A55A"],
-  ["s3","練習接收","怕麻煩別人，急著還回去","說聲謝謝就好，讓自己被照顧","最近我收下了⋯⋯","#C9707A"],
-  ["s4","給自己許可","錢和時間，總是先留給別人","在我的預算裡，也留一份給自己","我想允許自己⋯⋯","#6F9A86"],
-  ["s5","走新的迴路","「我不行」","「我先試試看」","這次我想試試⋯⋯","#5F8DB8"]];
-const YEAR=[["y1","自然地說謝謝"],["y2","坦然接受喜歡"],["y3","花在自己身上不心虛"],["y4","失敗了也不否定整個人"]];
-function renderWorth(){const W=L.worth=L.worth||{};
-  $("#worth").innerHTML=`<div class="card wtop"><div class="muted" style="font-size:12.5px">2027 送給自己的禮物</div><div class="big">不是等準備好了才擁有，是<b>現在就允許</b></div></div>
-  <div class="w5">${WORTH.map(([k,t,o,n,ph,c],i)=>`<div class="card wc" style="--c:${c}"><div class="hd"><i>${i+1}</i>${t}</div><div class="old">${o}</div><div class="ar">▼</div><div class="new">${n}</div><textarea data-wo="${k}" rows="1" aria-label="${t}" placeholder="${ph}">${esc(W[k]||"")}</textarea></div>`).join("")}</div>
-  <div class="card"><h2>一年後的樣子<small>發生過一次，就點亮它</small></h2><div class="wy">${YEAR.map(([k,t])=>`<button data-wy="${k}" aria-pressed="${!!W[k]}">${t}</button>`).join("")}</div>
-  <div class="muted" style="font-size:12.5px;text-align:center">不是證明自己多值得，是一點一點，把自己的那份價值拿回來。</div></div>`;
+/* ---------- 價值/配得感：價值感是地基，配得感是門（2027 送給自己的禮物） ---------- */
+const CB="#A8803A",CD="#B95F6A";
+const WORTH=[["先看見","它從哪裡來","#85736B",[["s1","看見舊腳本","要表現好、有用、懂事，才會被愛","那不是事實，只是我學會的一種活法","我的舊腳本是⋯⋯"]]],
+  ["地基・價值感","我本身有沒有價值",CB,[["s2","重新定義價值","看我做了什麼、別人怎麼評價","我的存在本身就有重量","今天有一件是我的功勞⋯⋯"]]],
+  ["門・配得感","好事來了，我敢不敢接",CD,[["s3","練習接收","怕麻煩別人，急著還回去","說聲謝謝就好，讓自己被照顧","最近我收下了⋯⋯"],["s4","給自己許可","錢和時間，總是先留給別人","在我的預算裡，也留一份給自己","我想允許自己⋯⋯"]]],
+  ["一起轉動","地基穩一點，門就開一點","#5C7F9E",[["s5","走新的迴路","「我不行」","「我先試試看」","這次我想試試⋯⋯"]]]];
+const YEAR=[["1–2 月",["y6","寫下舊腳本從哪來"],["y1","被稱讚時，說謝謝"]],["3–6 月",["y7","小事也算我的功勞"],["y3","花在自己身上不心虛"]],
+  ["下半年",["y4","失敗了也不否定整個人"],["y5","機會來了，先試再說"]],["年底",["y8","不再自動否定自己"],["y2","坦然接受喜歡"]]];
+function renderWorth(){const W=L.worth=L.worth||{};let no=0;
+  const card=(c,[k,t,o,n,ph])=>`<div class="card wc" style="--c:${c}"><div class="hd"><i>${++no}</i>${t}</div><div class="old">${o}</div><div class="ar">▼</div><div class="new">${n}</div><textarea data-wo="${k}" rows="1" aria-label="${t}" placeholder="${ph}">${esc(W[k]||"")}</textarea></div>`;
+  const yb=(c,[k,t])=>`<button data-wy="${k}" style="--c:${c}" aria-pressed="${!!W[k]}">${t}</button>`;
+  $("#worth").innerHTML=`<div class="card wtop"><div class="muted" style="font-size:12.5px">2027 送給自己的禮物・現在就允許自己擁有</div><div class="big"><b style="--c:${CB}">地基</b>是我怎麼看自己，<b style="--c:${CD}">門</b>是我敢不敢收下好的東西</div></div>
+  <div class="w5">${WORTH.map(([g,q,c,xs])=>`<div class="wg" style="--c:${c};--n:${xs.length}"><div class="gh">${g}<small>${q}</small></div><div class="gc">${xs.map(x=>card(c,x)).join("")}</div></div>`).join("")}</div>
+  <div class="card"><h2>2027 慢慢來<small>發生過一次就點亮，不照順序也可以</small></h2><div class="wt"><div class="p"><span></span><b style="--c:${CB}">地基</b><b style="--c:${CD}">門</b></div>${YEAR.map(([m,a,b])=>`<div class="p"><span>${m}</span>${yb(CB,a)}${yb(CD,b)}</div>`).join("")}</div></div>`;
   const fit=t=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px";};
   $("#worth").querySelectorAll("textarea").forEach(t=>{fit(t);t.oninput=()=>{fit(t);L.worth[t.dataset.wo]=t.value;save();};});
   $("#worth").querySelectorAll("[data-wy]").forEach(b=>b.onclick=()=>{L.worth[b.dataset.wy]=!L.worth[b.dataset.wy];save();renderWorth();});}
